@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inspect, draft, or verify registered Lean deliveries.
 
-The task rows and the numerical slice table in TASKS.md register deliveries.
+TASKS.md registers tasks and numerical slices; the G6 manifest registers leaf boxes.
 A check accepts a registered closed or conditional type by kernel definitional
 equality and audits the declaration's transitive axioms. Existing C entries
 may register an axioms-only check.
@@ -18,6 +18,8 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+
+from g6.shard_manifest import LEAF_DIRECTORY, SHARD_TASKS, shard_by_id
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK_ROW = re.compile(r"^\|\s*(?P<task>(?:G[0-6]|C)-[A-Z0-9-]+)\s*\|")
@@ -169,6 +171,31 @@ def read_slice(registry: Path, task: str, key: str) -> Slice:
     return Slice(row["scope"], dependencies.strip(), check)
 
 
+def read_g6_shard(key: str) -> dict:
+    try:
+        return shard_by_id(key)
+    except ValueError as error:
+        raise RegistryError(str(error)) from error
+
+
+def g6_shard_checks(task: str, key: str) -> list[Check]:
+    shard = read_g6_shard(key)
+    if task != shard["task_id"]:
+        raise RegistryError(f"shard {key!r} belongs to {shard['task_id']}, not {task}")
+    return [
+        decode_check(task, {
+            "module": shard["delivery_module"],
+            "declaration": shard[decl],
+            "types": [shard[statement]],
+        })
+        for decl, statement in (
+            ("decode_declaration", "lean_root"),
+            ("replay_declaration", "replay_type"),
+            ("acceptance_declaration", "acceptance_type"),
+        )
+    ]
+
+
 LEAN_CHECKER = """\
 open Lean Elab Command
 
@@ -274,6 +301,14 @@ def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str
     for path in sorted(set(paths)):
         if not path.startswith("FivePointEnergy/Tasks/") or not path.endswith(".lean"):
             continue
+        if path.startswith(LEAF_DIRECTORY):
+            component = path.removeprefix(LEAF_DIRECTORY).split("/", 1)[0].removesuffix(".lean")
+            key = component.replace("_", "-")
+            shard = read_g6_shard(key)
+            selected[(shard["task_id"], key)] = None
+            if path != shard["delivery_file"] and (ROOT / path).is_file():
+                support.append(name(path.removesuffix(".lean").replace("/", "."), "changed Lean module"))
+            continue
         stem = path.removesuffix(".lean")
         if key := slices.get(stem):
             selected[key] = None
@@ -285,7 +320,7 @@ def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str
                             and "/" not in stem[len(owner):]), None):
             selected[(whole[owner], None)] = None
         # Registered proof files are built by their checks. Other changed
-        # Task-library sources still get a local build, including G6 leaf data.
+        # Task-library sources still get a local build.
         if stem not in slices and stem not in whole and (ROOT / path).is_file():
             support.append(name(stem.replace("/", "."), "changed Lean module"))
     return list(selected), support
@@ -308,7 +343,10 @@ def verify_changes(registry: Path, paths: list[str]) -> None:
     for task, key in deliveries:
         if key is not None:
             print(f"Selected {task} --slice {key}", flush=True)
-            checks.append(read_slice(registry, task, key).check)
+            if task in SHARD_TASKS:
+                checks.extend(g6_shard_checks(task, key))
+            else:
+                checks.append(read_slice(registry, task, key).check)
         else:
             registered = read_checks(registry, task)
             if all(check.module != task_module(task) for check in registered):
@@ -469,11 +507,19 @@ def main() -> int:
     if args.statement and args.slice is None:
         parser.error("--statement requires --slice")
     if args.init is not None and args.slice is not None:
-        parser.error("slice delivery files are provided; complete the proof in that file")
+        parser.error("use --show to find the slice delivery file and its declarations")
 
     try:
-        slice_record = read_slice(registry, task, args.slice) if args.slice is not None else None
-        checks = [slice_record.check] if slice_record else read_checks(registry, task)
+        slice_record = None
+        if args.slice is None:
+            checks = read_checks(registry, task)
+        elif task in SHARD_TASKS:
+            if args.statement:
+                parser.error("use --show to see the three fixed G6 shard statements")
+            checks = g6_shard_checks(task, args.slice)
+        else:
+            slice_record = read_slice(registry, task, args.slice)
+            checks = [slice_record.check]
         if args.show:
             show(task, checks, slice_record=slice_record)
             return 0

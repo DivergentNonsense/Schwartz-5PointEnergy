@@ -2,10 +2,12 @@
 """Generate or query the initial G6 shard manifest."""
 
 import argparse
+from functools import cache
 import gzip
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -21,6 +23,9 @@ POTENTIALS = {
     "g10SharpSharp": ("G6-10", ["root0"]),
 }
 ROOT_NAMES = {"root0": "initial", "root1": "extendedInitial"}
+SHARD_TASKS = frozenset(task for task, _ in POTENTIALS.values())
+LEAF_DIRECTORY = "FivePointEnergy/Tasks/G6/Leaves/"
+SHARD_ID = re.compile(r"([A-Za-z][A-Za-z0-9]*)-(root[01])-([0-3]+)")
 
 
 def canonical_json(value):
@@ -52,39 +57,60 @@ def generate():
     print(f"Wrote {MANIFEST.name} with {sum(len(r['leaves']) for r in roots.values())} root boxes.")
 
 
-def show(potential, root_id, path):
+@cache
+def read_manifest():
     with gzip.open(MANIFEST, "rt", encoding="ascii") as source:
-        manifest = json.load(source)
-    if root_id not in manifest["potentials"][potential]["root_ids"]:
+        return json.load(source)
+
+
+def shard_details(potential, root_id, path):
+    manifest = read_manifest()
+    metadata = manifest["potentials"].get(potential)
+    if metadata is None:
+        raise ValueError(f"Unknown G6 potential {potential!r}.")
+    if root_id not in metadata["root_ids"]:
         raise ValueError(f"{root_id} is outside the selected potential's mother roots.")
     root = manifest["roots"][root_id]
     bounds = next((b for key, b in root["leaves"] if key == path), None)
     if bounds is None:
-        raise ValueError("The requested path is not a leaf of this mother tree.")
+        raise ValueError(f"Path {path!r} is not a leaf of the fixed mother tree {root_id}.")
     lean_path = ", ".join(path)
     namespace = "FivePointEnergy.G6"
-    declaration_namespace = f"G6Certificates.{potential}"
-    result = {
-        "task_id": manifest["potentials"][potential]["task_id"],
+    specification = "FivePointEnergy.TaskStatements.G6"
+    module = f"{LEAF_DIRECTORY.replace('/', '.')}{potential}_{root_id}_{path}"
+    shard_root = f"{module}.shardRoot"
+    shard_id = f"{potential}-{root_id}-{path}"
+    return {
+        "task_id": metadata["task_id"],
         "potential_id": potential,
         "domain_revision": manifest["domain_revision"],
         "root_id": root_id,
         "skeleton_hash": root["skeleton_hash"],
         "path": path,
-        "shard_id": f"{potential}-{root_id}-{path}",
+        "shard_id": shard_id,
         "bounds": bounds,
         "candidate_nodes": None,
         "estimated_seconds": None,
-        "acceptance_declaration": f"{declaration_namespace}.{root_id}_{path}",
-        "acceptance_type": (
-            f"FivePointEnergy.TaskStatements.G6.StrictOnBlock .{potential} shardRoot"
-        ),
+        "delivery_file": module.replace(".", "/") + ".lean",
+        "delivery_module": module,
+        "acceptance_command": f"python scripts/verify_task.py {metadata['task_id']} --slice {shard_id}",
+        "decode_declaration": f"{module}.leaf_decoded",
         "lean_root": (
             f"{namespace}.preliminaryPartition.leafBlock "
-            f"{namespace}.{ROOT_NAMES[root_id]} [{lean_path}] = some shardRoot"
+            f"{namespace}.{ROOT_NAMES[root_id]} [{lean_path}] = some {shard_root}"
         ),
+        "replay_declaration": f"{module}.replayed",
+        "replay_type": f"{specification}.PackedShardReplay .{potential} {shard_root}",
+        "acceptance_declaration": f"{module}.proof",
+        "acceptance_type": f"{specification}.StrictOnBlock .{potential} {shard_root}",
     }
-    print(json.dumps(result, indent=2))
+
+
+def shard_by_id(shard_id):
+    match = SHARD_ID.fullmatch(shard_id)
+    if match is None:
+        raise ValueError(f"Invalid G6 shard ID {shard_id!r}. Use <potential>-<root>-<leaf path>.")
+    return shard_details(*match.groups())
 
 
 def main():
@@ -100,7 +126,7 @@ def main():
         if args.command == "generate":
             generate()
         else:
-            show(args.potential, args.root, args.path)
+            print(json.dumps(shard_details(args.potential, args.root, args.path), indent=2))
     except subprocess.CalledProcessError as error:
         parser.exit(error.returncode or 1, error.stderr or str(error))
     except (OSError, ValueError) as error:

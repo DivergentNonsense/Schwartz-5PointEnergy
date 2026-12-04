@@ -29,6 +29,6 @@ jobs:
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
-          # Batch the same checks as --slice and whole-task verification.
+          # Route registered G6 leaf modules and other slices to their single-slice checks.
           git diff --name-only -z --no-renames --diff-filter=AMDT HEAD^1 HEAD -- FivePointEnergy/Tasks |
-            python3 scripts/verify_task.py --changed
+            python3 -B scripts/verify_task.py --changed

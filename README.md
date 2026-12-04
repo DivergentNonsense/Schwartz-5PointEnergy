@@ -67,16 +67,16 @@
 
 ### 大型数值任务认领
 
-从[大型数值任务认领表](TASKS.md#大型数值任务认领)选一份完整的定理、闭域或固定叶盒。18 个具名范围随仓库提供 Lean 题面、交付文件和单片验收命令。G6 每个固定叶盒按查询参数独立领取。首次可只选一份。
+从[大型数值任务认领表](TASKS.md#大型数值任务认领)选一份完整的定理、闭域或固定叶盒。18 个具名范围随仓库提供 Lean 题面、交付文件和单片验收命令。G6 叶盒按固定清单独立认领，使用叶盒 ID 运行同一个单片验收脚本。首次可只选一份。
 
 1. **确定范围。** 领取 G4-4 的中间指数段，登记 `claim G4-4 · s=[57/4,59/4]`，打开表中链接的 `MiddleExponent.lean`，运行 `python scripts/verify_task.py G4-4 --slice MiddleExponent --show` 查看完整题面和依赖。领取 G6 叶盒，先运行 `python -B scripts/g6/shard_manifest.py show g10Sharp root0 1000000`，将势、母根和路径换成所选项。
-2. **登记开工。** 在原任务 Issue 查重后留言，写明这次认领的范围、独立 Lean 文件和声明。G6 使用查询给出的 `shard_id`、母树版本和精确端点，例如 `claim G6-9 · g10Sharp-root0-1000000`。登记成功即可开始。
-3. **只验收这一份。** 在登记文件中实现 `proof : Statement`，运行表中的单片验收命令，例如 `python scripts/verify_task.py G4-4 --slice MiddleExponent`。提交本片证书、Lean 定理和复现命令。开销较重时在该范围内分批重放。部分 PR 写 `Refs #编号`，由整项汇总 PR 拼接全部已验收结果。 [分片验收](CONTRIBUTING.md#数值证书) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
+2. **登记开工。** 在原任务 Issue 查重后留言，写明这次认领的范围、独立 Lean 文件和声明。G6 使用查询给出的 `shard_id`、母树版本和精确端点，例如 `claim G6-9 · g10Sharp-root0-1000000`。运行 `python scripts/verify_task.py G6-9 --slice g10Sharp-root0-1000000 --show` 查看登记的交付文件和定理类型。登记成功即可开始。
+3. **只验收这一份。** 按登记的定理类型实现交付声明。G4-4 中段运行 `python scripts/verify_task.py G4-4 --slice MiddleExponent`，上例 G6 叶盒运行 `python scripts/verify_task.py G6-9 --slice g10Sharp-root0-1000000`。提交本片证书、Lean 定理和复现命令。开销较重时在该范围内分批重放。部分 PR 写 `Refs #编号`，由整项汇总 PR 拼接全部已验收结果。 [分片验收](CONTRIBUTING.md#数值证书) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
 
 ### 提交者自行核验 Lean
 
-1. **本地。** 整项运行 `python scripts/verify_task.py G0-3`，用本次编号替换示例。具名分片附 `--slice 模块尾名`，只核验登记的模块、声明类型和传递公理。 [分片验收](CONTRIBUTING.md#数值证书)
-2. **自己的 GitHub fork。** 可在 fork 的 **Actions** 页面启用工作流，然后把任务分支向自己 fork 的默认分支开一个 Draft PR。确认 **base repository** 是自己的 fork，随后在 PR 的 **Checks** 查看 **Lean build / build**。普通 PR 构建公共数学、题面、检查器和小样本。改动已登记的分片文件或其子目录时，Actions 自动执行该分片的 `--slice` 类型与公理检查。改动整项交付文件时，执行整项验收。G6 整势覆盖随汇总模块的 PR 验收。 [Lean 工作流](.github/workflows/lean.yml)
+1. **本地。** 整项运行 `python scripts/verify_task.py G0-3`，用本次编号替换示例。具名分片附 `--slice 模块尾名`，G6 叶盒附 `--slice 叶盒ID`。分片命令只核验本次交付。 [分片验收](CONTRIBUTING.md#数值证书)
+2. **自己的 GitHub fork。** 可在 fork 的 **Actions** 页面启用工作流，然后把任务分支向自己 fork 的默认分支开一个 Draft PR。确认 **base repository** 是自己的 fork，随后在 PR 的 **Checks** 查看 **Lean build / build**。普通 PR 构建公共数学、题面、检查器和小样本。改动具名分片或 G6 叶盒的 Lean 交付文件及其子模块时，Actions 自动选择对应 `--slice` 验收。改动整项交付文件时，执行整项验收。G6 整势覆盖随汇总模块的 PR 验收。 [Lean 工作流](.github/workflows/lean.yml)
 3. **提交到本仓库。** PR 打开或任务分支更新后，打开 PR 的 **Checks → Lean build / build** 查看结果。失败时查看日志，修复后推送到同一分支。若显示 **Awaiting approval**，由本仓库有写权限的维护者批准运行。绿色检查表示当前提交通过该工作流，最终合并由维护者审阅决定。 [GitHub 的 fork 工作流批准规则](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks)
 
 ### 网页大模型

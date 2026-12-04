@@ -71,7 +71,7 @@ example : popCode 0xBA = (10, 11) := by decide +kernel
 ## 3. G6-4 重放与分片
 
 - **一次遍历。** 现有 `checkPackedWith` 在同一循环内推进盒栈并解码，依剩余指令数作结构递归。证明 `PackedReplaySound` 时，对待处理栈与已通过叶的覆盖关系作归纳。指令语义与输入格式见 G6-4。 [前序解码实现](FivePointEnergy/G6/PackedReplay.lean) · [G6-4](执行说明/G6.md#g6-4-前序证书重放与闭子树汇合) · [Lean4body 的搜索重放](https://github.com/tejasvi/lean4body/blob/58ac0fbf4d664fb80abaedf66d0c68c2cf6644cc/C4/C4Check/Search.lean)
-- **分片模块。** 数值模块导出形如 `public theorem checked : checkPacked leaf.check p b n words = true` 的核验结果，证明模块将它接到 `StrictOnBlock p b`，并提供母树路径的解码等式。跨模块出现在类型里的数据定义按需公开。同一分片模块直接应用正确性定理时，`data` 和 `checked` 可为私有。各势的覆盖模块引用已证明的根盒比较。修改一片时复用其他已编译声明。若单个闭项峰值过高，沿内部真实子节点分开核验，再在原认领根盒汇合。小型相邻闭子树可共用一个模块，并保留各自的定理。并行调度按单进程峰值内存估算，分别记录区域叶和能量叶的成本。[Lean4body 的证书装配](https://github.com/tejasvi/lean4body-uniqueness#regenerating-the-certificates)
+- **分片模块。** 数值模块导出形如 `public theorem checked : checkPacked leaf.check p b n words = true` 的核验结果，证明模块将它接到 `StrictOnBlock p b`，并提供母树路径的解码等式。跨模块出现在类型里的数据定义按需公开。同一分片模块直接应用正确性定理时，`data` 和 `checked` 可为私有。各势的覆盖模块引用已证明的根盒比较。修改一片时复用其他已编译声明。若单个闭项峰值过高，沿内部真实子节点分开核验，再在原认领根盒汇合。同一认领叶盒内的相邻小子树可以共用一个核验模块，各认领叶盒分别导出登记声明。并行调度按单进程峰值内存估算，分别记录区域叶和能量叶的成本。[Lean4body 的证书装配](https://github.com/tejasvi/lean4body-uniqueness#regenerating-the-certificates)
 - **处理重算与内核缓存。** 若载入开销高，先缩小重放模块的导入范围。若峰值集中在内核判定，先缩小闭项规模、整数位宽和重复展开。同一文件内的重声明同时展开时，可用 `set_option Elab.async false`，独立文件继续分批并行。对仍然昂贵的单个检查，将共享子算式证明成命名等式，再在各调用处引用。PlasmaLean 通过减少特定大整数中间项和用平衡分解重新安排计算降低内存。本工程按实际声明的开销选择实现。[Lean4body 分片声明](https://github.com/tejasvi/lean4body-uniqueness/blob/main/C4Cert/Dir000.lean#L1-L12) · [PlasmaLean 内核检查](https://siddhartha-gadgil.github.io/PlasmaLean/verified-numerics.html)
 
 ## 4. G4 与 G1 实幂、对数和顶点复用
@@ -150,7 +150,7 @@ GitHub PR 先构建默认目标，再按改动选择交付和证书模块。每�
 | 阶段 | 重放范围 |
 | --- | --- |
 | 普通 PR | 默认构建覆盖公共数学、题面、检查器和小型回归。任务证明和生产证书放在非默认库 `FivePointEnergyTasks`，使用 `lake build +模块名` 按需构建。 |
-| 数值分片 PR | 一并提交证书数据和 Lean 定理。18 个具名范围按已登记文件及其子目录的改动自动选择 `--slice` 验收，在同一次构建中核对所选声明的类型和传递公理。G6 叶盒放在 `FivePointEnergy/Tasks/G6/` 下的独立模块，PR 按改动构建该模块，叶盒的类型及公理按分片规则核验。 |
+| 数值分片 PR | 一并提交证书数据和 Lean 定理。18 个具名范围及 G6 固定叶盒按交付文件及其子目录中 Lean 模块的改动自动选择 `--slice` 验收，在同一次构建中核对所选声明的完整类型和传递公理。G6 每个叶盒使用 `FivePointEnergy/Tasks/G6/Leaves/` 下的独立模块，按固定清单核验路径、`PackedShardReplay` 和 `StrictOnBlock`。同一叶盒内部可沿真实二分或四分子盒分批证明重放，再汇合为根盒结论。 |
 | 整势汇总与发布 | 整势汇总 PR 修改该势登记的整项交付文件，CI 核对全域定理的类型和公理。Lake 只在本次汇总所导入的范围内构建依赖，并复用有效构建结果。独立发布验收仍沿用可信题面的正式验收入口。 |
 
 **提交范围与运行预算。** 先构建并核验自己认领的一个分片，记录实际耗时和峰值内存。若已有同一输入和配置下的记录，直接使用该记录。对照现行作业的 30 分钟总时限，为依赖准备、模块加载和其他检查留出时间；单片或一批分片的预期开销接近可用时间、内存时，沿真实闭子树或登记的数值区段拆成更小的独立模块，再分批提交或重放。用从证书源码构建的墙钟耗时和峰值内存估算新分片的开销，用缓存命中的结果估算增量构建。内存受限时减少重放并发。 [分片验收](CONTRIBUTING.md#数值证书) · [已有测量与基准命令](G6分级基准.md#测量入口与报告)

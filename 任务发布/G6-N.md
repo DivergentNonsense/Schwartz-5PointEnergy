@@ -18,6 +18,6 @@ $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。两�
 
 两个母根为 $[0,2]\times([-2,2]^2)^3$ 和 $[2,4]\times([-2,2]^2)^3$。两根均按 $\Omega^*\setminus\Omega_0$ 与根盒之交验收，公共面 $p_{01}=2$ 由闭覆盖承接。登记精确根盒、母树叶路径和核验结果。[作者两次运行的记录](../G6分级基准.md#作者分区与现有样本)
 
-`python scripts/verify_task.py G6-N --show` 查看登记。`python scripts/verify_task.py G6-N` 核验交付与传递公理。
+单片按[母树清单](../TASKS.md#初始分片清单)查询并在原 Issue 登记，将查询得到的 `shard_id` 代入 `python scripts/verify_task.py G6-N --slice <shard_id>`。PR 按改动自动复验。整势汇总使用 `python scripts/verify_task.py G6-N` 验收全域定理。
 
 [v4 Theorem 3.15](https://arxiv.org/html/2301.05090v4#S3.SS7) · [v4 §§10.3、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) · [分组执行说明](../执行说明/G6.md#g6-n-扩展域两母根上的三次势严格比较) · [FullDomainComparison .g3](../FivePointEnergy/TaskStatements/G6.lean) · [提交与验收](../CONTRIBUTING.md#三级验收)

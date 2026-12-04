@@ -336,6 +336,21 @@ def checkPacked (accept : PotentialId → Block → Bool) (p : PotentialId)
     (b : Block) (n : ℕ) (words : List ℕ) : Bool :=
   checkPackedWith (packedLeafCheck accept p) b n words
 
+/-- Closed packed checks for one registered shard. A costly interior may be split
+into smaller replay theorems, joined at the original shard root. -/
+inductive PackedShardReplay (p : PotentialId) : Block → Prop where
+  | packed {b : Block} {accept : PotentialId → Block → Bool} {n : ℕ} {words : List ℕ}
+      (sound : EnergyLeafArithmetic accept) (checked : checkPacked accept p b n words = true) :
+      PackedShardReplay p b
+  | bisect {b : Block}
+      (left : PackedShardReplay p (xChild b false))
+      (right : PackedShardReplay p (xChild b true)) : PackedShardReplay p b
+  | quarter {b : Block} (i : Fin 3)
+      (sw : PackedShardReplay p (xyChild b i.succ false false))
+      (se : PackedShardReplay p (xyChild b i.succ true false))
+      (ne : PackedShardReplay p (xyChild b i.succ true true))
+      (nw : PackedShardReplay p (xyChild b i.succ false true)) : PackedShardReplay p b
+
 theorem packed_samples_of_accepted_leaves (accept : PotentialId → Block → Bool)
     (h : SampleEnergyLeavesAccepted accept) :
     checkPacked accept .g4 root4 9 packedSampleG4 = true ∧

@@ -153,9 +153,20 @@ python -B -c "import gzip,json; d=json.load(gzip.open('scripts/g6/preliminary-sh
 python -B scripts/g6/shard_manifest.py show g10Sharp root0 1000000
 ~~~
 
-查询示例的登记为 `claim G6-9 · g10Sharp-root0-1000000`。在原 Issue 附查询输出的 `potential_id`、`domain_revision`、`root_id`、`skeleton_hash`、`path` 和精确端点 `bounds`。选择同一势和母根的不同叶盒即可并行，负载按实际能量叶数量、耗时和峰值内存估算。多个开销较小的叶盒可以合领，逐片登记。重片在本叶盒内沿真实子树分批重放，最后合回原根盒。
+查询示例的登记为 `claim G6-9 · g10Sharp-root0-1000000`。在原 Issue 附交付文件、定理名和查询输出的 `potential_id`、`domain_revision`、`root_id`、`skeleton_hash`、`path` 和精确端点 `bounds`。选择同一势和母根的不同叶盒即可并行，负载按实际能量叶数量、耗时和峰值内存估算。多个开销较小的叶盒可以合领，逐片登记。重片在本叶盒内沿真实子树分批重放，最后合回原根盒。
 
-交付时附 `checker_commit`、`certificate_hash` 和 `Partition.leafBlock` 的路径解码等式。叶盒定理 `StrictOnBlock` 的真实结论使用公共检查器和几何下界，已有布尔核验的候选交付列明仍待接入的上游。整势用 `Partition.forall_of_shards` 验证闭覆盖，再按原编号验收。母树路径只记子盒编号，二分按左、右，四分按西南、东南、东北、西北。母树更新时同步更新域版本、登记及汇总引用，维护者用 `python -B scripts/g6/shard_manifest.py generate` 从 Lean 生成新清单。哈希使用排序键、无额外空白的 JSON，覆盖当前域版本、母根及完整叶盒清单。 [固定母树实现](FivePointEnergy/G6/Partition.lean) · [样本核验](G6样本核验.md) · [数值基准](G6分级基准.md)
+用任务编号和 `shard_id` 查询交付模块及完整定理类型，提交前运行同一命令的验收形式。
+
+~~~sh
+python scripts/verify_task.py G6-9 --slice g10Sharp-root0-1000000 --show
+python scripts/verify_task.py G6-9 --slice g10Sharp-root0-1000000
+~~~
+
+示例交付文件为 `FivePointEnergy/Tasks/G6/Leaves/g10Sharp_root0_1000000.lean`。交付时附 `checker_commit` 和 `certificate_hash`。在同名命名空间中定义 `shardRoot`，证明 `leaf_decoded`、`replayed : PackedShardReplay .g10Sharp shardRoot` 和 `proof : StrictOnBlock .g10Sharp shardRoot`。脚本按清单核对 `Partition.leafBlock` 的路径解码、该盒的证书重放与实数严格比较，并检查三个定理的传递公理。
+
+GitHub Actions 依据该 Lean 文件及其子目录中 Lean 模块的改动自动选片。分片 PR 使用原 Issue 的 `Refs #编号`。整势汇总 PR 用 `Partition.forall_of_shards` 验证闭覆盖，再按原编号验收。
+
+母树路径只记子盒编号，二分按左、右，四分按西南、东南、东北、西北。母树更新时同步更新域版本、登记及汇总引用，维护者用 `python -B scripts/g6/shard_manifest.py generate` 从 Lean 生成新清单。哈希使用排序键、无额外空白的 JSON，覆盖当前域版本、母根及完整叶盒清单。 [固定母树实现](FivePointEnergy/G6/Partition.lean) · [样本核验](G6样本核验.md) · [数值基准](G6分级基准.md)
 
 ## 提交与合并
 

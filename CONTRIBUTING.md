@@ -85,6 +85,6 @@ G6 的分片按[任务清单](TASKS.md#g6-闭子树登记与核验)登记势、�
 
 [基础 CI](.github/workflows/lean.yml)在 GitHub 托管环境以只读仓库权限运行，执行默认构建、随包源码校验和本次新增或改动的任务交付验收。正式验收使用维护者控制的基线。仓库确定后将实际审阅账号登记到 `CODEOWNERS`，并在主分支启用所需审阅与检查。[代码所有者说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
 
-生产证书成批加入时，按势放入独立的 Lake 构建目标，默认构建保留公共数学、检查器及小型回归。单分片保留从定理到母树覆盖的调用，以便分机验证和汇合。
+生产证书成批加入时，按势放入独立的 Lake 构建目标。普通 PR、数值分片 PR 和整势汇总的重放范围，以及提交前的时间与内存预算，见[数值验证实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)。
 
 项目代码的发布许可和球面几何源码来源见许可登记。 [发布许可登记](Vendor/SOURCE.md#发布许可)

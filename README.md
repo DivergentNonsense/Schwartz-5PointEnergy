@@ -1,25 +1,25 @@
 # Schwartz 五点球面能量相变
 
-本项目用 Lean 形式化 Richard Evan Schwartz 对 Melnyk–Knop–Smith 五点能量相变猜想的证明。设 $P$ 为单位球面上五个互异点的构型，$d_{ij}$ 为第 $i$、$j$ 点之间的欧氏弦长。对正指数 $s$，Riesz 能量为
+本项目用 Lean 形式化 Richard Evan Schwartz 对 Melnyk–Knop–Smith 五点能量相变猜想的证明。
 
-```math
-E_s(P)=\sum_{0\le i<j\le 4}d_{ij}^{-s}.
-```
+设 <i>P</i> 为单位球面上五个互异点的构型，<i>d</i><sub>ij</sub> 为第 <i>i</i> 点和第 <i>j</i> 点之间的欧氏弦长。对正指数 <i>s</i>，Riesz 能量为
+
+**<i>E</i><sub>s</sub>(<i>P</i>) = ∑<sub>0 ≤ i &lt; j ≤ 4</sub> <i>d</i><sub>ij</sub><sup>−s</sup>**
 
 ## 论文主定理
 
-设 $s_+=15+25/512$。Schwartz 在 2026 v4 的定理 1.1 中证明存在临界指数 $s_*\in(15,s_+)$。下列极小构型按球面等距和重标号计。
+设 <i>s</i><sub>+</sub> = 15 + 25/512。Schwartz 在 2026 v4 的定理 1.1 中证明存在临界指数 <i>s</i><sub>∗</sub>，满足 15 &lt; <i>s</i><sub>∗</sub> &lt; <i>s</i><sub>+</sub>。下列极小构型按球面等距和重标号计。
 
-- **$0<s<s_*$**　唯一极小构型是三角双锥，由两极和赤道上的等边三角形组成。
-- **$s=s_*$**　三角双锥与一个正方形底棱锥恰为两类极小构型。
-- **$s_*<s<s_+$**　每个指数对应一个唯一的正方形底棱锥极小构型。
+- **0 &lt; <i>s</i> &lt; <i>s</i><sub>∗</sub>**　唯一极小构型是三角双锥，由两极和赤道上的等边三角形组成。
+- **<i>s</i> = <i>s</i><sub>∗</sub>**　三角双锥与一个正方形底棱锥恰为两类极小构型。
+- **<i>s</i><sub>∗</sub> &lt; <i>s</i> &lt; <i>s</i><sub>+</sub>**　每个指数对应一个唯一的正方形底棱锥极小构型。
 
-对 $-2<s<0$，定理 1.2 采用势函数 $R_s(d)=-d^{-s}$，证明三角双锥是唯一极小构型。 [Schwartz 2026 v4 §1.2](https://arxiv.org/html/2301.05090v4#S1.SS2)
+对 −2 &lt; <i>s</i> &lt; 0，定理 1.2 采用势函数 <i>R</i><sub>s</sub>(<i>d</i>) = −<i>d</i><sup>−s</sup>，证明三角双锥是唯一极小构型。 [Schwartz 2026 v4 §1.2](https://arxiv.org/html/2301.05090v4#S1.SS2)
 
 ## 论文沿革
 
 - **1977 年｜数值观察。** T. W. Melnyk、O. Knop 和 W. R. Smith 研究球面点能量的数值极小构型，在五点情形观察到极小构型从三角双锥转为正方形底棱锥。 [原论文书目](https://doi.org/10.1139/v77-246) · [Schwartz 对问题的回顾](https://arxiv.org/html/2301.05090v4#S1.SS1)
-- **2010 年预印本、2013 年发表｜五电子问题。** Schwartz 先证明库仑势下五点的唯一极小构型是三角双锥。这对应正指数 $s=1$。 [五电子论文](https://arxiv.org/abs/1001.3702v5) · [作者的发表记录](https://www.math.brown.edu/reschwar/energy_suite.html)
+- **2010 年预印本、2013 年发表｜五电子问题。** Schwartz 先证明库仑势下五点的唯一极小构型是三角双锥。这对应正指数 <i>s</i> = 1。 [五电子论文](https://arxiv.org/abs/1001.3702v5) · [作者的发表记录](https://www.math.brown.edu/reschwar/energy_suite.html)
 - **2016 年｜相变的原始完整证明。** Schwartz 发布 *The Phase Transition in 5 Point Energy Minimization*，以计算机辅助证明给出三角双锥唯一极小的指数范围，并确定临界相变。首版于 10 月 11 日上传，11 月 21 日发布 v3。 [2016 年原稿及版本记录](https://arxiv.org/abs/1610.03303v3)
 - **2019–2020 年｜概要稿及期刊论文。** Schwartz 写成 *Five Point Energy Minimization: A Summary*，讲解长稿的主要思路并证明若干关键引理。期刊版题为 *Five Point Energy Minimization: A Synopsis*，2020 年发表于 *Constructive Approximation*。 [2019 年作者稿](https://www.math.brown.edu/reschwar/Papers/TBPsummary.pdf) · [2020 年期刊版](https://link.springer.com/article/10.1007/s00365-020-09500-7)
 - **2023 年｜面向分工核对的重写。** Schwartz 以 *Divide and Conquer: A Distributed Approach to Five Point Energy Minimization* 为题重写长稿。2023 年 1 月的 arXiv 初版篇幅约为原稿的一半，并将证明组织为十个可分别核对的部分。 [2023 年初版](https://arxiv.org/abs/2301.05090v1)

@@ -1,6 +1,6 @@
 # 五点能量相变认领执行说明
 
-本目录覆盖工程任务表中 56 项待完成的交付。每个任务按原编号认领，各组并行。数学规格采用 Richard Evan Schwartz 的 arXiv:2301.05090v4，七篇 2024 拆分稿用于定位原分组。Tumanov 采用 arXiv:1208.5044v2，负指数插值的补证采用 Schwartz 2016 v3。 [Schwartz v4](https://arxiv.org/html/2301.05090v4) · [2024 七稿索引](https://www.math.brown.edu/reschwar/energy_suite.html) · [Tumanov v2](https://arxiv.org/pdf/1208.5044v2) · [Schwartz 2016 v3](https://arxiv.org/pdf/1610.03303v3)
+本目录覆盖工程任务表中的 56 项原任务。每个任务按原编号认领，各组并行。数学规格采用 Richard Evan Schwartz 的 arXiv:2301.05090v4，七篇 2024 拆分稿用于定位原分组。Tumanov 采用 arXiv:1208.5044v2，负指数插值的补证采用 Schwartz 2016 v3。 [Schwartz v4](https://arxiv.org/html/2301.05090v4) · [2024 七稿索引](https://www.math.brown.edu/reschwar/energy_suite.html) · [Tumanov v2](https://arxiv.org/pdf/1208.5044v2) · [Schwartz 2016 v3](https://arxiv.org/pdf/1610.03303v3)
 
 | 组 | 任务数 | 范围 |
 | --- | ---: | --- |

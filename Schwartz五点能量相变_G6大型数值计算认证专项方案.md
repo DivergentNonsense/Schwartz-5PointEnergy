@@ -31,7 +31,7 @@ $$
 | 正确性证明 | G6-2 的 `RegionLeafRules`、G5-3 的 `Contracts.EnergyBlockLowerBound` 和 G6-3 的 `EnergyLeafImplementation` | G6-4 证明 `PackedReplayImplementation.sound`，将通过的布尔检查转换成 `StrictOnBlock`。 |
 | 各势覆盖与总装配 | 独立分片定理和固定母树 | G6-6 至 G6-10 各自合成 `FullDomainComparison`，G6-N 合并两根。G6-5 从五条正指数阶段的全域比较导出 `Contracts.Calculation`。 |
 
-分片用 `by decide +kernel` 核对 `checkPacked leaf.check p b n words = true`。收到 G6-4 的正确性定理后，结合 G6-2 和 G5-3 的证明，得到同一势和根盒的 `StrictOnBlock p b`。分片同时提交 `Partition.leafBlock` 的路径解码等式。[现行 Lean 题面与检查器](FivePointEnergy/TaskStatements/G6.lean) · [闭子树登记](TASKS.md#g6-闭子树登记与核验)
+分片用 `by decide +kernel` 核对 `checkPacked leaf.check p b n words = true`。收到 G6-4 的正确性定理后，结合 G6-2 和 G5-3 的证明，得到同一势和根盒的 `StrictOnBlock p b`。分片同时提交 `Partition.leafBlock` 的路径解码等式。[现行 Lean 题面与检查器](FivePointEnergy/TaskStatements/G6.lean) · [闭子树登记](TASKS.md#大型数值任务认领)
 
 ## 3. 七维盒与叶节点判定
 
@@ -83,11 +83,11 @@ $$
 
 ### 5.2 分片证明和总覆盖
 
-分片范围用固定母树叶路径给定，在叶盒内生成可独立核验的完整子树。各势用 `Partition.forall_of_shards` 将分片定理合成为母根上的逐点比较，再接入目标域的母根包含证明。独立分片可在不同机器核验并单独重跑。登记与验收以任务表为准。[母树与闭覆盖](FivePointEnergy/G6/Partition.lean) · [G6 分片登记](TASKS.md#g6-闭子树登记与核验)
+分片范围用固定母树叶路径给定，在叶盒内生成可独立核验的完整子树。各势用 `Partition.forall_of_shards` 将分片定理合成为母根上的逐点比较，再接入目标域的母根包含证明。独立分片可在不同机器核验并单独重跑。登记与验收以任务表为准。[母树与闭覆盖](FivePointEnergy/G6/Partition.lean) · [G6 分片登记](TASKS.md#大型数值任务认领)
 
 ## 6. 并行认领与运行资源
 
-G5 几何估计、共用检查器和各势候选证书可以并行推进。各编号和分片登记以[任务清单](TASKS.md#g6-闭子树登记与核验)为准。使用固定母树重建叶盒，在叶盒内部选分割。样本的运行时间、峰值工作集和分级测量见[基准记录](G6分级基准.md)。
+G5 几何估计、共用检查器和各势候选证书可以并行推进。各编号和分片登记以[任务清单](TASKS.md#大型数值任务认领)为准。使用固定母树重建叶盒，在叶盒内部选分割。样本的运行时间、峰值工作集和分级测量见[基准记录](G6分级基准.md)。
 
 运行资源按实际叶组成、吞吐量和峰值内存分配。先用[分级基准](G6分级基准.md#测量入口与报告)定位开销，再按[实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md#7-开销定位与构建)调整对应步骤。
 
@@ -100,7 +100,7 @@ G5 几何估计、共用检查器和各势候选证书可以并行推进。各�
 | G6-6 至 G6-10、G6-N | 本势目标域、基准能量、根路径和共用证书接口 | 各自提交可复现分片和全域严格比较。G6-N 包含两根的闭覆盖。 |
 | G6-5 | G6-6 至 G6-10 的五条全域比较 | 通过 `calculation_of_comparisons` 导出 `Contracts.Calculation`，供 G0-4 调用。 |
 
-G6-N 的全域比较交 G0-N-A。六势的公式、严格比较和验收见[分势执行说明](执行说明/G6.md)，分片登记字段见[任务清单](TASKS.md#g6-闭子树登记与核验)。
+G6-N 的全域比较交 G0-N-A。六势的公式、严格比较和验收见[分势执行说明](执行说明/G6.md)，分片登记字段见[任务清单](TASKS.md#大型数值任务认领)。
 
 ## 8. 已完成的样本与实测
 

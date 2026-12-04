@@ -23,7 +23,7 @@ body:
     id: delivery
     attributes:
       label: 认领范围或交付内容
-      description: 从 TASKS.md 选择整项或具体范围。数值分包填写定理、精确闭域或 G6 叶盒 ID，并登记独立 Lean 文件、完整声明名和拟交接时间。已有同编号 Issue 时在原 Issue 留言。
+      description: 在 TASKS.md 选择整项，或在「大型数值任务认领」选一个具名范围或固定叶盒。分片填写认领表的任务编号和范围、独立 Lean 文件、完整声明名和拟交接时间。已有同编号 Issue 时在原 Issue 留言。
       placeholder: "例如 claim G4-4 · s=[57/4,59/4]"
     validations:
       required: true

@@ -66,7 +66,7 @@
 | [G4-5 闭临界矩形的参数导数严格负性](G4-5.md) | 已验收并合并 · [#24](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/24) |
 | [G4-6 唯一临界指数与对角线极小值](G4-6.md) | 待交付 |
 | [G4-7 Critical I 有理符号证书](G4-7.md) | 待交付 |
-| [G4-8 指数二阶导数的有理界](G4-8.md) | 待交付 |
+| [G4-8 指数二阶导数的有理界](G4-8.md) | 已验收并合并 · [#27](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/27) |
 | [G4-9 Critical II 第二段与两段合成](G4-9.md) | 待交付 |
 | [G4-10 右端点的固定竞争见证](G4-10.md) | 已验收并合并 |
 

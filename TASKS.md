@@ -98,28 +98,39 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 
 ### 可单独认领的模块
 
-$Q_0=[43/64,1]^2$，$I=[55/64,56/64]$，$\Theta$ 表示轴对称构型与三角双锥的能量差。表中的模块尾名用于各任务的子目录，例如 `MiddleExponent` 对应 `FivePointEnergy/Tasks/G4/Task_G4_4/MiddleExponent.lean`。原任务的主文件导入各片定理并完成组装。固定叶盒使用查询返回的 `shard_id` 和建议声明名。G2-6 使用 $a=7\cdot2^{-17}$，$B_k$ 为基势 $k$ 的点对七阶导数共同上界。
+宽方形与临界区间分别为
 
-| 留言中的任务编号和范围 | 该模块的交付 | 模块尾名或查询参数 |
+```math
+Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
+```
+
+用 Θ 表示轴对称构型与三角双锥的能量差。每行链接到一份实际 Lean 文件。文件中的 `Statement` 指向独立的公共题面，认领者在该文件中实现 `proof : Statement`。条件题面把仍待交付的上游定理写成显式前提。单片验收命令加 `--show` 可查询类型与直接依赖，加 `--statement` 可在开工前核验题面。交付时运行表中命令，核对 `proof` 的完整类型和传递公理。
+
+公共题面 [G1](FivePointEnergy/TaskStatements/Numerics/G1.lean) · [G2](FivePointEnergy/TaskStatements/Numerics/G2.lean) · [G3](FivePointEnergy/TaskStatements/Numerics/G3.lean) · [G4](FivePointEnergy/TaskStatements/Numerics/G4.lean)
+
+| 认领范围 | Lean 文件 | 直接依赖 | 交付 | 单片验收命令 |
+| --- | --- | --- | --- | --- |
+| `G4-4 · 共用闭盒定理` | [`BoxSoundness`](FivePointEnergy/Tasks/G4/Task_G4_4/BoxSoundness.lean) | G4-1 的能量公式、G4-3 与 G4-8 的二阶界 <!-- conditional-slice --> | 顶点余项、盒上严格正性和闭覆盖。 | `python scripts/verify_task.py G4-4 --slice BoxSoundness` |
+| `G4-4 · s=[13,57/4]` | [`LowerExponent`](FivePointEnergy/Tasks/G4/Task_G4_4/LowerExponent.lean) | BoxSoundness 交付的 BoxResults、C-2 <!-- conditional-slice --> | 该指数段与宽方形的积上严格能量比较。 | `python scripts/verify_task.py G4-4 --slice LowerExponent` |
+| `G4-4 · s=[57/4,59/4]` | [`MiddleExponent`](FivePointEnergy/Tasks/G4/Task_G4_4/MiddleExponent.lean) | BoxSoundness 交付的 BoxResults、C-2 <!-- conditional-slice --> | 该指数段与宽方形的积上严格能量比较。 | `python scripts/verify_task.py G4-4 --slice MiddleExponent` |
+| `G4-4 · s=[59/4,15]` | [`UpperExponent`](FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent.lean) | BoxSoundness 交付的 BoxResults、C-2 <!-- conditional-slice --> | 该指数段上的严格比较，包括 $s=15$ 面。 | `python scripts/verify_task.py G4-4 --slice UpperExponent` |
+| `G4-9 · x<55/64` | [`LowerSide`](FivePointEnergy/Tasks/G4/Task_G4_9/LowerSide.lean) | BoxResults、C-2、UpperExponent 提供的 $s=15$ 面 <!-- conditional-slice --> | 高指数闭区间内宽方形的左外侧严格比较。 | `python scripts/verify_task.py G4-9 --slice LowerSide` |
+| `G4-9 · x>56/64` | [`UpperSide`](FivePointEnergy/Tasks/G4/Task_G4_9/UpperSide.lean) | BoxResults、C-2、UpperExponent 提供的 $s=15$ 面 <!-- conditional-slice --> | 高指数闭区间内宽方形的右外侧严格比较。 | `python scripts/verify_task.py G4-9 --slice UpperSide` |
+| `G3-6 · 清分母与压缩` | [`NumeratorAndLowerBound`](FivePointEnergy/Tasks/G3/Task_G3_6/NumeratorAndLowerBound.lean) | 公共球极投影弦长式、共享 B43 多项式 | 把实际 $s=12$ 能量差接回正分母与经压缩的下界。 | `python scripts/verify_task.py G3-6 --slice NumeratorAndLowerBound` |
+| `G3-6 · a=0 边界` | [`BoundaryDerivatives`](FivePointEnergy/Tasks/G3/Task_G3_6/BoundaryDerivatives.lean) | 共享 B43 多项式、C-1 | 在 $a=0$ 上核验零至二阶导数非负。 | `python scripts/verify_task.py G3-6 --slice BoundaryDerivatives` |
+| `G3-6 · 三阶导数` | [`ThirdDerivative`](FivePointEnergy/Tasks/G3/Task_G3_6/ThirdDerivative.lean) | 共享 B43 多项式、C-1 | 核验三阶偏导在四变量单位闭盒上非负。 | `python scripts/verify_task.py G3-6 --slice ThirdDerivative` |
+| `G3-3 · (+,+)` | [`PlusPlus`](FivePointEnergy/Tasks/G3/Task_G3_3/PlusPlus.lean) | 公共仿射坐标与弦长式、C-1 | 核验该符号分支完整五变量盒的水平比较。 | `python scripts/verify_task.py G3-3 --slice PlusPlus` |
+| `G3-3 · (+,-)` | [`PlusMinus`](FivePointEnergy/Tasks/G3/Task_G3_3/PlusMinus.lean) | 公共仿射坐标与弦长式、C-1 | 核验该符号分支完整五变量盒的水平比较。 | `python scripts/verify_task.py G3-3 --slice PlusMinus` |
+| `G3-3 · (-,+)` | [`MinusPlus`](FivePointEnergy/Tasks/G3/Task_G3_3/MinusPlus.lean) | 公共仿射坐标与弦长式、C-1 | 核验该符号分支完整五变量盒的水平比较。 | `python scripts/verify_task.py G3-3 --slice MinusPlus` |
+| `G3-3 · (-,-)` | [`MinusMinus`](FivePointEnergy/Tasks/G3/Task_G3_3/MinusMinus.lean) | 公共仿射坐标与弦长式、C-1 | 核验该符号分支完整五变量盒的水平比较。 | `python scripts/verify_task.py G3-3 --slice MinusMinus` |
+| `G2-6 · k=1,2,3` | [`Powers123`](FivePointEnergy/Tasks/G2/Task_G2_6/Powers123.lean) | G2 公共点对式、G2-4 递推 | 各基势的全空间七阶点对与北极项界。 | `python scripts/verify_task.py G2-6 --slice Powers123` |
+| `G2-6 · k=4,5,6` | [`Powers456`](FivePointEnergy/Tasks/G2/Task_G2_6/Powers456.lean) | G2 公共点对式、G2-4 递推 | 各基势的全空间七阶点对与北极项界。 | `python scripts/verify_task.py G2-6 --slice Powers456` |
+| `G2-6 · k=10` | [`Power10`](FivePointEnergy/Tasks/G2/Task_G2_6/Power10.lean) | G2 公共点对式、G2-4 递推 | 十次基势的七阶界及缩放条件。 | `python scripts/verify_task.py G2-6 --slice Power10` |
+| `G1-N · δ(s)>0` | [`DeltaPositive`](FivePointEnergy/Tasks/G1/Task_G1_N/DeltaPositive.lean) | 负指数插值矩阵、C-2 | 在 $-2<s<0$ 上证明端点导数项严格正。 | `python scripts/verify_task.py G1-N --slice DeltaPositive` |
+| `G1-N · 其余五项正性` | [`CoefficientsAndOrigin`](FivePointEnergy/Tasks/G1/Task_G1_N/CoefficientsAndOrigin.lean) | 负指数插值矩阵、C-2 | 在同一开区间证明四个系数和原点负值的正性。 | `python scripts/verify_task.py G1-N --slice CoefficientsAndOrigin` |
+
+| 固定叶盒认领范围 | 交付 | 查询参数 |
 | --- | --- | --- |
-| `G4-4 · 共用闭盒定理` | 用 G4-3、G4-8 的二阶界交付 `vertexRemainder`，由八顶点严格余量推出盒上 $\Theta>0$，并提供二分和四分闭覆盖，供 G4-4、G4-9 调用。 | `BoxSoundness` |
-| `G4-4 · s=[13,57/4]` | 闭域 $[13,57/4]\times Q_0$ 的严格能量比较。输入为共用闭盒定理及本片顶点证书。 | `LowerExponent` |
-| `G4-4 · s=[57/4,59/4]` | 闭域 $[57/4,59/4]\times Q_0$ 的严格能量比较。输入为共用闭盒定理及本片顶点证书。 | `MiddleExponent` |
-| `G4-4 · s=[59/4,15]` | 闭域 $[59/4,15]\times Q_0$ 的严格能量比较，含供 G4-9 使用的 $s=15$ 面。 | `UpperExponent` |
-| `G4-9 · x<55/64` | 在 $[15,s_+]\times Q_0$ 上，对 $x<55/64$ 的点证明 $\Theta>0$。在闭外包内分盒，使用共用闭盒定理。 | `LowerSide` |
-| `G4-9 · x>56/64` | 在 $[15,s_+]\times Q_0$ 上，对 $x>56/64$ 的点证明 $\Theta>0$。汇总使用坐标交换覆盖 $Q_0\setminus I^2$，在 $s=15$ 接入 G4-4。 | `UpperSide` |
-| `G3-6 · 清分母与压缩` | 在 B43 四变量单位盒上，把实际 $s=12$ 能量差接到分子 $\Phi$，认证分母为正及 $\Psi\le 10^{10}\Phi/M$，其中 $M>0$。 | `NumeratorAndLowerBound` |
-| `G3-6 · a=0 边界` | 对同一份 $\Psi$，证明 $(\partial_a^j\Psi)|_{a=0}\ge0$，$j=0,1,2$。包含 $c=0,d=0$、方向导数和 $b=1/2$ 两侧的覆盖。 | `BoundaryDerivatives` |
-| `G3-6 · 三阶导数` | 对同一份 $\Psi$，证明 $\partial_a^3\Psi\ge0$ 遍及四变量单位盒。固定系数后可与边界片并行，汇总接回能量非增。 | `ThirdDerivative` |
-| `G3-3 · (+,+)` | 用 G3-1 的仿射参数和 C-1，证明 $\Phi_{+,+}\ge0$ 遍及完整五变量闭盒，含正分母等式、坐标面和方向导数。 | `PlusPlus` |
-| `G3-3 · (+,-)` | 证明 $\Phi_{+,-}\ge0$ 遍及完整五变量闭盒，交付同一套边界与方向导数条件。 | `PlusMinus` |
-| `G3-3 · (-,+)` | 证明 $\Phi_{-,+}\ge0$ 遍及完整五变量闭盒，交付同一套边界与方向导数条件。 | `MinusPlus` |
-| `G3-3 · (-,-)` | 证明 $\Phi_{-,-}\ge0$ 遍及完整五变量闭盒，交付同一套边界与方向导数条件。汇总由四盒覆盖、反射和凸性得到真实能量比较。 | `MinusMinus` |
-| `G2-6 · k=1,2,3` | 用 G2-4 递推对每个指数覆盖 120 个四变量七阶指标，交付点对和北极项界及小指数缩放界 $4B_k a^4/4!\le1/2$。$k=3$ 结果供 G2-N 调用。 | `Powers123` |
-| `G2-6 · k=4,5,6` | 交付相同指标覆盖、点对和北极项界及小指数缩放界，供四种计算势的七阶余项汇总。 | `Powers456` |
-| `G2-6 · k=10` | 交付十次基势的七阶指标覆盖、北极项界和 $2^{-5}4B_{10}a^4/4!\le37643$。 | `Power10` |
-| `G1-N · δ(s)>0` | 证明 $\delta(s)>0$ 对 $-2<s<0$ 成立。包含两端邻域及中间覆盖，复用 C-2、对数包围和 Taylor 余项。 | `DeltaPositive` |
-| `G1-N · 其余五项正性` | 证明 $a_1,\ldots,a_4,-\Gamma_s(0)$ 在相同开区间严格为正。使用同一端点和中间余项方法，两份结果共同接回插值。 | `CoefficientsAndOrigin` |
 | `G6-6 · <shard_id>` | 按单个母树叶盒交付路径解码、证书及 `StrictOnBlock .g4`。 | `g4 root0` |
 | `G6-7 · <shard_id>` | 同一验收形式，势为 `.g5Flat`。 | `g5Flat root0` |
 | `G6-8 · <shard_id>` | 同一验收形式，势为 `.g6`。 | `g6 root0` |

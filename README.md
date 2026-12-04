@@ -67,15 +67,15 @@
 
 ### 大型数值任务认领
 
-从[大型数值任务认领表](TASKS.md#大型数值任务认领)选一份完整的定理、闭域或固定叶盒。每个表项都给出交付目标及模块名或查询参数，G6 每个固定叶盒可独立领取。首次可只选一份。
+从[大型数值任务认领表](TASKS.md#大型数值任务认领)选一份完整的定理、闭域或固定叶盒。18 个具名范围随仓库提供 Lean 题面、交付文件和单片验收命令。G6 每个固定叶盒按查询参数独立领取。首次可只选一份。
 
-1. **确定范围。** 领取 G4-4 的中间指数段，登记 `claim G4-4 · s=[57/4,59/4]`，使用 `MiddleExponent.lean`。领取 G6 叶盒，先运行 `python -B scripts/g6/shard_manifest.py show g10Sharp root0 1000000`，将势、母根和路径换成所选项。
+1. **确定范围。** 领取 G4-4 的中间指数段，登记 `claim G4-4 · s=[57/4,59/4]`，打开表中链接的 `MiddleExponent.lean`，运行 `python scripts/verify_task.py G4-4 --slice MiddleExponent --show` 查看完整题面和依赖。领取 G6 叶盒，先运行 `python -B scripts/g6/shard_manifest.py show g10Sharp root0 1000000`，将势、母根和路径换成所选项。
 2. **登记开工。** 在原任务 Issue 查重后留言，写明这次认领的范围、独立 Lean 文件和声明。G6 使用查询给出的 `shard_id`、母树版本和精确端点，例如 `claim G6-9 · g10Sharp-root0-1000000`。登记成功即可开始。
-3. **只验收这一份。** 分开保存可并行投稿的模块，提交本片证书、Lean 定理和复现命令。开销较重时在该范围内分批重放。部分 PR 写 `Refs #编号`，由整项汇总 PR 拼接全部已验收结果。 [分片验收](CONTRIBUTING.md#数值证书) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
+3. **只验收这一份。** 在登记文件中实现 `proof : Statement`，运行表中的单片验收命令，例如 `python scripts/verify_task.py G4-4 --slice MiddleExponent`。提交本片证书、Lean 定理和复现命令。开销较重时在该范围内分批重放。部分 PR 写 `Refs #编号`，由整项汇总 PR 拼接全部已验收结果。 [分片验收](CONTRIBUTING.md#数值证书) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
 
 ### 提交者自行核验 Lean
 
-1. **本地。** 整项运行 `python scripts/verify_task.py G0-3`，用本次编号替换示例。部分数值交付只核验登记的模块、声明类型与公理依赖。 [分片验收](CONTRIBUTING.md#数值证书)
+1. **本地。** 整项运行 `python scripts/verify_task.py G0-3`，用本次编号替换示例。具名分片附 `--slice 模块尾名`，只核验登记的模块、声明类型和传递公理。 [分片验收](CONTRIBUTING.md#数值证书)
 2. **自己的 GitHub fork。** 可在 fork 的 **Actions** 页面启用工作流，然后把任务分支向自己 fork 的默认分支开一个 Draft PR。确认 **base repository** 是自己的 fork，随后在 PR 的 **Checks** 查看 **Lean build / build**。项目在 `pull_request` 事件下构建，并对本次新增或修改的已登记整项 Lean 文件执行类型和公理检查。分片声明按[分片验收](CONTRIBUTING.md#数值证书)单独核对。 [Lean 工作流](.github/workflows/lean.yml)
 3. **提交到本仓库。** PR 打开或任务分支更新后，打开 PR 的 **Checks → Lean build / build** 查看结果。失败时查看日志，修复后推送到同一分支。若显示 **Awaiting approval**，由本仓库有写权限的维护者批准运行。绿色检查表示当前提交通过该工作流，最终合并由维护者审阅决定。 [GitHub 的 fork 工作流批准规则](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks)
 
@@ -108,11 +108,11 @@
 请在当前工程中实际完成并核验这个任务，将工作成果和实际验证记录留在本地。
 
 0. 从本仓库的 GitHub Issues 和 Pull requests 核对任务的实时占用。已有本人登记时，核对链接和范围后开始；范围空闲时，按 README 登记并返回链接，或者请用户发布准备好的认领留言。范围已被占用时，先给出原 Issue 或 PR 链接，再协作或改选。
-1. 打开任务发布/ 中同编号的卡片，读取 TASKS.md 和 CONTRIBUTING.md，按「Lean 证明写作」组织证明。用 python scripts/verify_task.py 任务编号 --show 查找交付文件、声明名和类型。按编号打开 Lean 题面和执行说明的对应小节，只取证明涉及的上游接口。整项交付文件缺少时，用 python scripts/verify_task.py 任务编号 --init 生成个人草稿。部分交付使用原 Issue 登记的分片模块和类型。按题面的真实声明实现，使用执行说明中的论文位置、直接依赖和验收条件。核对当前工程的已有证明与依赖，记录本次交付范围。
+1. 打开任务发布/ 中同编号的卡片，读取 TASKS.md 和 CONTRIBUTING.md，按「Lean 证明写作」组织证明。用 python scripts/verify_task.py 任务编号 --show 查找交付文件、声明名和类型。按编号打开 Lean 题面和执行说明的对应小节，只取证明涉及的上游接口。整项交付文件缺少时，用 python scripts/verify_task.py 任务编号 --init 生成个人草稿。具名分片使用原 Issue 登记的 Lean 文件，在 --show 命令附加 --slice 模块尾名，按其中的 Statement 开始。按题面的真实声明实现，使用执行说明中的论文位置、直接依赖和验收条件。核对当前工程的已有证明与依赖，记录本次交付范围。
 2. 配置项目需要的工具与依赖。以 lean-toolchain、lakefile.toml 和 lake-manifest.json 为准，确认 Lean 4.36.0，按需运行 lake exe cache get。工具缺失时按官方安装方式配置。遇到工具链或系统权限问题时，记录具体阻碍并继续推进适合本地完成的工作。
 3. 按任务说明复用现有定义、引理与证明，只修改本任务相关文件，并保留我已有的改动。上游证明尚在进行时，使用任务表登记的条件签名或先提交候选推导。若发现原文与现行命题有实质冲突，记录准确位置、反例或推导及影响，查 ERRATA.md 的现有记录，按登记流程处理受影响的结论。
 4. 对大型数值任务，从 TASKS.md 的「大型数值任务认领」表选一份有明确模块和输出的定理、闭域或固定母树叶盒，只生成和重放本次认领范围的证书。较重闭项可在该范围内分批，复用已有的顶点界、递推或检查器正确性。G6 另外记录势、域版本、母根、母树哈希、叶路径，并用 Partition.leafBlock 重建精确端点。提交时附检查器版本和证书哈希。
-5. 整项运行 python scripts/verify_task.py 任务编号。部分交付按 CONTRIBUTING.md 的数值证书流程构建本片模块，对照登记类型并检查传递公理，记录实际运行命令和结果。G6 另外按执行说明核验路径解码和根盒定理。分别记录题面审定、实现验收和依赖闭合。
+5. 整项运行 python scripts/verify_task.py 任务编号。具名分片运行 python scripts/verify_task.py 任务编号 --slice 模块尾名，记录类型和公理检查结果。G6 另外按执行说明核验路径解码和根盒定理。分别记录题面审定、实现验收和依赖闭合。
 6. 交付本地源文件、复现命令和结果。记录任务编号、Lean 声明、已验证范围及实际前提；候选推导和未闭合的部分分别注明。
 ```
 

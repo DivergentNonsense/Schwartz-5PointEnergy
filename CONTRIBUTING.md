@@ -67,7 +67,17 @@ python scripts/verify_task.py G3-2 --init
 
 ## 数值证书
 
-部分交付先运行 `lake build +完整模块名 +Verification.AxiomAudit`。在验收文件中导入本片模块和 `Verification.AxiomAudit`，用 `example : 登记的完整类型 := 交付声明` 对照题面，再用 `#audit_axioms 交付声明` 核验传递公理，运行 `lake env lean 验收文件.lean`。一份交付包含多个定理时，对照实际提交的声明。完整任务由其汇总模块运行 `verify_task.py`。已通过的分片随原验收记录复用。 [大型数值任务认领](TASKS.md#大型数值任务认领)
+具名分片的题面位于 `FivePointEnergy/TaskStatements/Numerics/`，交付文件链接和命令见任务表。以下以 G4-4 中段为例。
+
+~~~sh
+python scripts/verify_task.py G4-4 --slice MiddleExponent --show
+python scripts/verify_task.py G4-4 --slice MiddleExponent --statement
+python scripts/verify_task.py G4-4 --slice MiddleExponent
+~~~
+
+第一条列出文件、声明、题面和依赖，第二条核验已有交付模板的 `Statement` 与公共题面一致。实现文件中的 `proof : Statement` 后运行第三条，执行本片构建、完整类型比较和传递公理检查。已审定的条件题面保留其前提，整项汇总时再接入实际定理。
+
+叶盒或未登记为具名分片的部分交付先运行 `lake build +完整模块名 +Verification.AxiomAudit`。在验收文件中导入本片模块和 `Verification.AxiomAudit`，用 `example : 登记的完整类型 := 交付声明` 对照题面，再用 `#audit_axioms 交付声明` 核验传递公理，运行 `lake env lean 验收文件.lean`。一份交付包含多个定理时，对照实际提交的声明。完整任务由其汇总模块运行 `verify_task.py`。已通过的分片随原验收记录复用。 [大型数值任务认领](TASKS.md#大型数值任务认领)
 
 提交中记录任务编号、定理和论文位置、精确数据及目标域、证书生成方式、Lean 检查结果。外部程序生成候选数据，Lean 通过正确性定理连接有理计算、舍入和真实结论。闭域验证核对边界、严格余量与分片覆盖。[Lean 数值验证实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inspect, draft, or verify the registered Lean delivery for one task.
 
-Each task row in TASKS.md can carry a single verify-task JSON comment.
+The task rows and the numerical slice table in TASKS.md register deliveries.
 A check accepts a registered closed or conditional type by kernel definitional
 equality and audits the declaration's transitive axioms. Existing C entries
 may register an axioms-only check.
@@ -21,6 +21,11 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK_ROW = re.compile(r"^\|\s*(?P<task>(?:G[0-6]|C)-[A-Z0-9-]+)\s*\|")
+SLICE_ROW = re.compile(
+    r"^\|\s*`(?P<task>G[0-6]-[A-Z0-9-]+) · (?P<scope>[^`]+)`\s*\|"
+    r"\s*\[`(?P<slice>[A-Za-z][A-Za-z0-9_]*)`\]\([^)]+\)\s*\|"
+    r"\s*(?P<dependencies>[^|]+?)\s*\|"
+)
 MARKER = re.compile(r"<!--\s*verify-task\s*:\s*(\{.*?\})\s*-->")
 LEAN_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
 
@@ -42,6 +47,13 @@ class Check:
         return [("closed", t) for t in self.types] + [
             ("conditional", t) for t in self.conditional_types
         ]
+
+
+@dataclass(frozen=True)
+class Slice:
+    scope: str
+    dependencies: str
+    check: Check
 
 
 def name(value: object, field: str) -> str:
@@ -135,6 +147,23 @@ def read_checks(registry: Path, task: str) -> list[Check]:
     return [decode_check(task, defaults | check) for check in checks]
 
 
+def read_slice(registry: Path, task: str, key: str) -> Slice:
+    rows = (SLICE_ROW.match(line) for line in registry.read_text(encoding="utf-8-sig").splitlines())
+    matches = [row for row in rows if row and row["task"] == task and row["slice"] == key]
+    if len(matches) != 1:
+        problem = "not registered" if not matches else "registered more than once"
+        raise RegistryError(f"slice {key!r} is {problem} for {task}")
+    row = matches[0]
+    group = task.split("-", 1)[0]
+    module = f"FivePointEnergy.Tasks.{group}.Task_{task.replace('-', '_')}.{key}"
+    spec = f"FivePointEnergy.TaskStatements.Numerics.{group}"
+    dependencies, separator, tail = row["dependencies"].partition("<!-- conditional-slice -->")
+    if tail.strip():
+        raise RegistryError(f"unexpected text after the conditional marker for {task} / {key}")
+    classification = "conditional_types" if separator else "types"
+    check = decode_check(task, {"module": module, "type_module": spec, classification: [f"{spec}.{key}"]})
+    return Slice(row["scope"], dependencies.strip(), check)
+
 
 LEAN_CHECKER = """\
 open Lean Elab Command
@@ -202,12 +231,27 @@ def lean_source(checks: list[Check]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def slice_statement_source(check: Check) -> str:
+    lines = [f"import {module}" for module in required_modules([check])]
+    statement = f"{check.module}.Statement"
+    _, expected = check.signatures()[0]
+    lines += [
+        "",
+        f"example : {statement} = {expected} := rfl",
+        f"#audit_axioms {statement} {expected}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def delivery_source(module: str) -> Path:
     return Path(*module.split(".")).with_suffix(".lean")
 
 
-def show(task: str, checks: list[Check]) -> None:
+def show(task: str, checks: list[Check], *, slice_record: Slice | None = None) -> None:
     print(task)
+    if slice_record:
+        print(f"  Claim: {slice_record.scope}")
+        print(f"  Direct dependencies: {slice_record.dependencies}")
     number = 1
     for check in checks:
         path = delivery_source(check.module)
@@ -314,17 +358,27 @@ def initialize(task: str, checks: list[Check], number: int) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", help="a registered task ID, for example G6-5")
+    parser.add_argument("--slice", metavar="MODULE", help="module name from the numerical slice table")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--statement", action="store_true",
+                      help="check a slice scaffold and its trusted statement before writing the proof")
     mode.add_argument("--show", action="store_true", help="list the registered delivery and types without building")
     mode.add_argument("--init", metavar="NUMBER", nargs="?", type=int, const=1,
                       help="create an isolated draft for a numbered signature from --show (default 1)")
     args = parser.parse_args()
     task = args.task.strip().upper()
 
+    registry = ROOT / "TASKS.md"
+    if args.statement and args.slice is None:
+        parser.error("--statement requires --slice")
+    if args.init is not None and args.slice is not None:
+        parser.error("slice delivery files are provided; complete the proof in that file")
+
     try:
-        checks = read_checks(ROOT / "TASKS.md", task)
+        slice_record = read_slice(registry, task, args.slice) if args.slice is not None else None
+        checks = [slice_record.check] if slice_record else read_checks(registry, task)
         if args.show:
-            show(task, checks)
+            show(task, checks, slice_record=slice_record)
             return 0
         if args.init is not None:
             initialize(task, checks, args.init)
@@ -337,6 +391,10 @@ def main() -> int:
         targets = [f"+{module}" for module in required_modules(checks)]
         print(f"{task}: building {', '.join(dict.fromkeys(check.module for check in checks))}", flush=True)
         subprocess.run([lake, "build", *targets], cwd=ROOT, check=True)
+        if args.statement:
+            run_lean(lake, slice_statement_source(checks[0]))
+            print(f"{task}: verified the scaffold statement for {args.slice}.")
+            return 0
         run_lean(lake, lean_source(checks))
         typed = sum(bool(check.signatures()) for check in checks)
         print(f"{task}: verified {typed} typed delivery check(s) and {len(checks)} transitive axiom check(s).")

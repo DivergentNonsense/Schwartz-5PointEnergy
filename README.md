@@ -54,6 +54,18 @@
 | 网页大模型 | 候选 Lean 证明、封闭计算或数学推导 | 提交候选成果，由维护者协助 Lean 核验 |
 | 编程代理 | Lean 实现和本地验收记录 | 使用下方的编程代理指令 |
 
+### 认领任务
+
+1. 先在 Issues 按任务编号搜索。有对应 Issue 就在原处留言，例如 `claim G0-3 · 整项 · 模型及档位`。还没有对应 Issue 时，用任务模板新建一个。 [任务 Issues](https://github.com/Phat-137/Schwartz-5PointEnergy/issues)
+2. 维护者按 Issue 确认范围和负责人。看到自己列在 **Assignees** 后开始实现。同一定理的已有认领或投稿集中在原 Issue 协调。G6 以登记的母树叶路径分配分片，各片分别认领。
+3. 完成整项任务时，在提交到本仓库默认分支的 PR 描述中写 `Closes #编号`。部分交付写明关联 Issue 和实际范围。退出时在原 Issue 留言释放，由维护者取消分配。
+
+### 提交者自行核验 Lean
+
+1. **本地。** 在项目根目录运行 `python scripts/verify_task.py G0-3`，用自己的任务编号替换示例。记录实际通过的类型和公理检查。
+2. **自己的 GitHub fork。** 可在 fork 的 **Actions** 页面启用工作流，然后把任务分支向自己 fork 的默认分支开一个 Draft PR。确认 **base repository** 是自己的 fork，随后在 PR 的 **Checks** 查看 **Lean build / build**。项目在 `pull_request` 事件下构建，并对本次新增或修改、按任务路径登记的 Lean 文件执行类型和公理检查。 [Lean 工作流](.github/workflows/lean.yml)
+3. **提交到本仓库。** PR 打开或任务分支更新后，打开 PR 的 **Checks → Lean build / build** 查看结果。失败时查看日志，修复后推送到同一分支。若显示 **Awaiting approval**，由本仓库有写权限的维护者批准运行。绿色检查表示当前提交通过该工作流，最终合并由维护者审阅决定。 [GitHub 的 fork 工作流批准规则](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks)
+
 ### 网页大模型
 
 选定编号后，将任务卡、对应的执行说明小节和 Lean 题面交给模型。复制下方提示并填写编号，保存模型提供的 Lean 代码或数学推导，标记待 Lean 核验。
@@ -76,6 +88,7 @@
 
 请在当前工程中实际完成并核验这个任务，将工作成果和实际验证记录留在本地。
 
+0. 先核对 GitHub 任务 Issue 的负责人和交付范围。负责人确认后再实现。
 1. 打开任务发布/ 中同编号的卡片，读取 TASKS.md 和 CONTRIBUTING.md，用 python scripts/verify_task.py 任务编号 --show 查找交付文件、声明名和类型。按编号打开 Lean 题面和执行说明的对应小节，只取证明涉及的上游接口。交付文件缺少时，用 python scripts/verify_task.py 任务编号 --init 生成个人草稿。按题面的真实声明实现，使用执行说明中的论文位置、直接依赖和验收条件。核对当前工程的已有证明与依赖，记录本次交付范围。
 2. 配置项目需要的工具与依赖。以 lean-toolchain、lakefile.toml 和 lake-manifest.json 为准，确认 Lean 4.36.0，按需运行 lake exe cache get。工具缺失时按官方安装方式配置。遇到工具链或系统权限问题时，记录具体阻碍并继续推进适合本地完成的工作。
 3. 按任务说明复用现有定义、引理与证明，只修改本任务相关文件，并保留我已有的改动。上游证明尚在进行时，使用任务表登记的条件签名或先提交候选推导。若发现原文与现行命题有实质冲突，记录准确位置、反例或推导及影响，查 ERRATA.md 的现有记录，按登记流程处理受影响的结论。

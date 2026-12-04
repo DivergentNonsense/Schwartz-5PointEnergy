@@ -58,7 +58,7 @@ python scripts/verify_task.py G3-2 --init
 | 阶段 | 命令 | 范围 |
 | --- | --- | --- |
 | 单任务 | `python scripts/verify_task.py G3-2` | 替换为本次任务编号。构建指定交付的模块，用 Lean 比较交付声明的完整类型，并检查传递公理。共享证明沿用原声明的公理审计。 |
-| 模块合并 | `lake build` | 默认构建覆盖七组题面、所有项目证明、20 份球面模块、实幂与对数回归、G6 两棵小样本及自动公理审计。 |
+| 模块合并 | `lake build` | 默认构建覆盖七组公共题面、公共证明、球面模块、检查器、小型数值回归和公理审计。任务交付模块按 PR 改动单独构建与验收。 |
 | 正式发布 | `lake comparator` | 在支持 bubblewrap 的 Linux 环境用维护者基线的可信题面核对目标，并按需用 `lake check` 独立重放默认成果的证明。 |
 
 任务实现可采用任务表登记的条件签名。验收脚本检查全部显式前提，并分别报告条件类型和闭合类型。可运行 `python scripts/verify_task.py G5-3` 核验已有的条件定理。允许的传递公理为 `propext`、`Classical.choice`、`Quot.sound`。维护者使用已审阅版本的任务表、数学规格和审计工具验收提交。
@@ -95,6 +95,6 @@ G6 的分片按[任务清单](TASKS.md#大型数值任务认领)登记势、域�
 
 [基础 CI](.github/workflows/lean.yml)在 GitHub 托管环境以只读仓库权限运行，执行默认构建、随包源码校验和本次新增或改动的任务交付验收。正式验收使用维护者控制的基线。仓库确定后将实际审阅账号登记到 `CODEOWNERS`，并在主分支启用所需审阅与检查。[代码所有者说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
 
-生产证书成批加入时，按势放入独立的 Lake 构建目标。普通 PR、数值分片 PR 和整势汇总的重放范围，以及提交前的时间与内存预算，见[数值验证实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)。
+任务证明和生产证书放在非默认的 `FivePointEnergyTasks` 库。普通 PR、数值分片 PR 和整势汇总的重放范围，以及提交前的时间与内存预算，见[数值验证实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)。
 
 项目代码的发布许可和球面几何源码来源见许可登记。 [发布许可登记](Vendor/SOURCE.md#发布许可)

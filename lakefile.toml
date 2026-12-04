@@ -17,7 +17,22 @@ globs = ["SphericalGeometry.+"]
 
 [[lean_lib]]
 name = "FivePointEnergy"
-globs = ["FivePointEnergy.*"]
+# The root is selected exactly by the glob below, without claiming all its children.
+roots = []
+globs = [
+  "FivePointEnergy",
+  "FivePointEnergy.Contracts.+",
+  "FivePointEnergy.G6.+",
+  "FivePointEnergy.Geometry.+",
+  "FivePointEnergy.Prerequisites.+",
+  "FivePointEnergy.Shared.+",
+  "FivePointEnergy.TaskStatements.+",
+]
+
+[[lean_lib]]
+name = "FivePointEnergyTasks"
+roots = ["FivePointEnergy.Tasks"]
+globs = ["FivePointEnergy.Tasks.+"]
 
 [[lean_lib]]
 name = "Verification"

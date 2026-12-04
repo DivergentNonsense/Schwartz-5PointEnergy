@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect, draft, or verify the registered Lean delivery for one task.
+"""Inspect, draft, or verify registered Lean deliveries.
 
 The task rows and the numerical slice table in TASKS.md register deliveries.
 A check accepts a registered closed or conditional type by kernel definitional
@@ -78,6 +78,12 @@ def read_types(data: dict, field: str) -> tuple[str, ...]:
     return tuple(types)
 
 
+def task_module(task: str) -> str:
+    prefix = task.split("-", 1)[0]
+    group = prefix if prefix.startswith("G") else "Shared"
+    return f"FivePointEnergy.Tasks.{group}.Task_{task.replace('-', '_')}"
+
+
 def decode_check(task: str, data: dict) -> Check:
     extra = data.keys() - {
         "module", "declaration", "type_module", "type_modules", "types", "conditional_types", "universes"
@@ -85,9 +91,7 @@ def decode_check(task: str, data: dict) -> Check:
     if extra:
         raise RegistryError(f"unknown verification fields: {', '.join(sorted(extra))}")
     prefix = task.split("-", 1)[0]
-    group = prefix if prefix.startswith("G") else "Shared"
-    standard_module = f"FivePointEnergy.Tasks.{group}.Task_{task.replace('-', '_')}"
-    module = name(data.get("module", standard_module), "module")
+    module = name(data.get("module", task_module(task)), "module")
     declaration = name(data.get("declaration", f"{module}.proof"), "declaration")
 
     if "type_modules" in data:
@@ -155,7 +159,7 @@ def read_slice(registry: Path, task: str, key: str) -> Slice:
         raise RegistryError(f"slice {key!r} is {problem} for {task}")
     row = matches[0]
     group = task.split("-", 1)[0]
-    module = f"FivePointEnergy.Tasks.{group}.Task_{task.replace('-', '_')}.{key}"
+    module = f"{task_module(task)}.{key}"
     spec = f"FivePointEnergy.TaskStatements.Numerics.{group}"
     dependencies, separator, tail = row["dependencies"].partition("<!-- conditional-slice -->")
     if tail.strip():
@@ -245,6 +249,82 @@ def slice_statement_source(check: Check) -> str:
 
 def delivery_source(module: str) -> Path:
     return Path(*module.split(".")).with_suffix(".lean")
+
+
+def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str, str | None]], list[str]]:
+    """Select registered proofs and changed support modules from git's paths."""
+    lines = registry.read_text(encoding="utf-8-sig").splitlines()
+    whole = {
+        delivery_source(task_module(row["task"])).as_posix().removesuffix(".lean"): row["task"]
+        for line in lines if (row := TASK_ROW.match(line)) and row["task"].startswith("G")
+    }
+    slices = {
+        delivery_source(f"{task_module(row['task'])}.{row['slice']}").as_posix().removesuffix(".lean"):
+        (row["task"], row["slice"])
+        for line in lines if (row := SLICE_ROW.match(line))
+    }
+    # Sibling support files such as Task_G4_5_Data share the whole proof's
+    # prefix. Prefer the longest match (e.g. Task_G0_N_A over Task_G0_N).
+    sibling_owners = sorted(
+        (stem for stem, task in whole.items() if not task.startswith("G6-")),
+        key=len, reverse=True,
+    )
+    selected: dict[tuple[str, str | None], None] = {}
+    support: list[str] = []
+    for path in sorted(set(paths)):
+        if not path.startswith("FivePointEnergy/Tasks/") or not path.endswith(".lean"):
+            continue
+        stem = path.removesuffix(".lean")
+        if key := slices.get(stem):
+            selected[key] = None
+        elif task := whole.get(stem):
+            selected[(task, None)] = None
+        elif key := next((key for owner, key in slices.items() if stem.startswith(owner + "/")), None):
+            selected[key] = None
+        elif owner := next((owner for owner in sibling_owners if stem.startswith(owner + "_")
+                            and "/" not in stem[len(owner):]), None):
+            selected[(whole[owner], None)] = None
+        # Registered proof files are built by their checks. Other changed
+        # Task-library sources still get a local build, including G6 leaf data.
+        if stem not in slices and stem not in whole and (ROOT / path).is_file():
+            support.append(name(stem.replace("/", "."), "changed Lean module"))
+    return list(selected), support
+
+
+def build_delivery_modules(checks: list[Check], support: list[str] | None = None) -> str:
+    for check in checks:
+        path = delivery_source(check.module)
+        if not (ROOT / path).is_file():
+            raise RegistryError(f"delivery file missing: {path.as_posix()} (expected {check.declaration})")
+    lake = find_lake()
+    modules = dict.fromkeys([*(required_modules(checks) if checks else ()), *(support or ())])
+    subprocess.run([lake, "build", *(f"+{module}" for module in modules)], cwd=ROOT, check=True)
+    return lake
+
+
+def verify_changes(registry: Path, paths: list[str]) -> None:
+    deliveries, support = changed_deliveries(registry, paths)
+    checks = []
+    for task, key in deliveries:
+        if key is not None:
+            print(f"Selected {task} --slice {key}", flush=True)
+            checks.append(read_slice(registry, task, key).check)
+        else:
+            registered = read_checks(registry, task)
+            if all(check.module != task_module(task) for check in registered):
+                raise RegistryError(f"{task}: register the delivered proof in {task_module(task)} "
+                                    "before submitting it for whole-task verification")
+            print(f"Selected {task} (whole task)", flush=True)
+            checks.extend(registered)
+    if not checks and not support:
+        print("No changed task deliveries or support modules.")
+        return
+    if support:
+        print(f"Changed support modules: {', '.join(support)}", flush=True)
+    lake = build_delivery_modules(checks, support)
+    if checks:
+        run_lean(lake, lean_source(checks))
+        print(f"Verified {len(checks)} changed proof declaration(s).")
 
 
 def show(task: str, checks: list[Check], *, slice_record: Slice | None = None) -> None:
@@ -357,18 +437,35 @@ def initialize(task: str, checks: list[Check], number: int) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", help="a registered task ID, for example G6-5")
+    parser.add_argument("task", nargs="?", help="a registered task ID, for example G6-5")
     parser.add_argument("--slice", metavar="MODULE", help="module name from the numerical slice table")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--changed", action="store_true",
+                      help="verify the deliveries selected by NUL-delimited Git paths on standard input")
     mode.add_argument("--statement", action="store_true",
                       help="check a slice scaffold and its trusted statement before writing the proof")
     mode.add_argument("--show", action="store_true", help="list the registered delivery and types without building")
     mode.add_argument("--init", metavar="NUMBER", nargs="?", type=int, const=1,
                       help="create an isolated draft for a numbered signature from --show (default 1)")
     args = parser.parse_args()
+    registry = ROOT / "TASKS.md"
+    if args.changed:
+        if args.task is not None or args.slice is not None:
+            parser.error("--changed cannot be combined with a task or --slice")
+        try:
+            paths = sys.stdin.buffer.read().decode("utf-8", errors="surrogateescape").split("\0")
+            verify_changes(registry, paths)
+            return 0
+        except (OSError, RegistryError) as error:
+            print(f"Changed delivery verification failed: {error}", file=sys.stderr)
+            return 1
+        except subprocess.CalledProcessError as error:
+            return error.returncode or 1
+
+    if args.task is None:
+        parser.error("supply a task ID or use --changed")
     task = args.task.strip().upper()
 
-    registry = ROOT / "TASKS.md"
     if args.statement and args.slice is None:
         parser.error("--statement requires --slice")
     if args.init is not None and args.slice is not None:
@@ -383,14 +480,8 @@ def main() -> int:
         if args.init is not None:
             initialize(task, checks, args.init)
             return 0
-        for check in checks:
-            path = delivery_source(check.module)
-            if not (ROOT / path).is_file():
-                raise RegistryError(f"delivery file missing: {path.as_posix()} (expected {check.declaration})")
-        lake = find_lake()
-        targets = [f"+{module}" for module in required_modules(checks)]
         print(f"{task}: building {', '.join(dict.fromkeys(check.module for check in checks))}", flush=True)
-        subprocess.run([lake, "build", *targets], cwd=ROOT, check=True)
+        lake = build_delivery_modules(checks)
         if args.statement:
             run_lean(lake, slice_statement_source(checks[0]))
             print(f"{task}: verified the scaffold statement for {args.slice}.")

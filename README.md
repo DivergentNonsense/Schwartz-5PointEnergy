@@ -76,7 +76,7 @@
 ### 提交者自行核验 Lean
 
 1. **本地。** 整项运行 `python scripts/verify_task.py G0-3`，用本次编号替换示例。具名分片附 `--slice 模块尾名`，只核验登记的模块、声明类型和传递公理。 [分片验收](CONTRIBUTING.md#数值证书)
-2. **自己的 GitHub fork。** 可在 fork 的 **Actions** 页面启用工作流，然后把任务分支向自己 fork 的默认分支开一个 Draft PR。确认 **base repository** 是自己的 fork，随后在 PR 的 **Checks** 查看 **Lean build / build**。项目在 `pull_request` 事件下构建，并对本次新增或修改的已登记整项 Lean 文件执行类型和公理检查。分片声明按[分片验收](CONTRIBUTING.md#数值证书)单独核对。 [Lean 工作流](.github/workflows/lean.yml)
+2. **自己的 GitHub fork。** 可在 fork 的 **Actions** 页面启用工作流，然后把任务分支向自己 fork 的默认分支开一个 Draft PR。确认 **base repository** 是自己的 fork，随后在 PR 的 **Checks** 查看 **Lean build / build**。普通 PR 构建公共数学、题面、检查器和小样本。改动已登记的分片文件或其子目录时，Actions 自动执行该分片的 `--slice` 类型与公理检查。改动整项交付文件时，执行整项验收。G6 整势覆盖随汇总模块的 PR 验收。 [Lean 工作流](.github/workflows/lean.yml)
 3. **提交到本仓库。** PR 打开或任务分支更新后，打开 PR 的 **Checks → Lean build / build** 查看结果。失败时查看日志，修复后推送到同一分支。若显示 **Awaiting approval**，由本仓库有写权限的维护者批准运行。绿色检查表示当前提交通过该工作流，最终合并由维护者审阅决定。 [GitHub 的 fork 工作流批准规则](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks)
 
 ### 网页大模型

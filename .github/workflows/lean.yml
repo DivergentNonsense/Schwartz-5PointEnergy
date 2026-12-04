@@ -29,10 +29,6 @@ jobs:
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
-          git diff --name-only --no-renames --diff-filter=AM HEAD^1 HEAD -- FivePointEnergy/Tasks |
-            while IFS= read -r path; do
-              if [[ "$path" =~ ^FivePointEnergy/Tasks/G[0-6]/Task_(G[0-6]_[A-Z0-9_]+)\.lean$ ]]; then
-                task="${BASH_REMATCH[1]//_/-}"
-                python3 scripts/verify_task.py "$task"
-              fi
-            done
+          # Batch the same checks as --slice and whole-task verification.
+          git diff --name-only -z --no-renames --diff-filter=AMDT HEAD^1 HEAD -- FivePointEnergy/Tasks |
+            python3 scripts/verify_task.py --changed

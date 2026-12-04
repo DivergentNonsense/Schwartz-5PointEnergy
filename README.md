@@ -1,6 +1,32 @@
 # Schwartz 五点球面能量相变
 
-Lean 与 Mathlib 固定为 4.36.0。数学规格采用 Schwartz arXiv v4。公共能量以弦长平方作为势函数的输入，每一无序点对计一次。标号构型用单位球面乘积表示，互异性由 `Valid` 表达。辅助势在整个球面乘积上定义，Riesz 极小化只比较有效构型。
+本项目用 Lean 形式化 Richard Evan Schwartz 对 Melnyk–Knop–Smith 五点能量相变猜想的证明。对单位球面上五个互异点，给定正指数 $s$，将十条点对的欧氏弦长记为 $d_{ij}$，Riesz 能量为 $\sum_{i<j}d_{ij}^{-s}$。[Schwartz 2026 v4 §1](https://arxiv.org/html/2301.05090v4#S1)
+
+## 主定理
+
+设 $s_+=15+25/512$。Schwartz 的 Theorem 1.1 给出临界指数 $s_*\in(15,s_+)$。以下极小构型按球面等距和重标号计。
+
+- $0<s<s_*$ 时，唯一极小构型是三角双锥，由两极和赤道上的等边三角形组成。
+- $s=s_*$ 时，三角双锥与一个正方形底棱锥恰为两类极小构型。
+- $s_*<s<s_+$ 时，每个指数对应一个唯一的极小构型，形状为正方形底棱锥。
+
+对负指数 $-2<s<0$，Theorem 1.2 以有符号的 Riesz 势 $R_s(d)=\operatorname{sgn}(s)d^{-s}$ 得到三角双锥的唯一极小性。项目用 Lean 4.36.0 和 Mathlib 4.36.0 逐项形式化这些结果。实际交付见任务清单。 [v4 Theorems 1.1–1.2](https://arxiv.org/html/2301.05090v4#S1.SS2) · [任务清单](TASKS.md)
+
+## 作者分册与 2026 年主稿
+
+Schwartz 在 2024 年亲自将证明拆成七篇分册。Paper 0 汇集其他六篇的结果。本项目沿用这一证明结构，以下按作者编号排列。 [Schwartz 的分册目录](https://www.math.brown.edu/reschwar/energy_suite.html)
+
+| 作者分册 | 内容 | 工程分组 |
+| --- | --- | --- |
+| Paper 0 · Main | 主定理与证明组装 | G0 |
+| Paper 1 · Energy Lemma | 闭盒几何能量下界 | G5 |
+| Paper 2 · Big Calculation | 分治计算与区域排除 | G6 |
+| Paper 3 · Local Analysis | 三角双锥附近的局部凸性 | G2 |
+| Paper 4 · Interpolation | 用辅助势建立 Riesz 比较 | G1 |
+| Paper 5 · Symmetrization | 竞争构型的对称化 | G3 |
+| Paper 6 · Endgame | 临界指数与极小构型比较 | G4 |
+
+数学陈述、常数与适用范围统一采用 2026 年 9 月 28 日的 [arXiv:2301.05090v4](https://arxiv.org/abs/2301.05090v4)。分册用于按主题阅读和核对版本差异。主稿 PDF 与 TeX 随仓库提供；分册、前置论文和作者计算归档可从原始来源一并下载。 [参考文献及下载](参考文献/文献索引.md) · [勘误](ERRATA.md)
 
 ## 任务入口
 

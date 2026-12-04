@@ -110,7 +110,7 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 
 | 认领范围 | Lean 文件 | 直接依赖 | 交付 | 单片验收命令 |
 | --- | --- | --- | --- | --- |
-| `G4-4 · 共用闭盒定理` | [`BoxSoundness`](FivePointEnergy/Tasks/G4/Task_G4_4/BoxSoundness.lean) | G4-1 的能量公式、G4-3 与 G4-8 的二阶界 <!-- conditional-slice --> | 顶点余项、盒上严格正性和闭覆盖。 | `python scripts/verify_task.py G4-4 --slice BoxSoundness` |
+| `G4-4 · 共用闭盒定理` | [`BoxSoundness`](FivePointEnergy/Tasks/G4/Task_G4_4/BoxSoundness.lean) | G4-1 的能量公式、G4-3 与 G4-8 的二阶界 <!-- conditional-slice --> | 顶点余项、盒上严格正性和闭覆盖。条件证明已合并。 [#30](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/30) | `python scripts/verify_task.py G4-4 --slice BoxSoundness` |
 | `G4-4 · s=[13,57/4]` | [`LowerExponent`](FivePointEnergy/Tasks/G4/Task_G4_4/LowerExponent.lean) | BoxSoundness 交付的 BoxResults、C-2 <!-- conditional-slice --> | 该指数段与宽方形的积上严格能量比较。 | `python scripts/verify_task.py G4-4 --slice LowerExponent` |
 | `G4-4 · s=[57/4,59/4]` | [`MiddleExponent`](FivePointEnergy/Tasks/G4/Task_G4_4/MiddleExponent.lean) | BoxSoundness 交付的 BoxResults、C-2 <!-- conditional-slice --> | 该指数段与宽方形的积上严格能量比较。 | `python scripts/verify_task.py G4-4 --slice MiddleExponent` |
 | `G4-4 · s=[59/4,15]` | [`UpperExponent`](FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent.lean) | BoxSoundness 交付的 BoxResults、C-2 <!-- conditional-slice --> | 该指数段上的严格比较，包括 $s=15$ 面。 | `python scripts/verify_task.py G4-4 --slice UpperExponent` |
@@ -126,8 +126,8 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 | `G2-6 · k=1,2,3` | [`Powers123`](FivePointEnergy/Tasks/G2/Task_G2_6/Powers123.lean) | G2 公共点对式、G2-4 递推 | 各基势的全空间七阶点对与北极项界。 | `python scripts/verify_task.py G2-6 --slice Powers123` |
 | `G2-6 · k=4,5,6` | [`Powers456`](FivePointEnergy/Tasks/G2/Task_G2_6/Powers456.lean) | G2 公共点对式、G2-4 递推 | 各基势的全空间七阶点对与北极项界。 | `python scripts/verify_task.py G2-6 --slice Powers456` |
 | `G2-6 · k=10` | [`Power10`](FivePointEnergy/Tasks/G2/Task_G2_6/Power10.lean) | G2 公共点对式、G2-4 递推 | 十次基势的七阶界及缩放条件。 | `python scripts/verify_task.py G2-6 --slice Power10` |
-| `G1-N · δ(s)>0` | [`DeltaPositive`](FivePointEnergy/Tasks/G1/Task_G1_N/DeltaPositive.lean) | 负指数插值矩阵、C-2 | 在 $-2<s<0$ 上证明端点导数项严格正。 | `python scripts/verify_task.py G1-N --slice DeltaPositive` |
-| `G1-N · 其余五项正性` | [`CoefficientsAndOrigin`](FivePointEnergy/Tasks/G1/Task_G1_N/CoefficientsAndOrigin.lean) | 负指数插值矩阵、C-2 | 在同一开区间证明四个系数和原点负值的正性。 | `python scripts/verify_task.py G1-N --slice CoefficientsAndOrigin` |
+| `G1-N · δ(s)>0` | [`DeltaPositive`](FivePointEnergy/Tasks/G1/Task_G1_N/DeltaPositive.lean) | 负指数插值矩阵、C-2 | 在 $-2<s<0$ 上证明端点导数项严格正。已合并。 [#31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) | `python scripts/verify_task.py G1-N --slice DeltaPositive` |
+| `G1-N · 其余五项正性` | [`CoefficientsAndOrigin`](FivePointEnergy/Tasks/G1/Task_G1_N/CoefficientsAndOrigin.lean) | 负指数插值矩阵、C-2 | 在同一开区间证明四个系数和原点负值的正性。已合并。 [#31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) | `python scripts/verify_task.py G1-N --slice CoefficientsAndOrigin` |
 
 | 固定叶盒认领范围 | 交付 | 查询参数 |
 | --- | --- | --- |

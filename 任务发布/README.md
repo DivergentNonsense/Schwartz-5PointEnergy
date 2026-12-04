@@ -30,7 +30,7 @@
 | [G1-8 Tumanov Cases 1–3 的大圆反射归约](G1-8.md) | 待交付 |
 | [G1-9 Tumanov 非对角消元](G1-9.md) | 已验收并合并 |
 | [G1-10 Tumanov 对角分支与唯一极小](G1-10.md) | 待交付 |
-| [G1-N 负指数逐弦插值](G1-N.md) | 待交付 |
+| [G1-N 负指数逐弦插值](G1-N.md) | 两个数值分片已合并 · [#31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) |
 
 ## G2 局部凸性
 
@@ -62,7 +62,7 @@
 | [G4-1 对称坐标、弦长与能量](G4-1.md) | 已验收并合并 |
 | [G4-2 Critical I 的严格对角比较](G4-2.md) | 待交付 |
 | [G4-3 空间二阶导数的绝对值界与严格正性](G4-3.md) | 待交付 |
-| [G4-4 Critical II 第一段与顶点余项](G4-4.md) | 待交付 |
+| [G4-4 Critical II 第一段与顶点余项](G4-4.md) | 共用闭盒条件定理已合并 · [#30](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/30) |
 | [G4-5 闭临界矩形的参数导数严格负性](G4-5.md) | 已验收并合并 · [#24](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/24) |
 | [G4-6 唯一临界指数与对角线极小值](G4-6.md) | 待交付 |
 | [G4-7 Critical I 有理符号证书](G4-7.md) | 待交付 |

@@ -8,7 +8,7 @@
 
 **直接依赖**　G1-1 的插值代数、C-2、G1-10 的严格取等。$G_3,G_5$ 严格比较可作为显式参数。
 
-**当前状态**　Lean 题面已登记，完整证明待交付。
+**当前状态**　两个正性分片的闭合证明已验收并合并。配准、逐弦下界和能量比较由原任务继续跟踪。 [PR #31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) · [任务 Issue #29](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/29)
 
 ## Lean 题面与验收
 
@@ -18,7 +18,7 @@
 
 主要分析证明。按 2016 v3 Case 4 从五列插值重建 $\Gamma_s(0)$，验证 $H=\Gamma_s/R_s-1$ 的近零行为、$H'(2)<0$ 与四个零点。验收负指数的反号、正距离和开区间两端。
 
-数值证书可分别认领 $\delta(s)>0$ 与 $a_1(s),\ldots,a_4(s)>0$ 且 $-\Gamma_s(0)>0$ 两项，均覆盖 $-2<s<0$。例如在原 Issue 登记 `claim G1-N · δ(s)>0`。当前有理候选分别有 $945$ 和 $544$ 个闭子区间。原任务汇总配准、逐弦下界和能量比较。 [数值任务分工](../TASKS.md#大型数值任务认领)
+两个已合并的证书均覆盖 $-2<s<0$。`DeltaPositive` 用 1,112 个证书区间证明 $\delta(s)>0$。`CoefficientsAndOrigin` 用 468 个证书区间证明 $a_1(s),\ldots,a_4(s)>0$ 与 $-\Gamma_s(0)>0$。 [证书数据](../FivePointEnergy/Tasks/G1/Task_G1_N/CertificateData.lean) · [数值任务分工](../TASKS.md#大型数值任务认领)
 
 `python scripts/verify_task.py G1-N --show` 查看登记。`python scripts/verify_task.py G1-N` 核验交付与传递公理。
 

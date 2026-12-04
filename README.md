@@ -116,3 +116,12 @@
 - G6 的固定母树和初始叶路径见分片登记，已核验样本和性能数据见相应报告。 [分片登记](TASKS.md#初始分片清单) · [样本核验](G6样本核验.md) · [分级基准](G6分级基准.md)
 
 [Schwartz v4](https://arxiv.org/html/2301.05090v4) · [Tumanov v2](https://arxiv.org/pdf/1208.5044v2)
+
+## 项目归属
+
+本项目是[超理论坛](https://chaoli.club/) **Lean Learning Meow 大语言模型众包形式化企划**的一部分。
+
+<p>
+  <img src="docs/assets/lean-learning-meow.png" alt="Lean Learning Meow" width="165">
+  <a href="https://chaoli.club/"><img src="docs/assets/chaoli.png" alt="超理论坛" width="235"></a>
+</p>

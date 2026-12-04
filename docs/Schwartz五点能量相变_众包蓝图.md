@@ -1,6 +1,6 @@
 # Schwartz 五点球面能量相变的 Lean 众包蓝图
 
-2026 年 12 月 3 日 · 数学依据为 Schwartz, *Divide and Conquer: A Distributed Approach to Five Point Energy Minimization*, arXiv:2301.05090v4。2024 年七篇拆分稿用于定位证明、划分责任和核对版本变化。工作包记录论文的数学陈述和推导。页码自 PDF 首页起计，公式号随引用格式标明。现行任务见[任务清单](../TASKS.md)和[题面与验收](../任务题面与验收.md)。[v4 正文](https://arxiv.org/html/2301.05090v4) · [v4 PDF](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf) · [作者七篇拆分稿索引](https://www.math.brown.edu/reschwar/energy_suite.html) · [文献索引](../参考文献/文献索引.md)
+2026 年 12 月 3 日 · 数学依据为 Schwartz, *Divide and Conquer: A Distributed Approach to Five Point Energy Minimization*, arXiv:2301.05090v4。2024 年七篇拆分稿用于定位证明并核对版本变化。页码自 PDF 首页起计，公式号随引用格式标明。 [任务清单](../TASKS.md) · [参与和验收](../CONTRIBUTING.md) · [v4 正文](https://arxiv.org/html/2301.05090v4) · [v4 PDF](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf) · [作者七篇拆分稿索引](https://www.math.brown.edu/reschwar/energy_suite.html) · [文献索引](../参考文献/文献索引.md)
 
 ## 1. 主定理与公共约定
 
@@ -163,7 +163,7 @@ $$
 
 G0-1 提供七维坐标 $\xi$、规范化区域 $\Omega$、局部立方体 $\Omega_0$、特殊区域 $\Upsilon$ 和 TBP 中心 $\xi_0$。G5-3 提供 `Contracts.EnergyBlockLowerBound`。对于 $3/2$-可接受盒 $B$ 及其中任意 $\xi$，该下界将 $E_F(\xi)$ 连接到顶点最小能量减去 $\mathrm{ERR}_F(B)$。G6 的纯计算输入是二进有理坐标与势 $F$。顶点能量和误差公式使用有理运算及整数幂。G0-2 的包含定理由 G0-4 在球面构型的组装中调用。
 
-**`calculationStrict`** 对下表的每个势和相应域 $D_F$，交付
+`FullDomainComparison` 对相应势 $F$ 和目标域 $D_F$ 要求逐点严格比较。
 $$
 \forall \xi\in D_F,\qquad E_F(\xi_0)<E_F(\xi).
 $$
@@ -176,24 +176,11 @@ $$
 | $G_6$ | $\Omega\setminus\Omega_0$ | $387$ |
 | $G_{10}^{\sharp}=G_{10}+13G_5+68G_2$ | $\Omega\setminus(\Omega_0\cup\Upsilon)$ | $10518$ |
 | $G_{10}^{\sharp\sharp}=G_{10}+28G_5+102G_2$ | $\Upsilon$ | $14361$ |
+| $G_3$ | $\Omega^*\setminus\Omega_0$ | $51$ |
 
 以 $\Upsilon$ 为目标域时，用 G0-1 的坐标界证明 $\Upsilon\subseteq\Omega$ 和 $\Upsilon\cap\Omega_0=\varnothing$。前者的偶性来自四个投影点的范数均大于 $1/2$，其余条件由定义中的范数次序和坐标范围给出。后者由 $p_{01}\leq 498/512<1-2^{-17}$ 得到。 [v4 §2.3–2.5、§3.6、§10.2](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
-#### 证明任务
-
-| 编号 | 任务及验收结果 | 前置条件 |
-| --- | --- | --- |
-| G6-1 | 实现根盒和分盒规则，交付 `dyadicSubdivisionCovers`。$S_0$ 平分线段，$S_1,S_2,S_3$ 各把一个正方形四分。证明子盒并集覆盖闭父盒和共享边界，证明初步细分后的象限条件与顶点范数性质 | G0-1 |
-| G6-2 | 实现 $\Omega_{00}$ 检测、$\Omega$ 排除、$\Upsilon^*$ 矩形包含与 $\Upsilon$ 排除，交付 `blockDomainTestsSound`。逐项核对 §10.2 的边界关系 | G6-1、G0-1 |
-| G6-3 | 将 G5-3 的误差下界转化为有理或定点区间的叶节点检查器，交付 `energyLeafSound`。核对五个势的整数能量基值及 $2^{-50}$ 余量，先在真实盒上重放 | G6-1、G5-3 |
-| G6-4 | 定义由分盒指令和叶节点理由组成的证书，交付 `calculationCertificateSound`。对证书作归纳，分别证明子树覆盖父盒、分片覆盖根盒。重放含相邻边界、区域排除与能量接受的实际分片 | G6-1 至 G6-3 |
-| G6-5 | 汇合五种势的全域比较，交付 `Contracts.Calculation`，供 G0-4 使用 | G6-6 至 G6-10 |
-| G6-6 | $G_4$ 在 $\Omega\setminus\Omega_0$ 的全域证书 | G6-4 |
-| G6-7 | $G_5^\flat$ 在 $\Omega\setminus\Omega_0$ 的全域证书 | G6-4 |
-| G6-8 | $G_6$ 在 $\Omega\setminus\Omega_0$ 的全域证书 | G6-4 |
-| G6-9 | $G_{10}^\sharp$ 在 $\Omega\setminus(\Omega_0\cup\Upsilon)$ 的全域证书 | G6-4、G0-1 的星号域等式 |
-| G6-10 | $G_{10}^{\sharp\sharp}$ 在 $\Upsilon$ 的全域证书 | G6-4、G0-1 的竞争区桥接 |
-| G6-N | 重放 $G_3$ 在 $[0,2]\times([-2,2]^2)^3$ 和 $[2,4]\times([-2,2]^2)^3$ 的证书，导出 `calculationG3Strict`，比较域为 $\Omega^*\setminus\Omega_0$，其中 $\Omega^*$ 将 $p_{01}$ 上界改为 $4$ | G6-4 的参数化检查器、G0-1 的 $\Omega^*$ 定义。用于 v4 §3.7 定理 3.15 |
+$G_3$ 复用已定义的 `omegaStar`，其中 $p_{01}$ 的上界为 $4$。两个母根为 $[0,2]\times([-2,2]^2)^3$ 和 $[2,4]\times([-2,2]^2)^3$，首坐标等于 $2$ 的点属于两根。六种势共用能量叶和闭覆盖的证明。前五项汇入 `Contracts.Calculation`，用于正指数相变。 [扩展区域](../FivePointEnergy/Geometry/ExtendedRegion.lean) · [G6 Lean 题面](../FivePointEnergy/TaskStatements/G6.lean) · [任务编号、依赖与交付](../TASKS.md#工作包) · [G6 执行说明](../执行说明/G6.md)
 
 #### 区域检测与计算证书
 
@@ -223,7 +210,7 @@ $$
 
 v4 程序位于 `TBP/6BigCalculation/Main`。可对照 `Block.java` 和 `Proof.java` 提取分盒及遍历，按 `EnergyPresets.java` 核对势系数。`ProofGrading.java` 分派区域测试和能量检测。`EliminateInsideOmega0.java`、`EliminateOutsideOmega.java` 及两个 `Upsilon` 检测实现整盒过滤。`EliminateEnergyInterval.java` 按顶点计算能量并核对误差，`IntervalSphericalMeasures.java` 实现几何量的区间求值。原程序的浮点分支适合生成候选，最终比较由通过正确性定理的 Lean 检查器给出。2024 配套 `TBP2.tar` 的 `2Code/Main` 与 `2Code/Simple` 可用于了解旧版结构。 [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar) [2024 Paper 2 配套代码](https://www.math.brown.edu/reschwar/Java/TBP2.tar)
 
-v4 §10.5 记录正指数阶段约 $3.19$ 亿个分区块，其中 $G_{10}^{\sharp}$ 约 $1.94$ 亿个。作者在表中记录该分支运行 $19$ 小时 $45$ 分 $10$ 秒。两棵样本与核验证明见 [G6 执行说明](../执行说明/G6.md)。 [v4 §10.5](https://arxiv.org/html/2301.05090v4#S10.SS5)
+v4 §10.5 记录正指数阶段约 $3.19$ 亿个分区终叶，其中 $G_{10}^{\sharp}$ 约 $1.94$ 亿个。作者记录该分支运行 $19$ 小时 $45$ 分 $10$ 秒。 [v4 §10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) · [样本核验](../G6样本核验.md) · [分级基准](../G6分级基准.md)
 
 ### Paper 3 · Local Analysis／G2 局部凸性
 

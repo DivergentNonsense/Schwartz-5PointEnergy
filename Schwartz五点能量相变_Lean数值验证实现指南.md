@@ -51,14 +51,14 @@ example : popCode 0xBA = (10, 11) := by decide +kernel
 
 ### 坐标和区间
 
-- 每个分量的坐标写成 $a/2^d$，其中 $a$ 允许为负。若线段端点为 $a/2^d,b/2^d$，分裂后在深度 $d+1$ 用分子 $2a,a+b,2b$ 表示两个闭子段。正方形的两个坐标按同一规则处理。区域叶直接用精确整数比较。分量间统一尺度时计算一次并复用整数分子。
-- 设 $B=2^p$。区间只存两个端点整数 $\ell,u$，实数解释为 $[\ell/B,u/B]$。在 $0\le x$、$0\le y$ 下，乘法端点为 $\lfloor \ell_x\ell_y/B\rfloor,\ \lceil u_xu_y/B\rceil$。当 $\ell_y>0$ 时，商的端点为 $\lfloor B\ell_x/u_y\rfloor,\ \lceil Bu_x/\ell_y\rceil$。对一次精确正分母比值 $n/d$，直接求 $\lfloor Bn/d\rfloor,\lceil Bn/d\rceil$。对有符号输入沿 `Int` 的有向舍入定理处理。`Nat.sub` 用在已知被减数至少等于减数的位置。
+- 每个分量的坐标写成 $a/2^d$，其中 $a$ 允许为负。若线段端点为 $a/2^d,b/2^d$，分裂后在深度 $d+1$ 用分子 $2a,a+b,2b$ 表示两个闭子段。正方形的两个坐标按同一规则处理。区域叶直接用精确整数比较。分量间统一尺度时计算一次并复用整数分子。分裂深度决定坐标尺度，作者程序的 $2^{-30}$ 网格用于核对其导出数据。
+- 设 $B=2^p$。区间只存两个端点整数 $\ell,u$，实数解释为 $[\ell/B,u/B]$。在 $0\le x$、$0\le y$ 下，乘法端点为 $\lfloor \ell_x\ell_y/B\rfloor,\ \lceil u_xu_y/B\rceil$。当 $\ell_y>0$ 时，商的端点为 $\lfloor B\ell_x/u_y\rfloor,\ \lceil Bu_x/\ell_y\rceil$。对精确比值 $n/d$，$n\ge0,d>0$ 时，向上取整可用整数除法计算 $\lfloor (Bn+d-1)/d\rfloor$。有符号输入用 `Int` 的有向舍入定理。点积和行列式先用 `Int` 求值，平方后再进入非负算术。`Nat.sub` 用在已知被减数至少等于减数的位置。
 - 先核对 FloatLib `BinaryGrid` 的 `divBounds_shiftLeft_bounds`、`containsReal_mul`、`containsReal_div?`、`containsReal_pow`。前一个定理接原始整数分子与正分母，适合逆投影底数及弦长平方直接进入网格。若实现项目内的简化定点函数，证明同样的实数包含结论。精确有理样本继续用于定位候选与舍入的差异。[FloatLib 移位除法和区间运算](https://github.com/lean-dojo/FloatLib/blob/cae852a3ad458573386ec4574c0a46960fb5ac30/FloatLib/Numerics/Enclosure/Interval/BinaryGridProof.lean#L200-L227)
 
 ### 叶内循环
 
 1. 从 `Block` 一次生成四个有限分量的顶点、直径平方及 $\delta$。设两个平面点为 $(a,b)/S$ 与 $(c,d)/S$，令 $D=(S^2+a^2+b^2)(S^2+c^2+d^2)$。能量底数直接用 $4((S^2+ac+bd)^2+(ad-bc)^2)/D$，弦长平方用 $4S^2((a-c)^2+(b-d)^2)/D$。北极的弦长平方用 $4S^2/(S^2+a^2+b^2)$，底数用 $4(a^2+b^2)/(S^2+a^2+b^2)$。先证明有理式对应工程弦长公式，再向外舍入。
-2. 用固定点对顺序填至多 $86$ 个端点对项。每个分量对在生成表项时同时收集其底数上界的最大值。能量部分查表。误差部分重用最大值、$d_\bullet^2$ 和 $\delta$，构造误差公式自己的底数上界，再按两个有向点对计算。北极作为第一个分量时的误差为零；有限点到北极的项保留。结合实际势的指数，用平方与乘法链构造所需幂，混合势的各项共享同一底数的中间幂；误差底数与顶点底数分别计算。
+2. 用固定点对顺序填至多 $86$ 个端点对项。每个分量对在生成表项时收集其底数上界的最大值。能量部分查表。误差部分复用最大值、$d_\bullet^2$ 和 $\delta$，按 G6-3 的 $T_{ij}$ 公式计算两个方向。北极作为第一个分量时的误差为零，有限点到北极的项保留。混合势的各项共享同一底数的中间幂，例如 $u^2,u^4,u^5,u^{10}$。误差底数与顶点底数分别计算。[G6-3 误差公式](执行说明/G6.md#g6-3-定点能量叶与实数下界)
 3. 对该盒先计算一次误差及基准的上界整数。随后遍历 $2\cdot4^3=128$ 个顶点组合，检查十项查表和。用累加器与短路检查，遇到一个未通过的组合即可返回失败。表的下标来自固定的顶点组合顺序，正确性证明核对查表项与实际能量项的对应。
 4. 对含负系数的 $G_5^\flat$ 同时保存所需的上下端。比较写成
    $$
@@ -66,13 +66,13 @@ example : popCode 0xBA = (10, 11) := by decide +kernel
    $$
    两侧都用非负整数。$L_5$ 是 $G_5$ 的下界，$U_1$ 是 $G_1$ 的上界。误差使用相应的有向式，$k=1$ 有独立的仿射项。G5-3 的实数下界和舍入定理只在最后接入一次。[Schwartz v4 §§8、10](https://arxiv.org/html/2301.05090v4#S8)
 
-实装时把同一个盒的定点精度作为参数。若一个原来通过的精确比较只因舍入失败，提高该分片精度。若精确比较也失败，回到候选生成器细分该叶。样本的 $64$ 位比较网格是现有实现数据，七维全量的实际速度取决于整数位数、能量叶数量和各叶余量。
+在能量叶算术中将定点位数作为参数，通过提交的 `EnergyLeafImplementation.check` 选择精度。若精确比较通过而舍入后的比较失败，提高该片精度。少数叶需要更细的网格时，可按叶选择精度。若精确比较也失败，由生成器细分该叶。参考检查器在有理数求值后用 $2^{-64}$ 网格比较。全量重放的速度取决于整数位数、能量叶数量和各叶余量。
 
 ## 3. G6-4 重放与分片
 
-- **一次遍历。** 用当前待处理盒栈、输入字列表、当前字剩余位数及剩余指令数作状态。按低位优先读取，每次取 `word % 16` 后用 `word / 16` 移到下一条。在当前字用完才取后一个字。二分和四分将固定次序的闭子盒压栈，叶消耗一个盒。检查在最后一条指令后恰耗尽所声明的证书数据和待处理盒。按剩余指令数结构递归，对栈与已通过叶的覆盖关系作归纳。把解码、规则判断和盒栈推进放在同一循环里，避免把整段数据展开为第二棵大树。[Lean4body 的搜索重放](https://github.com/tejasvi/lean4body/blob/58ac0fbf4d664fb80abaedf66d0c68c2cf6644cc/C4/C4Check/Search.lean)
-- **证明的边界。** 重放模块接受固定势、母根、路径及精确根盒。轻量的数值重放模块以 `public theorem checked : check … = true` 导出核验结果，供另外的证明模块应用正确性定理。跨模块出现在类型里的数据定义应按需公开。若计算和正确性定理在同一分片模块中调用，`data` 和 `checked` 可为私有。对汇总公开闭根盒上的实际逐点比较。总装配只用分片定理和浅层覆盖树。修改一片时，复用其他已编译声明。遇到单个闭项的峰值内存过大，沿真实子节点继续切分；数据很小的相邻闭子树可写入同一证书模块，保留各自的定理。并行调度按能量叶与单进程峰值内存估算，区域叶和能量叶的节点成本分别计入。[Lean4body 的证书装配](https://github.com/tejasvi/lean4body-uniqueness#regenerating-the-certificates)
-- **处理重算与内核缓存。** 若载入开销高，先缩小重放模块的导入范围。若峰值集中在内核判定，先缩小闭项规模、整数位宽和重复展开。如果同一文件里的重声明同时展开，可以在该文件用 `set_option Elab.async false`，各独立文件继续分批并行。[Lean4body 分片声明](https://github.com/tejasvi/lean4body-uniqueness/blob/main/C4Cert/Dir000.lean#L1-L12)对仍然昂贵的单个检查，将共享子算式证明成对应的命名等式，再在各调用处引用。PlasmaLean 的内存改进来自减少特定大整数中间项与用平衡分解重新安排计算。它的算术方式和实测结果属于其 KAM 实例，五点项目据本题声明的开销选择实现。[PlasmaLean 数值实现，Low-memory kernel checks](https://siddhartha-gadgil.github.io/PlasmaLean/verified-numerics.html)
+- **一次遍历。** 现有 `checkPackedWith` 在同一循环内推进盒栈并解码，依剩余指令数作结构递归。证明 `PackedReplaySound` 时，对待处理栈与已通过叶的覆盖关系作归纳。指令语义与输入格式见 G6-4。 [前序解码实现](FivePointEnergy/G6/PackedReplay.lean) · [G6-4](执行说明/G6.md#g6-4-前序证书重放与闭子树汇合) · [Lean4body 的搜索重放](https://github.com/tejasvi/lean4body/blob/58ac0fbf4d664fb80abaedf66d0c68c2cf6644cc/C4/C4Check/Search.lean)
+- **分片模块。** 数值模块导出形如 `public theorem checked : checkPacked leaf.check p b n words = true` 的核验结果，证明模块将它接到 `StrictOnBlock p b`，并提供母树路径的解码等式。跨模块出现在类型里的数据定义按需公开。同一分片模块直接应用正确性定理时，`data` 和 `checked` 可为私有。各势的覆盖模块引用已证明的根盒比较。修改一片时复用其他已编译声明。若单个闭项峰值过高，沿内部真实子节点分开核验，再在原认领根盒汇合。小型相邻闭子树可共用一个模块，并保留各自的定理。并行调度按单进程峰值内存估算，分别记录区域叶和能量叶的成本。[Lean4body 的证书装配](https://github.com/tejasvi/lean4body-uniqueness#regenerating-the-certificates)
+- **处理重算与内核缓存。** 若载入开销高，先缩小重放模块的导入范围。若峰值集中在内核判定，先缩小闭项规模、整数位宽和重复展开。同一文件内的重声明同时展开时，可用 `set_option Elab.async false`，独立文件继续分批并行。对仍然昂贵的单个检查，将共享子算式证明成命名等式，再在各调用处引用。PlasmaLean 通过减少特定大整数中间项和用平衡分解重新安排计算降低内存。本工程按实际声明的开销选择实现。[Lean4body 分片声明](https://github.com/tejasvi/lean4body-uniqueness/blob/main/C4Cert/Dir000.lean#L1-L12) · [PlasmaLean 内核检查](https://siddhartha-gadgil.github.io/PlasmaLean/verified-numerics.html)
 
 ## 4. G4 与 G1 实幂、对数和顶点复用
 

@@ -94,30 +94,35 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 
 ## G6 闭子树登记与核验
 
-固定母树由 G6 维护者按势、域版本和母根发布。每个认领范围是固定母树的一个叶盒，多个叶盒可合为一个工作包。贡献者在叶盒内选择证书的内部划分。不同叶盒共享的闭边界由闭覆盖证明承接。
+G6-1 至 G6-4 交付共用几何、叶判定与重放接口，G6-5 汇总五势结论，均按任务编号认领。G6-6 至 G6-10 和 G6-N 按势认领固定母树的叶盒。多个空闲叶盒可合成一份认领，重放开销较高的叶盒可在内部沿真实子树分批计算和重放。内部划分最后合回原认领根盒。
 
-~~~yaml
-potential_id: G4
-domain_revision: 1
-root_id: root0
-skeleton_hash: <母树清单的 SHA-256>
-path: <固定母树的叶路径>
-checker_commit: <检查器所用的源码提交>
-certificate_hash: <证书的 SHA-256>
-~~~
+1. **选叶盒。** 从下方清单选择势、母根和叶路径，运行 `show` 取得 `shard_id`、精确端点和验收目标。清单给出几何范围，`candidate_nodes` 和 `estimated_seconds` 初始为空。节点数和预计用时按实际生成的候选记录，开销较小的叶盒可合并登记。
+2. **当场登记。** 在对应任务的 Issue 和 PR 核对同一 `shard_id`。空闲时在原 Issue 留言，例如 `claim G6-9 · g10Sharp-root0-1000000`，附上查询输出中的 `potential_id`、`domain_revision`、`root_id`、`skeleton_hash`、`path` 和 `bounds`。没有对应 Issue 时，使用任务模板创建 Issue，在正文完成登记。发布登记后即可开工。多盒认领逐个列出，重复登记以最早且仍有效的记录为准。不同叶盒共有的闭边界由闭覆盖证明处理。 [认领规则](README.md#认领任务)
+3. **提交分片。** PR 引用原 Issue 并列出所交叶盒，附上检查器源码提交 `checker_commit`、证书哈希 `certificate_hash`、Lean 文件及复现命令。交付 `Partition.leafBlock` 的路径解码等式和该根盒的 `StrictOnBlock`。条件交付列明尚待接入的上游定理，并附本片重放结果。部分交付用 `Refs #编号`，整势闭合后再用 `Closes #编号`。验收脚本 `python scripts/verify_task.py 任务编号` 对应整势的公开声明。整势汇总使用 `Partition.forall_of_shards` 证明母根上的闭覆盖，G6-N 分别汇合两根。 [固定母树实现](FivePointEnergy/G6/Partition.lean) · [G6 执行说明](执行说明/G6.md) · [数值证书验收](CONTRIBUTING.md#数值证书)
 
-登记时还提交精确有理端点。前五项确定范围，提交时补上验证器版本和证书哈希。母树路径只记录子盒编号，分裂坐标由母树给出。二分按左、右，四分按西南、东南、东北、西北。G6-N 的两个母根分别登记。同一母树的同一叶以 Issue 中最早且仍有效的登记为准。用 `Partition.leafBlock` 核对路径，用 `Partition.forall_of_shards` 完成整根闭覆盖。若更新母树，同步更新域版本、登记和汇总引用。[认领规则](README.md#认领任务) · [固定母树实现](FivePointEnergy/G6/Partition.lean) · [初始分片清单与查询](#初始分片清单) · [样本核验](G6样本核验.md) · [分级基准](G6分级基准.md)
+母树路径只记录子盒编号，分裂坐标由母树给出。二分按左、右，四分按西南、东南、东北、西北。母树更新时同步更新域版本、登记和汇总引用。
 
 ## 初始分片清单
 
-[初始清单](scripts/g6/preliminary-shards-v1.json.gz)由 Lean 的 `preliminaryPartition` 和 `Partition.leafBlock` 生成，两个母根各有 8,192 个初始叶盒。前五势共用 `root0` 的坐标，G6-N 使用 `root0` 和 `root1`。每势按同编号 Issue 分配实际范围，候选节点数与用时按分片生成后登记。
+[初始清单](scripts/g6/preliminary-shards-v1.json.gz)由 Lean 的 `preliminaryPartition` 和 `Partition.leafBlock` 生成。两个母根各有 8,192 个初始叶盒，以下势名用于查询。
+
+| 势名 | 任务 | 母根 |
+| --- | --- | --- |
+| `g4` | [G6-6](任务发布/G6-6.md) | `root0` |
+| `g5Flat` | [G6-7](任务发布/G6-7.md) | `root0` |
+| `g6` | [G6-8](任务发布/G6-8.md) | `root0` |
+| `g10Sharp` | [G6-9](任务发布/G6-9.md) | `root0` |
+| `g10SharpSharp` | [G6-10](任务发布/G6-10.md) | `root0` |
+| `g3` | [G6-N](任务发布/G6-N.md) | `root0`、`root1` |
+
+在项目根目录执行以下命令。第一条列出 `root0` 的前八条叶路径，将 `[:8]` 改为所需范围，或换成 `root1`。第二条演示查询一块真实叶盒。路径保留所有前导零。认领的实时状态见 GitHub Issue 和 PR。
 
 ~~~sh
+python -B -c "import gzip,json; d=json.load(gzip.open('scripts/g6/preliminary-shards-v1.json.gz','rt')); print(*[p for p,_ in d['roots']['root0']['leaves'][:8]], sep=chr(10))"
 python -B scripts/g6/shard_manifest.py show g10Sharp root0 1000000
-python -B scripts/g6/shard_manifest.py generate
 ~~~
 
-查询时填势、根号及叶路径。输出含固定母树哈希、精确端点、推荐分片声明名，以及一个明确的验收目标。分片证明同时给出 Lean 路径解码等式和 `StrictOnBlock`，声明名采用独立证书的 `G6Certificates` 命名空间。生成清单时需 Lean 环境。哈希使用排序键、无额外空白的 JSON，对域版本、母根端点、叶路径与叶盒端点计算，任务状态另记。
+查询还给出 `G6Certificates` 命名空间下的建议声明名。维护者更新母树时，用 `python -B scripts/g6/shard_manifest.py generate` 从 Lean 重新生成清单。哈希使用排序键、无额外空白的 JSON，对域版本、母根端点、叶路径与叶盒端点计算。 [样本核验](G6样本核验.md) · [分级基准](G6分级基准.md)
 
 ## 提交与合并
 

@@ -1,0 +1,11 @@
+{
+  "challenge_module": "Verification.Challenge",
+  "solution_module": "FivePointEnergy",
+  "theorem_names": [
+    "FivePointEnergy.biquadratic_chord_eq",
+    "FivePointEnergy.tumanovPyramidEnergy_gt",
+    "FivePointEnergy.G6.g4_checked",
+    "FivePointEnergy.G6.g10sharp_checked"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

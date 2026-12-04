@@ -1,0 +1,23 @@
+# [G2-N] 三倍三次势的局部严格极小
+
+<!-- task-id: G2-N -->
+
+## 数学交付
+
+$\Omega_0\setminus\{\xi_0\}$ 上的严格 $G_3$ 局部比较。先证明 $3G_3$ 的闭盒去中心严格比较，再用正系数缩放到原势。
+
+**直接依赖**　G2-1 的点对公式、G2-4 的导数工具、G2-5 的通用扰动引理。
+
+**当前状态**　Lean 题面已登记，完整证明待交付。
+
+## Lean 题面与验收
+
+从 `FivePointEnergy.TaskStatements.G2` 导入题面。登记声明为 `FivePointEnergy.Tasks.G2.Task_G2_N.proof`，位于 `FivePointEnergy/Tasks/G2/Task_G2_N.lean`。
+
+- 完整类型　`FivePointEnergy.TaskStatements.G2.G2_N`
+
+复用分析后核证 $3G_3$ 的中心驻点、谱界、中心高阶导数和余项。用正系数缩放回复 $G_3$。
+
+`python scripts/verify_task.py G2-N --show` 查看登记。`python scripts/verify_task.py G2-N` 核验交付与传递公理。
+
+[v4 §3.7、§5](https://arxiv.org/html/2301.05090v4#S3.SS7) · [分组执行说明](../执行说明/G2.md#g2-n-三倍三次势的局部严格极小) · [G2_N](../FivePointEnergy/TaskStatements/G2.lean) · [提交与验收](../CONTRIBUTING.md#三级验收)

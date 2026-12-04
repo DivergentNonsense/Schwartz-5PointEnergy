@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Inspect, draft, or verify the registered Lean delivery for one task.
+
+Each task row in TASKS.md can carry a single verify-task JSON comment.
+A check accepts a registered closed or conditional type by kernel definitional
+equality and audits the declaration's transitive axioms. Existing C entries
+may register an axioms-only check.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+TASK_ROW = re.compile(r"^\|\s*(?P<task>(?:G[0-6]|C)-[A-Z0-9-]+)\s*\|")
+MARKER = re.compile(r"<!--\s*verify-task\s*:\s*(\{.*?\})\s*-->")
+LEAN_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
+
+
+class RegistryError(ValueError):
+    """The task registration cannot be used."""
+
+
+@dataclass(frozen=True)
+class Check:
+    module: str
+    declaration: str
+    type_modules: tuple[str, ...]
+    types: tuple[str, ...]
+    conditional_types: tuple[str, ...]
+    universes: tuple[str, ...] = ()
+
+    def signatures(self) -> list[tuple[str, str]]:
+        return [("closed", t) for t in self.types] + [
+            ("conditional", t) for t in self.conditional_types
+        ]
+
+
+def name(value: object, field: str) -> str:
+    if not isinstance(value, str) or not LEAN_NAME.fullmatch(value):
+        raise RegistryError(f"{field} must be a qualified Lean name")
+    return value
+
+
+def nonempty_list(value: object, field: str) -> list:
+    if not isinstance(value, list) or not value:
+        raise RegistryError(f"{field} must be a nonempty JSON array")
+    return value
+
+
+def read_types(data: dict, field: str) -> tuple[str, ...]:
+    if field not in data:
+        return ()
+    types = nonempty_list(data[field], field)
+    for expected in types:
+        if not isinstance(expected, str) or not expected.strip() or "\r" in expected or "\n" in expected:
+            raise RegistryError("each expected type must be a nonempty, single-line Lean expression")
+    return tuple(types)
+
+
+def decode_check(task: str, data: dict) -> Check:
+    extra = data.keys() - {
+        "module", "declaration", "type_module", "type_modules", "types", "conditional_types", "universes"
+    }
+    if extra:
+        raise RegistryError(f"unknown verification fields: {', '.join(sorted(extra))}")
+    prefix = task.split("-", 1)[0]
+    group = prefix if prefix.startswith("G") else "Shared"
+    standard_module = f"FivePointEnergy.Tasks.{group}.Task_{task.replace('-', '_')}"
+    module = name(data.get("module", standard_module), "module")
+    declaration = name(data.get("declaration", f"{module}.proof"), "declaration")
+
+    if "type_modules" in data:
+        if "type_module" in data:
+            raise RegistryError("use either type_module or type_modules")
+        type_modules = nonempty_list(data["type_modules"], "type_modules")
+    elif "type_module" in data:
+        type_modules = [data["type_module"]]
+    elif prefix.startswith("G"):
+        type_modules = [f"FivePointEnergy.TaskStatements.{prefix}"]
+    else:
+        type_modules = []
+
+    types = read_types(data, "types")
+    conditional_types = read_types(data, "conditional_types")
+    if not (types or conditional_types) and prefix != "C":
+        raise RegistryError("types or conditional_types is required for this task")
+    if set(types) & set(conditional_types):
+        raise RegistryError("a signature must have exactly one classification")
+    universes = ()
+    if "universes" in data:
+        universe_list = nonempty_list(data["universes"], "universes")
+        universes = tuple(name(u, "universe") for u in universe_list)
+        if any("." in u for u in universes) or len(set(universes)) != len(universes):
+            raise RegistryError("universes must contain distinct, unqualified Lean names")
+    return Check(
+        module, declaration, tuple(name(m, "type module") for m in type_modules),
+        types, conditional_types, universes,
+    )
+
+
+def read_checks(registry: Path, task: str) -> list[Check]:
+    matches = []
+    for line_num, line in enumerate(registry.read_text(encoding="utf-8-sig").splitlines(), 1):
+        row = TASK_ROW.match(line)
+        if row and row["task"] == task:
+            matches.append((line_num, line))
+    if not matches:
+        raise RegistryError(f"unknown task {task}")
+    if len(matches) != 1:
+        raise RegistryError(f"multiple rows for {task}")
+    line_num, line = matches[0]
+    matches = MARKER.findall(line)
+    if len(matches) != 1:
+        raise RegistryError(f"{registry.name}:{line_num} must contain one verify-task comment")
+    try:
+        data = json.loads(matches[0])
+    except json.JSONDecodeError as error:
+        raise RegistryError(f"{registry.name}:{line_num} contains invalid verification JSON: {error}") from error
+    if "checks" not in data:
+        return [decode_check(task, data)]
+
+    defaults = dict(data)
+    checks = nonempty_list(defaults.pop("checks"), "checks")
+    if not all(isinstance(check, dict) for check in checks):
+        raise RegistryError("each check must be a JSON object")
+    return [decode_check(task, defaults | check) for check in checks]
+
+
+
+LEAN_CHECKER = """\
+open Lean Elab Command
+
+namespace FivePointEnergyTaskAudit
+
+private def matchesType (env : Environment) (actual : ConstantInfo) (expect : DefinitionVal) : Bool :=
+  if actual.levelParams.length == expect.levelParams.length then
+    let expectedType := expect.value.instantiateLevelParams
+      expect.levelParams (actual.levelParams.map Level.param)
+    Kernel.isDefEqGuarded env {} actual.type expectedType
+  else
+    false
+
+private def verifyType (decl : Name) (closed conditional : List Name) : CommandElabM Unit := do
+  let env ← getEnv
+  let some actual := env.find? decl
+    | throwError m!"Delivery declaration '{decl}' is missing."
+  let closedTypes ← closed.mapM getConstInfoDefn
+  let conditionalTypes ← conditional.mapM getConstInfoDefn
+  match closedTypes.find? (matchesType env actual), conditionalTypes.find? (matchesType env actual) with
+  | some _, some _ => throwError m!"The type of '{decl}' matches both registry classifications."
+  | some matched, none => logInfo m!"Verified closed type of '{decl}': {matched.value}"
+  | none, some matched => logInfo m!"Verified conditional type of '{decl}': {matched.value}"
+  | none, none =>
+    let options := MessageData.joinSep ((closedTypes ++ conditionalTypes).map (fun d => m!"{d.value}")) (m!"\\n")
+    throwError m!"Wrong type for '{decl}'.\\nActual: {actual.type}\\nExpected one of:\\n{options}"
+"""
+
+
+def required_modules(checks: list[Check]) -> list[str]:
+    modules = ["Verification.AxiomAudit"]
+    for check in checks:
+        modules.extend(check.type_modules)
+        modules.append(check.module)
+    return list(dict.fromkeys(modules))
+
+
+def universe_suffix(check: Check) -> str:
+    return ".{" + ", ".join(check.universes) + "}" if check.universes else ""
+
+
+def lean_source(checks: list[Check]) -> str:
+    lines = [f"import {module}" for module in required_modules(checks)]
+    lines += ["", "set_option autoImplicit false", "noncomputable section", "", LEAN_CHECKER]
+    for index, check in enumerate(checks):
+        signatures = check.signatures()
+        if not signatures:
+            lines.append(f"#audit_axioms {check.declaration}")
+            continue
+        type_names: dict[str, list[str]] = {"closed": [], "conditional": []}
+        for alt, (kind, type_expr) in enumerate(signatures):
+            type_name = f"expected_{index}_{alt}"
+            lines.append(f"def {type_name}{universe_suffix(check)} : Sort _ := ({type_expr})")
+            type_names[kind].append(f"``{type_name}")
+        closed = ", ".join(type_names["closed"])
+        conditional = ", ".join(type_names["conditional"])
+        lines += [
+            "run_cmd do",
+            f"  verifyType `{check.declaration} [{closed}] [{conditional}]",
+            f"  elabCommand (← `(command| #audit_axioms {check.declaration}))",
+            "",
+        ]
+    lines.append("end FivePointEnergyTaskAudit")
+    return "\n".join(lines) + "\n"
+
+
+def delivery_source(module: str) -> Path:
+    return Path(*module.split(".")).with_suffix(".lean")
+
+
+def show(task: str, checks: list[Check]) -> None:
+    print(task)
+    number = 1
+    for check in checks:
+        path = delivery_source(check.module)
+        status = "present" if (ROOT / path).is_file() else "missing"
+        print(f"  Delivery: {path.as_posix()} ({status})")
+        print(f"  Declaration: {check.declaration}")
+        if check.type_modules:
+            print(f"  Specification modules: {', '.join(check.type_modules)}")
+        if signatures := check.signatures():
+            print("  Registered signatures:")
+            if check.universes:
+                print(f"    Universes: {', '.join(check.universes)}")
+            for kind, expected in signatures:
+                print(f"    [{number}] {kind}: {expected}")
+                number += 1
+        else:
+            print("  Existing shared declaration: axiom audit only.")
+
+
+def find_lake() -> str:
+    lake = shutil.which("lake")
+    if lake is None:
+        raise RegistryError("Lake was not found on PATH. Install Lean via Elan and retry.")
+    return lake
+
+
+def run_lean(lake: str, source: str, *, capture: bool = False) -> str:
+    with TemporaryDirectory(prefix="fivepoint-verify-task-") as folder:
+        audit = Path(folder) / "VerifyTask.lean"
+        audit.write_text(source, encoding="utf-8")
+        result = subprocess.run(
+            [lake, "env", "lean", "-j", "1", f"--root={folder}", str(audit)],
+            cwd=ROOT, capture_output=capture, encoding="utf-8", errors="replace",
+        )
+        if capture and result.returncode:
+            print(result.stdout, end="", file=sys.stderr)
+            print(result.stderr, end="", file=sys.stderr)
+        result.check_returncode()
+        return result.stdout or ""
+
+
+def draft_kind(lake: str, check: Check, type_expr: str) -> str:
+    if check.type_modules:
+        targets = [f"+{module}" for module in dict.fromkeys(check.type_modules)]
+        subprocess.run([lake, "build", *targets], cwd=ROOT, check=True)
+    source = ["import Lean.Elab.Command", "import Lean.Meta.InferType"]
+    source += [f"import {module}" for module in check.type_modules]
+    source += [
+        "", "set_option autoImplicit false", "noncomputable section",
+        f"def draftSpecification{universe_suffix(check)} : Sort _ := ({type_expr})",
+        "run_cmd Lean.Elab.Command.liftTermElabM do",
+        "  let spec ← Lean.getConstInfoDefn ``draftSpecification",
+        '  let kind := if ← Lean.Meta.isProp spec.value then "theorem" else "def"',
+        '  Lean.logInfo m!"DRAFT_DECLARATION_KIND {kind}"',
+    ]
+    result = run_lean(lake, "\n".join(source) + "\n", capture=True)
+    if match := re.search(r"DRAFT_DECLARATION_KIND (theorem|def)\b", result):
+        return match[1]
+    raise RegistryError("Lean did not report whether the draft is a theorem or a definition")
+
+
+def draft_source(task: str, check: Check, type_expr: str, kind: str) -> str:
+    target = delivery_source(check.module).as_posix()
+    namespace, _, local_name = check.declaration.rpartition(".")
+    source = [
+        f"-- Draft for {task}. Complete the declaration before moving this file to {target}.",
+        "", "module", "",
+    ]
+    source += [f"public import {module}" for module in check.type_modules]
+    source += ["", "@[expose] public section", ""]
+    if namespace:
+        source += [f"namespace {namespace}", ""]
+    source += [f"{kind} {local_name}{universe_suffix(check)} :", f"    {type_expr} := by", "  sorry"]
+    if namespace:
+        source += ["", f"end {namespace}"]
+    return "\n".join(source) + "\n"
+
+
+def initialize(task: str, checks: list[Check], number: int) -> None:
+    choices = [(check, label, ty) for check in checks for label, ty in check.signatures()]
+    if not choices:
+        raise RegistryError("this task has only registered axiom checks")
+    if not 1 <= number <= len(choices):
+        raise RegistryError(f"select a signature from 1 to {len(choices)} as listed by --show")
+    check, label, type_expr = choices[number - 1]
+    target = delivery_source(check.module)
+    if (ROOT / target).exists():
+        raise RegistryError(f"delivery file already exists: {target.as_posix()}")
+    drafts = ROOT / ".task-drafts"
+    draft = drafts / task / target.name
+    if not draft.resolve().is_relative_to(drafts):
+        raise RegistryError("the draft path must stay inside .task-drafts")
+    if draft.exists():
+        raise RegistryError(f"draft already exists: {draft.relative_to(ROOT).as_posix()}")
+
+    kind = draft_kind(find_lake(), check, type_expr)
+    draft.parent.mkdir(parents=True, exist_ok=True)
+    with draft.open("x", encoding="utf-8") as file:
+        file.write(draft_source(task, check, type_expr, kind))
+    print(f"{task}: wrote {label} {kind} draft to {draft.relative_to(ROOT).as_posix()}")
+    print(f"  Delivery after completing the draft: {target.as_posix()}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task", help="a registered task ID, for example G6-5")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--show", action="store_true", help="list the registered delivery and types without building")
+    mode.add_argument("--init", metavar="NUMBER", nargs="?", type=int, const=1,
+                      help="create an isolated draft for a numbered signature from --show (default 1)")
+    args = parser.parse_args()
+    task = args.task.strip().upper()
+
+    try:
+        checks = read_checks(ROOT / "TASKS.md", task)
+        if args.show:
+            show(task, checks)
+            return 0
+        if args.init is not None:
+            initialize(task, checks, args.init)
+            return 0
+        for check in checks:
+            path = delivery_source(check.module)
+            if not (ROOT / path).is_file():
+                raise RegistryError(f"delivery file missing: {path.as_posix()} (expected {check.declaration})")
+        lake = find_lake()
+        targets = [f"+{module}" for module in required_modules(checks)]
+        print(f"{task}: building {', '.join(dict.fromkeys(check.module for check in checks))}", flush=True)
+        subprocess.run([lake, "build", *targets], cwd=ROOT, check=True)
+        run_lean(lake, lean_source(checks))
+        typed = sum(bool(check.signatures()) for check in checks)
+        print(f"{task}: verified {typed} typed delivery check(s) and {len(checks)} transitive axiom check(s).")
+        return 0
+    except subprocess.CalledProcessError as error:
+        operation = "draft generation" if args.init is not None else "verification"
+        print(f"{task}: {operation} failed (exit {error.returncode}).", file=sys.stderr)
+        return error.returncode or 1
+    except (OSError, RegistryError) as error:
+        print(f"{task}: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+

@@ -1,0 +1,28 @@
+name: 勘误报告
+description: 报告论文陈述、推导或计算中的问题
+title: "[勘误] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: 原文定位
+      description: 填写文献版本、章节、公式编号和公开链接。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 问题与证据
+      description: 写出有疑问的陈述，附反例、推导、复算方法或程序位置。
+    validations:
+      required: true
+  - type: input
+    id: tasks
+    attributes:
+      label: 相关任务编号
+      description: 已有认领编号或勘误编号。
+  - type: textarea
+    id: repair
+    attributes:
+      label: 修复建议
+      description: 如有替代命题或证明，说明其适用条件。

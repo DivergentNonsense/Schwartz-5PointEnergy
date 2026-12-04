@@ -1,0 +1,38 @@
+name: 任务认领或部分交付
+description: 登记证明、数学审阅或候选代码
+title: "[任务] "
+body:
+  - type: input
+    id: task
+    attributes:
+      label: 数学任务编号
+      placeholder: "例如 G4-10"
+    validations:
+      required: true
+  - type: dropdown
+    id: participation
+    attributes:
+      label: 参与方式
+      options:
+        - 数学审阅
+        - 网页大模型候选
+        - Lean 证明或数值证书
+    validations:
+      required: true
+  - type: textarea
+    id: delivery
+    attributes:
+      label: 认领范围或交付内容
+      description: 登记拟交接时间，或附上推导、候选代码和对应论文位置。
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 核验和依赖
+      description: 附实际运行的命令及结果。条件证明列出上游输入。候选成果写待核验。
+  - type: input
+    id: ai
+    attributes:
+      label: AI 使用说明（选填）
+      description: 填可见的模型名、档位或 AI 在本次工作中的用途。

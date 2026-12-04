@@ -18,6 +18,8 @@ $\Omega_0\setminus\{\xi_0\}$ 上的严格 $G_3$ 局部比较。先证明 $3G_3$ 
 
 复用分析后核证 $3G_3$ 的中心驻点、谱界、中心高阶导数和余项。用正系数缩放回复 $G_3$。
 
+七阶余项复用 G2-6 的 $k=3$ 基势证书。驻点、谱界和中心高阶导数随本任务一起核验。 [数值任务分工](../TASKS.md#非-g6-数值任务的分工)
+
 `python scripts/verify_task.py G2-N --show` 查看登记。`python scripts/verify_task.py G2-N` 核验交付与传递公理。
 
 [v4 §3.7、§5](https://arxiv.org/html/2301.05090v4#S3.SS7) · [分组执行说明](../执行说明/G2.md#g2-n-三倍三次势的局部严格极小) · [G2_N](../FivePointEnergy/TaskStatements/G2.lean) · [提交与验收](../CONTRIBUTING.md#三级验收)

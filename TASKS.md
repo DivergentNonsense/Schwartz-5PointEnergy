@@ -46,7 +46,7 @@ python scripts/verify_task.py G5-3
 | G2-6 | 四势的七阶有限系数证书与 Lemma 5.6 的整能量界。 | G2-1、G2-4 的递推及上界 | 核证基势指数 $1,2,3,4,5,6,10$ 和四变量 $120$ 个七阶多重指标。连接北极项与每个偏导涉及的点对重数，核证 $a^4M_7/4!<37664$，其中 $a=7\cdot2^{-17}$。系数生成可与 G2-4 并行，合并时重建实际导数。[v4 §5.5](https://arxiv.org/html/2301.05090v4#S5.SS5) | [G2_6](FivePointEnergy/TaskStatements/G2.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G2","types":["FivePointEnergy.TaskStatements.G2.G2_6"]} --> |
 | G3-1 | 三步映射、旋转后的 $\Upsilon'$、水平移动后的 $\Upsilon''$ 及与 `Contracts.symmetrize` 的复合等式。给出 B41 划分正、负偏移域的参数关系。 | G0-1 | 几何和闭盒坐标界。核对旋转保能、配对点互异、投影垂直分量及最终参数范围 $x\in[416/512,498/512]$、$y\in[348/512,465/512]$。[v4 §§6.1–6.3](https://arxiv.org/html/2301.05090v4#S6.SS1) | [G3_1](FivePointEnergy/TaskStatements/G3.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G3","types":["FivePointEnergy.TaskStatements.G3.G3_1"]} --> |
 | G3-2 | B2 的两组三条弦分别能量非增，联合取等恰在原构型由 `symmetrize` 固定时成立。 | G3-1 | 严格凸性与单调性。对 B21 使用显式平方差，对 B22 逐半径求导并在 $(1/\sqrt3,1)$ 控制符号。验收包括取等时居中、两对角弦垂直和标号方向。[v4 §6.4](https://arxiv.org/html/2301.05090v4#S6.SS4) | [G3_2](FivePointEnergy/TaskStatements/G3.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G3","types":["FivePointEnergy.TaskStatements.G3.G3_2"]} --> |
-| G3-3 | B3 的水平移动，两组交叉弦的能量非增。 | G3-1、C-1 | 主要符号计算。覆盖四套五变量闭盒，验证真实能量差的分母正性、方向导数的边界归约及 $s=2$ 到 $s\ge12$ 的凸性传递。候选来自 `LemmaB32.m`。[v4 §6.5](https://arxiv.org/html/2301.05090v4#S6.SS5) | [G3_3](FivePointEnergy/TaskStatements/G3.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G3","types":["FivePointEnergy.TaskStatements.G3.G3_3"]} --> |
+| G3-3 | B3 的水平移动，两组交叉弦的能量非增。 | G3-1、C-1 | 主要符号计算。覆盖四套五变量闭盒，验证真实能量差的分母正性、方向导数的边界归约及 $s=2$ 到 $s\ge2$ 的凸性传递。候选来自 `LemmaB32.m`。[v4 §6.5](https://arxiv.org/html/2301.05090v4#S6.SS5) | [G3_3](FivePointEnergy/TaskStatements/G3.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G3","types":["FivePointEnergy.TaskStatements.G3.G3_3"]} --> |
 | G3-4 | B42 竖直移动正偏移域的交叉弦比较。 | G3-1、C-1 | 四变量闭盒。用式 (79) 接入 B41 的正域，核证 $s=2$ 的能量分子、分母正性、两个坐标面和方向导数，再用凸性传递到 $s\ge12$。覆盖偏移为零。候选来自 `LemmaB42.m`。[v4 §6.6](https://arxiv.org/html/2301.05090v4#S6.SS6) | [G3_4](FivePointEnergy/TaskStatements/G3.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G3","types":["FivePointEnergy.TaskStatements.G3.G3_4"]} --> |
 | G3-5 | `Contracts.Symmetrization`。输出有效构型、宽区间参数、固定点与完整能量取等判据。 | G3-1、G3-2、G3-3、G3-4、G3-6 | 求和及组间衔接。逐项核对十个无序点对，B2 提供严格性，B3、B42、B43 提供两步交叉弦的非增性。验证 `symmetrize_eq_of_minimizes` 的调用。[v4 Theorem 3.7](https://arxiv.org/html/2301.05090v4#S3.SS4) · [v4 §6](https://arxiv.org/html/2301.05090v4#S6) | [G3_5](FivePointEnergy/TaskStatements/G3.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G3","types":["FivePointEnergy.TaskStatements.G3.G3_5"],"conditional_types":["FivePointEnergy.TaskStatements.G3.G3_1 → FivePointEnergy.TaskStatements.G3.G3_2 → FivePointEnergy.TaskStatements.G3.G3_3 → FivePointEnergy.TaskStatements.G3.G3_4 → FivePointEnergy.TaskStatements.G3.G3_6 → FivePointEnergy.TaskStatements.G3.G3_5"]} --> |
 | G3-6 | B43 竖直移动负偏移域的交叉弦比较。 | G3-1、C-1 | 四变量闭盒。核证 $s=12$ 的清分母公式、系数舍入及降阶下界，沿方向导数回到闭盒非负，再传递到 $s\ge12$。覆盖两符号域共有的零偏移边界。候选来自 `LemmaB43.m`。[v4 §6.6](https://arxiv.org/html/2301.05090v4#S6.SS6) | [G3_6](FivePointEnergy/TaskStatements/G3.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G3","types":["FivePointEnergy.TaskStatements.G3.G3_6"]} --> |
@@ -92,6 +92,25 @@ G3 的输入为 $\Upsilon$ 内的四个有标号投影点。对称化后按 `axi
 
 G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正方形和北极分量。势为 $-G_1$ 与 $G_k$（$k\ge2$）的非负整系数组合，误差按有向点对求和。[v4 §8](https://arxiv.org/html/2301.05090v4#S8)
 
+## 非 G6 数值任务的分工
+
+下表给出在同一任务 Issue 内可独立登记的范围。沿用原任务编号和最终 Lean 声明。每一份提交只验证自己登记的定理或数据范围，原任务的汇总模块以已通过的声明完成覆盖、拼接及最终验收。
+
+| 范围 | 可独立验收的交付 |
+| --- | --- |
+| **G4-4** | 共用闭盒定理单独交付，负责把八个顶点的严格余量接回逐点比较，并提供闭盒覆盖。三份数值范围分别为指数段 $[13,57/4]$、$[57/4,59/4]$、$[59/4,15]$，空间均为宽方形 $Q_0=[43/64,1]^2$。每份在本段交付严格能量比较，使用同一余项接口及按精确有理键复用的顶点证书。汇总覆盖两个公共指数面，并提供 G4-9 使用的 $s=15$ 结论。 |
+| **G4-9** | 取 $s\in[15,s_+]$、$(x,y)\in Q_0$。两份分别证明 $x<55/64$ 和 $x>56/64$ 时的严格能量比较。证书盒取相应范围的闭包，每个盒的比较目标保留所登记的外侧条件。汇总利用 $\Theta(s,x,y)=\Theta(s,y,x)$ 覆盖 $Q_0\setminus I^2$，其中 $I=[55/64,56/64]$，并接入 G4-4 的公共面和共用闭盒定理。 |
+| **G3-6** | 三份分别交付真实分子和压缩下界 $\Psi$ 的正确性、$a=0$ 上 $\partial_a^j\Psi$（$j=0,1,2$）的非负性、全盒上 $\partial_a^3\Psi$ 的非负性。固定同一份稀疏 $\Psi$ 后，两份非负证书可并行。原任务用导数链恢复能量非增。 |
+| **G3-3** | 认领一个或一组完整的 $(+,+),(+,-),(-,+),(-,-)$ 符号分支。每份交付相应五变量闭盒的完整分子非负定理，包含边界与方向导数检查。原任务共享参数覆盖、正分母及凸性传递。 |
+| **G2-6** | 三份分别处理 $k=10$、$k\in\{1,2,3\}$ 和 $k\in\{4,5,6\}$。每份复用 G2-4 的递推，交付各基势全部七阶多重指标的点对导数上界及北极项接口。原任务按系数和缩放合成四种计算势的余项界，$k=3$ 结果供 G2-N 复用。 |
+| **G1-N** | 两份分别证明 $\delta(s)>0$ 和 $a_1(s),\ldots,a_4(s),-\Gamma_s(0)>0$，两份的范围均为 $s\in(-2,0)$。共用对数包围、端点引理和区间余项。中间区间的候选复算规模分别是 945 和 544 个闭区间，以连续区段分批重放。原任务将两份正性结论接回插值。 |
+
+[执行说明 G1](执行说明/G1.md) · [执行说明 G2](执行说明/G2.md) · [执行说明 G3](执行说明/G3.md) · [执行说明 G4](执行说明/G4.md)
+
+**在原任务内分批的范围。** G1-2 按近零 Taylor 证明和其余指数区间分开。G1-7 按连续 $t$ 子段重放，共用端点证书。G2-3 按导数阶数重放并复用稀疏点对公式。G4-5 按连续指数格分批，共用实幂与对数表。G4-7 可分别构建 $H_{14}$、$H_{16}$ 的证书模块。各批由原认领者组合为同一个公开声明，现有认领继续有效。
+
+**登记与交付。** 以 `claim G4-4 · s=[57/4,59/4]` 为例，在原 Issue 写明表中所选的范围、Lean 文件、预定声明和直接输入。首次认领可先承担一份。确需把某个重计算范围交给多人时，在原 Issue 用精确闭域或自然定理列出各自负责的范围及覆盖关系，再释放空闲部分。认领按定理或闭域的内部判重，共有的闭边界允许在证明中重复使用。部分交付在 PR 写 `Refs #编号`，附上本片声明的实际类型、复现命令和结果，整项通过后由汇总 PR 写 `Closes #编号`。 [认领规则](README.md#认领任务) · [分片验收](CONTRIBUTING.md#数值证书)
+
 ## G6 闭子树登记与核验
 
 G6-1 至 G6-4 交付共用几何、叶判定与重放接口，G6-5 汇总五势结论，均按任务编号认领。G6-6 至 G6-10 和 G6-N 按势认领固定母树的叶盒。多个空闲叶盒可合成一份认领，重放开销较高的叶盒可在内部沿真实子树分批计算和重放。内部划分最后合回原认领根盒。
@@ -99,6 +118,8 @@ G6-1 至 G6-4 交付共用几何、叶判定与重放接口，G6-5 汇总五势�
 1. **选叶盒。** 从下方清单选择势、母根和叶路径，运行 `show` 取得 `shard_id`、精确端点和验收目标。清单给出几何范围，`candidate_nodes` 和 `estimated_seconds` 初始为空。节点数和预计用时按实际生成的候选记录，开销较小的叶盒可合并登记。
 2. **当场登记。** 在对应任务的 Issue 和 PR 核对同一 `shard_id`。空闲时在原 Issue 留言，例如 `claim G6-9 · g10Sharp-root0-1000000`，附上查询输出中的 `potential_id`、`domain_revision`、`root_id`、`skeleton_hash`、`path` 和 `bounds`。没有对应 Issue 时，使用任务模板创建 Issue，在正文完成登记。发布登记后即可开工。多盒认领逐个列出，重复登记以最早且仍有效的记录为准。不同叶盒共有的闭边界由闭覆盖证明处理。 [认领规则](README.md#认领任务)
 3. **提交分片。** PR 引用原 Issue 并列出所交叶盒，附上检查器源码提交 `checker_commit`、证书哈希 `certificate_hash`、Lean 文件及复现命令。交付 `Partition.leafBlock` 的路径解码等式和该根盒的 `StrictOnBlock`。条件交付列明尚待接入的上游定理，并附本片重放结果。部分交付用 `Refs #编号`，整势闭合后再用 `Closes #编号`。验收脚本 `python scripts/verify_task.py 任务编号` 对应整势的公开声明。整势汇总使用 `Partition.forall_of_shards` 证明母根上的闭覆盖，G6-N 分别汇合两根。 [固定母树实现](FivePointEnergy/G6/Partition.lean) · [G6 执行说明](执行说明/G6.md) · [数值证书验收](CONTRIBUTING.md#数值证书)
+
+分配叶盒时优先参考已有候选的能量叶数量、实际用时和峰值内存。首次可只认领一盒，确认工作量后再加领空闲盒。G6-9、G6-7、G6-8 和 G6-6 的原始分区规模较大，适合多人同时处理不同叶盒。G6-10 的开销较小的叶盒可合并登记。各势汇总复用已经验收的定理。 [作者分区与样本开销](G6分级基准.md#作者分区与现有样本)
 
 母树路径只记录子盒编号，分裂坐标由母树给出。二分按左、右，四分按西南、东南、东北、西北。母树更新时同步更新域版本、登记和汇总引用。
 

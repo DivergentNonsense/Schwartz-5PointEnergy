@@ -42,6 +42,8 @@ python scripts/verify_task.py G3-2 --init
 
 ### 长数值任务的拆分与重放
 
+按任务清单选择可独立验收的自然定理或闭域。当前分片通过验收即可交付，汇总阶段引用已有定理并检查覆盖。 [非 G6 数值分工](TASKS.md#非-g6-数值任务的分工)
+
 - **将证书核验接到数学结论。** 外部程序生成候选数据。Lean 在纯数据模块中核验闭项，数学证明调用检查器正确性定理，推出在指定范围内成立的界或严格不等式。汇总模块调用这些已证结论。G1/G4 的实幂与对数复用 C-2，G2 的矩阵和导数按任务规定的有理数据核验，G3 的多项式验证按任务调用 C-1，并按已证的分解或下界组合。 [数值验证实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md)
 - **G6 以固定母树叶盒登记。** 在认领的叶盒内按实际内核耗时和内存决定内部划分。单个闭项过大时，沿该盒的真实子树分批验证，再合回原认领根盒。交付包括路径解码等式及根盒的 `StrictOnBlock`。能量叶通过 G6 的正确性证明接入 G5 的几何下界。按势汇总时直接调用已验证的分片定理，证明目标域的闭覆盖。需要复现开销时使用已有基准记录的口径。 [分片登记](TASKS.md#g6-闭子树登记与核验) · [G6 执行说明](执行说明/G6.md) · [分级基准](G6分级基准.md) · [证书交付](#数值证书)
 
@@ -58,6 +60,8 @@ python scripts/verify_task.py G3-2 --init
 当前 [Comparator 配置](comparator.json)独立核验四条已有结果。各编号日常使用任务验收脚本。主定理、正指数闭右端点、负指数极小化与辅助势结论在各自闭合后接入正式验收。维护者将实际导出这些声明的模块设为 `solution_module`。可信基线应包括题面及传递导入、依赖锁文件、工具链与构建配置。维护者可在该基线导出独立题面，再向提交版传入 `--challenge-from-export`。含证明占位的题面通过 `lake build ComparatorChallenge` 独立构建。独立验收使用无提交者凭据的隔离环境。 [项目公理审计](Verification/ExistingTargets.lean) · [Lean 4.36 Lake 手册](https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/) · [Lean 验收手册](https://lean-lang.org/doc/reference/latest/ValidatingProofs/)
 
 ## 数值证书
+
+部分交付先运行 `lake build +完整模块名 +Verification.AxiomAudit`。在验收文件中导入本片模块和 `Verification.AxiomAudit`，用 `example : 登记的完整类型 := 交付声明` 对照题面，再用 `#audit_axioms 交付声明` 核验传递公理，运行 `lake env lean 验收文件.lean`。一份交付包含多个定理时，对照实际提交的声明。完整任务由其汇总模块运行 `verify_task.py`。已通过的分片随原验收记录复用。 [范围与登记](TASKS.md#非-g6-数值任务的分工)
 
 提交中记录任务编号、定理和论文位置、精确数据及目标域、证书生成方式、Lean 检查结果。外部程序生成候选数据，Lean 通过正确性定理连接有理计算、舍入和真实结论。闭域验证核对边界、严格余量与分片覆盖。[Lean 数值验证实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md)
 

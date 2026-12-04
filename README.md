@@ -1,32 +1,46 @@
 # Schwartz 五点球面能量相变
 
-本项目用 Lean 形式化 Richard Evan Schwartz 对 Melnyk–Knop–Smith 五点能量相变猜想的证明。对单位球面上五个互异点，给定正指数 $s$，将十条点对的欧氏弦长记为 $d_{ij}$，Riesz 能量为 $\sum_{i<j}d_{ij}^{-s}$。[Schwartz 2026 v4 §1](https://arxiv.org/html/2301.05090v4#S1)
+本项目用 Lean 形式化 Richard Evan Schwartz 对 Melnyk–Knop–Smith 五点能量相变猜想的证明。设 $P$ 为单位球面上五个互异点的构型，$d_{ij}$ 为第 $i$、$j$ 点之间的欧氏弦长。对正指数 $s$，Riesz 能量为
 
-## 主定理
+```math
+E_s(P)=\sum_{0\le i<j\le 4}d_{ij}^{-s}.
+```
 
-设 $s_+=15+25/512$。Schwartz 的 Theorem 1.1 给出临界指数 $s_*\in(15,s_+)$。以下极小构型按球面等距和重标号计。
+## 论文主定理
 
-- $0<s<s_*$ 时，唯一极小构型是三角双锥，由两极和赤道上的等边三角形组成。
-- $s=s_*$ 时，三角双锥与一个正方形底棱锥恰为两类极小构型。
-- $s_*<s<s_+$ 时，每个指数对应一个唯一的极小构型，形状为正方形底棱锥。
+设 $s_+=15+25/512$。Schwartz 在 2026 v4 的定理 1.1 中证明存在临界指数 $s_*\in(15,s_+)$。下列极小构型按球面等距和重标号计。
 
-对负指数 $-2<s<0$，Theorem 1.2 以有符号的 Riesz 势 $R_s(d)=\operatorname{sgn}(s)d^{-s}$ 得到三角双锥的唯一极小性。项目用 Lean 4.36.0 和 Mathlib 4.36.0 逐项形式化这些结果。实际交付见任务清单。 [v4 Theorems 1.1–1.2](https://arxiv.org/html/2301.05090v4#S1.SS2) · [任务清单](TASKS.md)
+- **$0<s<s_*$**　唯一极小构型是三角双锥，由两极和赤道上的等边三角形组成。
+- **$s=s_*$**　三角双锥与一个正方形底棱锥恰为两类极小构型。
+- **$s_*<s<s_+$**　每个指数对应一个唯一的正方形底棱锥极小构型。
 
-## 作者分册与 2026 年主稿
+对 $-2<s<0$，定理 1.2 采用势函数 $R_s(d)=-d^{-s}$，证明三角双锥是唯一极小构型。 [Schwartz 2026 v4 §1.2](https://arxiv.org/html/2301.05090v4#S1.SS2)
 
-Schwartz 在 2024 年亲自将证明拆成七篇分册。Paper 0 汇集其他六篇的结果。本项目沿用这一证明结构，以下按作者编号排列。 [Schwartz 的分册目录](https://www.math.brown.edu/reschwar/energy_suite.html)
+## 论文沿革
+
+- **1977 年｜数值观察。** T. W. Melnyk、O. Knop 和 W. R. Smith 研究球面点能量的数值极小构型，在五点情形观察到极小构型从三角双锥转为正方形底棱锥。 [原论文书目](https://doi.org/10.1139/v77-246) · [Schwartz 对问题的回顾](https://arxiv.org/html/2301.05090v4#S1.SS1)
+- **2010 年预印本、2013 年发表｜五电子问题。** Schwartz 先证明库仑势下五点的唯一极小构型是三角双锥。这对应正指数 $s=1$。 [五电子论文](https://arxiv.org/abs/1001.3702v5) · [作者的发表记录](https://www.math.brown.edu/reschwar/energy_suite.html)
+- **2016 年｜相变的原始完整证明。** Schwartz 发布 *The Phase Transition in 5 Point Energy Minimization*，以计算机辅助证明给出三角双锥唯一极小的指数范围，并确定临界相变。首版于 10 月 11 日上传，11 月 21 日发布 v3。 [2016 年原稿及版本记录](https://arxiv.org/abs/1610.03303v3)
+- **2019–2020 年｜概要稿及期刊论文。** Schwartz 写成 *Five Point Energy Minimization: A Summary*，讲解长稿的主要思路并证明若干关键引理。期刊版题为 *Five Point Energy Minimization: A Synopsis*，2020 年发表于 *Constructive Approximation*。 [2019 年作者稿](https://www.math.brown.edu/reschwar/Papers/TBPsummary.pdf) · [2020 年期刊版](https://link.springer.com/article/10.1007/s00365-020-09500-7)
+- **2023 年｜面向分工核对的重写。** Schwartz 以 *Divide and Conquer: A Distributed Approach to Five Point Energy Minimization* 为题重写长稿。2023 年 1 月的 arXiv 初版篇幅约为原稿的一半，并将证明组织为十个可分别核对的部分。 [2023 年初版](https://arxiv.org/abs/2301.05090v1)
+- **2024 年｜按审阅任务编成七篇。** Schwartz 在作者网页回顾，完整稿曾多次尝试发表而未果。虽然重写稿已经给出证明的依赖图，各部分共用的背景材料和每位审阅者应阅读的范围仍需明确。他把相关背景补入对应分册，使审阅者能够逐篇核对。Paper 0 负责汇合其余六篇的结果。 [作者对审阅困难和拆分缘由的说明](https://www.math.brown.edu/reschwar/energy_suite.html)
+- **2025 年 v3、2026 年 v4｜合订稿的后续修订。** v3 于 2025 年 1 月 15 日发布，将完整证明整理为七个可分别核对的部分。2026 年 9 月 28 日发布的 v4 根据审稿意见修订，并补充局部估计的细节、统一记号、复核计算程序。 [2025 年 v3](https://arxiv.org/abs/2301.05090v3) · [2026 年 v4 版本记录](https://arxiv.org/abs/2301.05090v4) · [作者的修订说明](https://arxiv.org/html/2301.05090v4#S1.SS4)
+
+## 七篇分册与 Lean 工程
+
+本项目以 **2026 v4** 的陈述、常数和适用范围为准，用七篇分册定位证明步骤和核对勘误。分册标题链接到 Schwartz 在 Brown University 发布的 PDF。
 
 | 作者分册 | 内容 | 工程分组 |
 | --- | --- | --- |
-| Paper 0 · Main | 主定理与证明组装 | G0 |
-| Paper 1 · Energy Lemma | 闭盒几何能量下界 | G5 |
-| Paper 2 · Big Calculation | 分治计算与区域排除 | G6 |
-| Paper 3 · Local Analysis | 三角双锥附近的局部凸性 | G2 |
-| Paper 4 · Interpolation | 用辅助势建立 Riesz 比较 | G1 |
-| Paper 5 · Symmetrization | 竞争构型的对称化 | G3 |
-| Paper 6 · Endgame | 临界指数与极小构型比较 | G4 |
+| [Paper 0 · Main](https://www.math.brown.edu/reschwar/Papers/five_point0.pdf) | 主定理与证明组装 | G0 |
+| [Paper 1 · Energy Lemma](https://www.math.brown.edu/reschwar/Papers/five_point1.pdf) | 闭盒几何能量下界 | G5 |
+| [Paper 2 · Big Calculation](https://www.math.brown.edu/reschwar/Papers/five_point2.pdf) | 分治计算与区域排除 | G6 |
+| [Paper 3 · Local Analysis](https://www.math.brown.edu/reschwar/Papers/five_point3.pdf) | 三角双锥附近的局部凸性 | G2 |
+| [Paper 4 · Interpolation](https://www.math.brown.edu/reschwar/Papers/five_point4.pdf) | 用辅助势建立 Riesz 比较 | G1 |
+| [Paper 5 · Symmetrization](https://www.math.brown.edu/reschwar/Papers/five_point5.pdf) | 竞争构型的对称化 | G3 |
+| [Paper 6 · Endgame](https://www.math.brown.edu/reschwar/Papers/five_point6.pdf) | 临界指数与极小构型比较 | G4 |
 
-数学陈述、常数与适用范围统一采用 2026 年 9 月 28 日的 [arXiv:2301.05090v4](https://arxiv.org/abs/2301.05090v4)。分册用于按主题阅读和核对版本差异。主稿 PDF 与 TeX 随仓库提供；分册、前置论文和作者计算归档可从原始来源一并下载。 [参考文献及下载](参考文献/文献索引.md) · [勘误](ERRATA.md)
+项目使用 Lean 4.36.0 和 Mathlib 4.36.0。主稿 PDF 与 TeX 随仓库提供。Schwartz 的配套程序由作者网站发布，大规模计算入口为 `TBP/6BigCalculation/Main`。 [作者计算归档](https://www.math.brown.edu/reschwar/Papers/TBP.tar) · [参考文献及批量下载](参考文献/文献索引.md) · [勘误](ERRATA.md)
 
 ## 任务入口
 

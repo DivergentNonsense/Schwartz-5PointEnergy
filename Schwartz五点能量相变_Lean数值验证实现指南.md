@@ -161,12 +161,22 @@ lake env lean scripts/g6/CheckWeightedGram.lean
 | `1022023` | 平坦五次势 | 593 | 247 |
 | `1133032` | 四次势 | 666 | 292 |
 
-下列复现命令从仓库根目录运行，源树格式按首坐标二分、其余分量四分解码。采用逐坐标二分的证书（如 #218）使用其随附的重放器。`--scout` 只打印目标比较的终端数和新增二分数。对新认领的闭域，先保留此选项核对结果。确认通过后去掉该选项，生成该批 Lean 文件及带 `leaf_counts` 的清单。批量调用按路径升序逐一给出对应的 `--source-tree`。筛选停在未闭合的原叶时，保留该叶的位置，集中处理这一分支。 [生成器](scripts/g6/certificate_frame_moment_below.py)
+下列复现命令从仓库根目录运行，源树格式按首坐标二分、其余分量四分解码。逐坐标二分的证书使用下文的对应生成器。`--scout` 只打印目标比较的终端数和新增二分数。对新认领的闭域，先保留此选项核对结果。确认通过后去掉该选项，生成该批 Lean 文件及带 `leaf_counts` 的清单。批量调用按路径升序逐一给出对应的 `--source-tree`。筛选停在未闭合的原叶时，保留该叶的位置，集中处理这一分支。 [生成器](scripts/g6/certificate_frame_moment_below.py)
 
 ```text
 python scripts/g6/certificate_frame_moment_below.py --scout --clip-omega --source-tree FivePointEnergy/Tasks/G6/Batches/g4_root0_1012030/Data.lean g3 1012030
 python scripts/g6/certificate_frame_moment_below.py --scout --clip-disk --bisect-one-leaf --source-tree FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1012032/Root1013130.lean --source-tree FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1012023/Root1022023.lean --source-tree FivePointEnergy/Tasks/G6/Batches/g4_root0_1133023/Root1133032.lean g3 1013130 1022023 1133032
 ```
+
+B− 根盒 `1133023` 复用 #217 的平五次势分区，源树 835 叶，三次势用圆盘裁剪和一、二阶矩估计完成 **118 叶**的整根比较。所有分裂均来自源树。 [源证书 #217](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/217) · [三次势整根结果](FivePointEnergy/Tasks/G6/Batches/g3_root0_1133023.lean)
+
+**逐坐标二分的源树。** 从同一根路径选择由 `BinaryMomentReplay` 或 `FlatBinaryReplay` 重放的完整根文件。用下列命令以三次势为目标，沿原树向下调用解析排除、一次矩和二次矩检查。源树原有 376 叶，目标势以 92 叶闭合，其中仅一个原叶需要新增一次二分。目标势使用自己的轴截断和能量比较，生成后的结论仍按对应任务的 `BatchComparison` 验收。 [源证书 #224](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/224) · [逐坐标生成器](scripts/g6/certificate_binary_moment_below.py)
+
+```sh
+python -B scripts/g6/certificate_binary_moment_below.py --scout --bisect-one-leaf --source-tree FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1103031/Root1103031.lean g3 1103031
+```
+
+生成器仅在所有原分支均已闭合时写出 Lean 文件和 `leaf_counts`。交付时重放目标势的证书，并按登记的叶数核对批次。查重时以势和根路径的组合为准，已认领的目标路径交由原认领者复用。
 
 ## 4. G4 与 G1 实幂、对数和顶点复用
 

@@ -326,6 +326,8 @@ G6_BATCHES = "FivePointEnergy/Tasks/G6/Batches"
 HEIGHT_BATCH = f"{G6_BATCHES}/g10SharpSharp_root0_0023131"
 PAIR_BATCH = f"{G6_BATCHES}/g4_root0_0022020"
 CUBIC_REUSE_COMMIT = "6db960f98356f6205a8cd3484caa8b5eff90da67"
+CUBIC_1133023_REUSE_COMMIT = "6af2568ea839b5647ba14b6d5ed501e2f79d3479"
+DIRECT_ADOPTION_COMMITS = (CUBIC_REUSE_COMMIT, CUBIC_1133023_REUSE_COMMIT)
 ADOPTED_PROOF_FILES = {
     (178, 174): {
         f"{HEIGHT_BATCH}.lean",
@@ -362,6 +364,10 @@ ADOPTED_PROOF_FILES = {
     },
     (CUBIC_REUSE_COMMIT, 194): {
         f"{G6_BATCHES}/g3_root0_1013130/Root1133032.lean",
+    },
+    (CUBIC_1133023_REUSE_COMMIT, 217): {
+        f"{G6_BATCHES}/g3_root0_1133023.lean",
+        f"{G6_BATCHES}/g3_root0_1133023/Root1133023.lean",
     },
 }
 
@@ -440,8 +446,8 @@ def read_contributors(pulls, output, repo, revision):
     adopted_changes = {}
     merged_pulls = [pull for pull in pulls if pull["merged_at"] and pull["base"]["ref"] == "main"]
     by_reference = {pull["number"]: pull["merge_commit_sha"] for pull in merged_pulls}
-    # This first-parent adoption was merged directly. Source PRs own the adapted certificates.
-    by_reference[CUBIC_REUSE_COMMIT] = CUBIC_REUSE_COMMIT
+    # Source PRs also own adapted certificates adopted directly on main.
+    by_reference.update((commit, commit) for commit in DIRECT_ADOPTION_COMMITS)
     for pull in merged_pulls:
         head_repo = pull["head"]["repo"]
         if head_repo and head_repo["full_name"].casefold() == REPO.casefold():

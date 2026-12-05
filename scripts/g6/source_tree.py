@@ -14,14 +14,18 @@ CHUNK = re.compile(
 )
 
 
-def load_source_tree(path: Path) -> Tree:
-    return load_source_text(path.read_text(encoding="utf-8-sig"))
+def load_source_tree(path: Path, *, coordinate_splits=False) -> Tree:
+    return load_source_text(path.read_text(encoding="utf-8-sig"), coordinate_splits=coordinate_splits)
 
 
-def load_source_text(text: str) -> Tree:
+def load_source_text(text: str, *, coordinate_splits=False) -> Tree:
     """Read one root. Every prefix and packed instruction must occur exactly once."""
     chunks = {}
     split_axes = {}
+    axis_count = 7 if coordinate_splits else 4
+
+    def side_count(axis):
+        return 2 if coordinate_splits or axis == 0 else 4
 
     def node(op, children):
         return Tree(op, sum(child.leaves for child in children), children)
@@ -30,14 +34,16 @@ def load_source_text(text: str) -> Tree:
         op = next(codes, None)
         if op is None:
             raise ValueError("Truncated packed subtree")
-        if op >= 4:
+        if op >= axis_count:
             return Tree(op, 1)
-        return node(op, tuple(decode(codes) for _ in range(2 if op == 0 else 4)))
+        return node(op, tuple(decode(codes) for _ in range(side_count(op))))
 
     for prefix, length, literal in CHUNK.findall(text):
+        if coordinate_splits:
+            prefix = prefix.replace("false", "0").replace("true", "1")
         address = tuple(literal_eval(prefix))
         for i, (axis, side) in enumerate(address):
-            if axis not in range(4) or side not in range(2 if axis == 0 else 4):
+            if axis not in range(axis_count) or side not in range(side_count(axis)):
                 raise ValueError(f"Invalid branch at {address}")
             if split_axes.setdefault(address[:i], axis) != axis:
                 raise ValueError(f"Inconsistent source split at {address[:i]}")
@@ -62,7 +68,7 @@ def load_source_text(text: str) -> Tree:
         if address not in split_axes:
             raise ValueError(f"Missing source chunk at {address}")
         axis = split_axes[address]
-        children = tuple(join(address + ((axis, i),)) for i in range(2 if axis == 0 else 4))
+        children = tuple(join(address + ((axis, i),)) for i in range(side_count(axis)))
         return node(axis, children)
 
     tree = join(())

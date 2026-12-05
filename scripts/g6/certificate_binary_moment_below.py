@@ -6,17 +6,19 @@ from collections import Counter
 from fractions import Fraction as Q
 from functools import cache
 import json
+import re
 from pathlib import Path
 from textwrap import indent
 
 from certificate_batch import MAX_DEPTH, regional, words
 from certificate_frame_moment_below import (
-    OUTPUT, SETTINGS, TANGENTS, batch_source, clip_box, frame_bounds,
+    OUTPUT, SETTINGS, TANGENTS, batch_source, clip_box, frame_bounds, make_inspector,
 )
 from certificate_g4_a_pair import OPCODES, Tree, norm_bounds, pair_bases, preorder, region
 from exact_subtrees import POTENTIALS, target
 from shard_manifest import require_numerical_paths, shard_details
 from shared_pair_tree import pair_margin
+from source_tree import load_source_text
 
 
 AXES = ((0, 0), (1, 0), (1, 2), (2, 0), (2, 2), (3, 0), (3, 2))
@@ -96,6 +98,39 @@ def make_tree(box, potential, width_weight):
     return visit(box, inspect(box), 0), counts
 
 
+def reuse_tree(box, potential, source, *, bisect_one_leaf=False):
+    inspect = make_inspector(potential, clip_omega=True)
+    counts = Counter()
+
+    def try_leaf(box):
+        result, _ = inspect(box)
+        if result is not None:
+            opcode, reason = result
+            return Tree(opcode + 3, 1), reason
+        return None
+
+    def visit(tree, box):
+        result = try_leaf(box)
+        if result is not None:
+            leaf, reason = result
+            counts[reason] += 1
+            return leaf
+        if tree.children:
+            children = tuple(visit(child, subbox) for child, subbox in
+                             zip(tree.children, bisect(box, tree.opcode), strict=True))
+            return Tree(tree.opcode, sum(child.leaves for child in children), children)
+        if bisect_one_leaf:
+            for axis in range(len(AXES)):
+                children = [try_leaf(child) for child in bisect(box, axis)]
+                if all(child is not None for child in children):
+                    counts["new bisections"] += 1
+                    return Tree(axis, 2, tuple(leaf for leaf, _ in children))
+        counts["unclosed leaves"] += 1
+        return tree
+
+    return visit(source, box), counts
+
+
 def partition(tree, proofs, potential, path=()):
     if tree.leaves <= 20:
         commands = list(preorder(tree))
@@ -159,33 +194,58 @@ end {namespace}.Root{path}
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    parser.add_argument("--width-weight", type=Q, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--width-weight", type=Q)
+    inputs.add_argument("--source-tree", type=Path, action="append",
+                        help="one already verified coordinate-bisection root file per target path")
+    parser.add_argument("--bisect-one-leaf", action="store_true",
+                        help="try one extra coordinate split only at a source leaf that fails")
     parser.add_argument("--scout", action="store_true", help="print totals without generating source")
     parser.add_argument("potential", choices=SETTINGS)
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args()
     potential = args.potential
     paths = args.paths
-    if sorted(set(paths)) != paths or len(paths) < 2:
-        parser.error("provide at least two distinct ascending paths")
+    if sorted(set(paths)) != paths:
+        parser.error("provide distinct paths in ascending order")
+    if args.source_tree and len(paths) != len(args.source_tree):
+        parser.error("provide one --source-tree per target path")
+    if args.bisect_one_leaf and not args.source_tree:
+        parser.error("--bisect-one-leaf requires --source-tree")
     require_numerical_paths(potential, "root0", paths)
     module = f"{potential}_root0_{paths[0]}"
     namespace = f"FivePointEnergy.Tasks.G6.Batches.{module}"
     cutoff, _ = SETTINGS[potential]
     folder = args.output / module
-    if not args.scout:
-        folder.mkdir(parents=True, exist_ok=True)
-    sizes = []
-    for path in paths:
+    trees = {}
+    for i, path in enumerate(paths):
         first, *other = [tuple(map(Q, rect)) for rect in shard_details(potential, "root0", path)["replay_bounds"]]
         box = ((first[0], min(first[1], cutoff), *first[2:]), *other)
-        tree, counts = make_tree(box, potential, args.width_weight)
-        sizes.append(tree.leaves)
-        print(f"{path}: {tree.leaves} leaves, {dict(sorted(counts.items()))}", flush=True)
-        if not args.scout:
-            (folder / f"Root{path}.lean").write_text(root_source(namespace, path, potential, tree), encoding="utf-8")
+        if args.source_tree:
+            source_path = args.source_tree[i]
+            text = source_path.read_text(encoding="utf-8-sig")
+            root = re.search(r"\bdef rootPath : List \(Fin 4\) := \[([0-3, ]+)\]", text)
+            binary = any(f"PairBatches.{module}" in text for module in
+                         ("BinaryMomentReplay", "FlatBinaryReplay"))
+            if not binary or root is None or root[1].replace(",", "").replace(" ", "") != path:
+                parser.error(f"{source_path} must be a coordinate-bisection certificate for {path}")
+            source = load_source_text(text, coordinate_splits=True)
+            tree, counts = reuse_tree(box, potential, source, bisect_one_leaf=args.bisect_one_leaf)
+            print(f"{path}: source {source.leaves} leaves; target {tree.leaves} leaves, {dict(sorted(counts.items()))}",
+                  flush=True)
+        else:
+            tree, counts = make_tree(box, potential, args.width_weight)
+            print(f"{path}: {tree.leaves} leaves, {dict(sorted(counts.items()))}", flush=True)
+        if counts["unclosed leaves"] == 0:
+            trees[path] = tree
     if not args.scout:
+        if len(trees) != len(paths):
+            parser.error("target strict comparison failed on at least one source leaf")
+        folder.mkdir(parents=True, exist_ok=True)
+        for path, tree in trees.items():
+            (folder / f"Root{path}.lean").write_text(root_source(namespace, path, potential, tree), encoding="utf-8")
         (args.output / f"{module}.lean").write_text(batch_source(namespace, paths, potential), encoding="utf-8")
+        sizes = [tree.leaves for tree in trees.values()]
         roster = {"kind": "energy", "paths": paths, "leaf_counts": sizes}
         (args.output / f"{module}.json").write_text(json.dumps(roster, indent=2) + "\n", encoding="utf-8")
 

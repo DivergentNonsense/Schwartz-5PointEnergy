@@ -1,0 +1,32 @@
+name: G6 batch size
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - 'FivePointEnergy/Tasks/G6/Leaves/**'
+      - 'scripts/g6/check_batch.py'
+      - '.github/workflows/g6-batch.yml'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  batch-size:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            FivePointEnergy/Tasks/G6/Leaves
+            scripts/g6
+      - name: Check new G6 leaf batches
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --name-only -z --no-renames --diff-filter=A HEAD^1 HEAD -- FivePointEnergy/Tasks/G6/Leaves |
+            python3 -B scripts/g6/check_batch.py

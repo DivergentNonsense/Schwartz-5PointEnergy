@@ -155,6 +155,10 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
    - **重计算或独立证明**按数学交付范围安排。单盒含有实质性能量计算、独立证明，或补齐整势覆盖最后缺口时，可单独投稿。较重的叶盒沿真实子树分批重放，再合回固定根盒。
 3. **一次登记，一次提交。** 在原 Issue 用一条 `claim 任务编号` 留言登记该批的域版本、母根、母树哈希和完整叶盒 ID 清单，长清单随留言附上。共同路径前缀用于概述，以展开后的精确清单判重。认领新批次前按 ID 与现有认领、PR 和已合并范围核对。每批使用一个 PR 和一个 `Refs #编号`，附证书、Lean 声明和复现命令。更新批次时同步修改原登记及 PR。每个叶盒沿用当前交付声明与 `--slice` 核验，Actions 在同一个工作流中按改动选择本批叶盒。整势汇总核对目标域的最终覆盖。
 
+GitHub Actions 的 `G6 batch size` 按势和母根统计 PR 新增的单条区域指令叶盒。普通批次少于 100 个时，检查摘要会显示叶盒数量和合批提示。该工作流只读取 Git 差异和证书源码，Lean 证书核验仍由 `Lean build` 执行。
+
+需要申报例外时，在 PR 正文单独写一行 `G6 batch exception <势>/<母根> <类型>: #<Issue号> <说明>`。用 `closeout` 登记剩余范围，用 `compute` 登记重计算或独立证明，用 `budget` 附同类重放记录。更新 PR 正文会重新生成批次检查结果。
+
 同一方法生成的证明及复现入口按批组织，覆盖范围按固定编号登记。 [Equational Theories Project 自动证明规范](https://github.com/teorth/equational_theories/blob/main/CONTRIBUTING.md#automated-proofs) · [Busy Beaver Challenge 判定器贡献规范](https://bbchallenge.org/contribute#write-deciders)
 
 ### 初始分片清单

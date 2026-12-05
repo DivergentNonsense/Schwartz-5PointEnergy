@@ -28,11 +28,11 @@ jobs:
             FivePointEnergy/Tasks/G6/Leaves
             FivePointEnergy/Tasks/G6/Batches
             scripts/g6
-      - name: Check new G6 leaf batches
+      - name: Check G6 closed scopes and lightweight batches
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --name-only -z --no-renames --diff-filter=A HEAD^1 HEAD -- \
+          git diff --name-only -z --no-renames --diff-filter=AM HEAD^1 HEAD -- \
             FivePointEnergy/Tasks/G6/Leaves FivePointEnergy/Tasks/G6/Batches |
             python3 -B -m scripts.g6.check_batch

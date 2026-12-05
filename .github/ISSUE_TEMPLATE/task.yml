@@ -23,7 +23,7 @@ body:
     id: delivery
     attributes:
       label: 认领范围或交付内容
-      description: 按 TASKS.md 选整项、具名分片或固定叶盒。数值任务从 README 的实现策略表打开对应推导和验收命令。填写编号、范围、Lean 文件和声明。已有同编号 Issue 时在原 Issue 留言。
+      description: 按 TASKS.md 选整项或具名范围。数值任务先登记完整闭域和 Lean 交付声明。确需分开投稿时，同类轻量部分交付按 128 叶组织。填写编号、范围、Lean 文件和声明。已有同编号 Issue 时在原 Issue 留言。
       placeholder: "例如 claim G4-4 · s=[57/4,59/4]"
     validations:
       required: true

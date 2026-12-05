@@ -1,11 +1,20 @@
 """Read the roster for one delivery using the same retained paths as single shards."""
 
 import json
+from typing import NamedTuple
 
 from .shard_manifest import SHARD_ID, read_manifest, retained_paths
 
 BATCH_DIRECTORY = "FivePointEnergy/Tasks/G6/Batches/"
 BATCH_PREFIX = "batch-"
+
+
+class BatchRegistration(NamedTuple):
+    potential: str
+    root: str
+    kind: str
+    paths: list[str]
+    leaf_counts: list[int]
 
 
 def parse_batch(manifest, key, source):
@@ -15,16 +24,21 @@ def parse_batch(manifest, key, source):
     potential, root, first = match.groups()
     allowed = set(retained_paths(manifest, potential, root))
     data = json.loads(source)
-    if not isinstance(data, dict) or set(data) != {"kind", "paths"} or data["kind"] not in ("region", "energy"):
+    if (not isinstance(data, dict) or data.keys() - {"kind", "paths", "leaf_counts"}
+            or data.get("kind") not in ("region", "energy")):
         raise ValueError(f"{key}: supply kind (region or energy) and paths in the batch roster.")
-    paths = data["paths"]
+    paths = data.get("paths")
     if not isinstance(paths, list) or not paths or any(not isinstance(path, str) for path in paths):
         raise ValueError(f"{key}: supply a nonempty list of retained path strings.")
     if paths[0] != first or any(left >= right for left, right in zip(paths, paths[1:])):
         raise ValueError(f"{key}: list paths once in ascending order, starting with {first}.")
     if invalid := set(paths) - allowed:
         raise ValueError(f"{key}: {min(invalid)!r} is outside the retained G6 paths.")
-    return potential, root, data["kind"], paths
+    counts = data.get("leaf_counts", [1] * len(paths))
+    if (not isinstance(counts, list) or len(counts) != len(paths)
+            or any(type(count) is not int or count < 1 for count in counts)):
+        raise ValueError(f"{key}: leaf_counts must contain one positive terminal leaf count per path.")
+    return BatchRegistration(potential, root, data["kind"], paths, counts)
 
 
 def batch_base(project, key):

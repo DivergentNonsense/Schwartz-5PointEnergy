@@ -6,7 +6,7 @@
 
 工程固定 Lean 与 Mathlib 4.36.0。表中 `Contracts` 指命名空间 `FivePointEnergy.Contracts`。各组使用平方弦长势及同一套标号。`Valid` 表示互异，`Congruent` 表示正交等距与重编号。[SevenGroups.lean](FivePointEnergy/Contracts/SevenGroups.lean) · [Block.lean](FivePointEnergy/Contracts/Block.lean) · [Assembly.lean](FivePointEnergy/Contracts/Assembly.lean) · [EndgameBridge.lean](FivePointEnergy/Contracts/EndgameBridge.lean)
 
-**所有数值任务的同类轻量结果须成批提交，每个常规 PR 至少 500 叶。** 叶按检查器实际核验的终端单元计数。完整小型交付、既定覆盖的收尾、实质性重计算和有实测依据的资源受限批次按[通用例外](CONTRIBUTING.md#数值证书)登记。 认领先按已有对称性和指定化简确定一块较大的完整范围，再按登记的定理、闭域或闭子树验收。具名分片之内的同类轻量核验随该分片或登记批次一起交付。 [数值证书交付规范](CONTRIBUTING.md#数值证书)
+**所有数值任务优先一次交付完整闭域，并按登记的 Lean 定理验收。** 认领先按已证对称性和指定化简确定完整范围。同类轻量结果确需分开投稿时，以每个常规部分交付 PR 128 个终端叶为组批标准。收尾一次交齐余额，重计算按实测重放开销划分。具名分片之内的同类轻量核验随该分片或登记批次一起交付。 [数值证书交付规范](CONTRIBUTING.md#数值证书)
 
 数值交付记录包括任务编号及原文位置、原数学声明、精确输入和验证域、生成方式、证书与 Lean 核验结果。闭子树增加母根、根路径和分片定理。外部程序生成候选，Lean 重放检查后用正确性定理建立目标结论。
 
@@ -213,14 +213,14 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 ### G6 计算批次的认领与提交
 
 1. **按目标域和已有定理选范围。** 先查各势的目标域、已合并证明和认领记录。已有覆盖定理给出更小的目标范围时，以该范围为准。G6-10 的 `Coverage.fullDomain_of_four_shards` 已把竞争区归到四个登记路径，只在其中的待完成范围生成证书。对其余各势，优先用已证区域规则处理整批候选。共同祖先盒满足同一排除条件时，证明中复用该整盒结论。其余候选按可接受性继续分割，再为仍需能量下界的盒生成证书。 [G6 各势的执行策略](执行说明/G6.md#各势的执行策略) · [G6-10 覆盖定理](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean)
-2. **按判定方法和重放成本组批。** 对 C2-B、C2-D 等单条区域判定或同类可批量生成的轻量证书，从同一势、同一母根下选择适用同一规则的叶盒，依母树路径集中处理。常规批次按项目通用的 500 叶门槛交付。认领范围先按归约和覆盖确定，内部可包含多个重放批次。使用已有耗时与峰值内存记录估计整批重放，按现行 CI 预算划分批次。旧初筛阶段曾在一个 PR 核验 G6-6 的 62 个 C2-B 叶盒，GitHub 作业用时 3 分 46 秒。实际提交大小由该批的重放开销决定。 [62 盒批次](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/105) · [GitHub 作业记录](https://github.com/Phat-137/Schwartz-5PointEnergy/actions/runs/47504762665/job/145626428137) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
-   - **少于 500 个轻量叶盒的批次**按项目通用例外处理。在原 Issue 和 PR 中写明覆盖边界或实测依据。
+2. **按判定方法和重放成本组批。** 对 C2-B、C2-D 等单条区域判定或同类可批量生成的轻量证书，从同一势、同一母根下选择适用同一规则的叶盒，依母树路径集中处理。同一个完整登记闭域优先一次交付。同类轻量结果确需分开投稿时，采用 128 叶标准，最终合回原来的闭域定理。使用已有耗时与峰值内存记录估计整批重放，按现行 CI 预算划分批次。旧初筛阶段曾在一个 PR 核验 G6-6 的 62 个 C2-B 叶盒，GitHub 作业用时 3 分 46 秒。实际提交大小由该批的重放开销决定。 [62 盒批次](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/105) · [GitHub 作业记录](https://github.com/Phat-137/Schwartz-5PointEnergy/actions/runs/47504762665/job/145626428137) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
+   - **完整闭域按实际叶数交付。** G6 的 A 块完整覆盖 16 个保留根盒时可直接交付，G6-10 的每条竞争区路径也各自作为一个完整范围。
    - **重计算或独立证明**按数学交付范围安排。单盒含有实质性能量计算、独立证明，或补齐整势覆盖最后缺口时，可单独投稿。较重的叶盒沿真实子树分批重放，再合回固定根盒。
 3. **一次登记完整范围，按批验收。** 在原 Issue 用一条 `claim 任务编号` 留言登记归约依据、代表范围、覆盖范围、域版本、母根、母树哈希和完整叶盒 ID 清单，长清单随留言附上。共同祖先路径或类别用于概述，以展开后的精确清单判重。认领新批次前按 ID 与现有认领、PR 和已合并范围核对。每批使用一个 PR 和一个 `Refs #编号`，附证书、Lean 声明和复现命令。更新批次时同步修改原登记及 PR。成批证书统一提交一条 `BatchComparison`，Actions 按改动选择本批，实质性单盒可用同一 `--slice` 入口。整势汇总核对目标域的最终覆盖。后续认领的候选叶盒按[闭域计算表](#g6-的闭域计算)选取。
 
-GitHub Actions 的 `G6 batch size` 按势和母根统计 PR 新增的区域批次清单。常规批次少于 500 个时，检查摘要会显示叶盒数量和合批提示。该工作流只读取 Git 差异和证书源码，Lean 证书核验仍由 `Lean build` 执行。
+GitHub Actions 的 `G6 batch size` 按势和母根读取 PR 新增或修改的批次清单。当前 PR 的清单集齐某个固定闭域的保留路径时，检查列出完整覆盖并进入 Lean 验收。其余同类轻量部分交付按清单中的终端叶数计数，少于 128 叶时提示合批。闭盒比较和覆盖证明仍由 `Lean build` 核验。
 
-需要申报例外时，在 PR 正文单独写一行 `G6 batch exception <势>/<母根> <类型>: #<Issue号> <说明>`。用 `closeout` 登记剩余范围，用 `compute` 登记重计算或独立证明，用 `budget` 附同类重放记录。更新 PR 正文会重新生成批次检查结果。
+收尾涉及先前已验收的批次，或部分交付采用重计算、资源例外时，在 PR 正文单独写一行 `G6 batch exception <势>/<母根> <类型>: #<Issue号> <说明>`。用 `closeout` 登记剩余范围和它与既有批次的闭覆盖，用 `compute` 登记重计算或独立证明，用 `budget` 附同类重放记录。更新 PR 正文会重新生成批次检查结果。
 
 同一方法生成的证明及复现入口按批组织，覆盖范围按固定编号登记。 [Equational Theories Project 自动证明规范](https://github.com/teorth/equational_theories/blob/main/CONTRIBUTING.md#automated-proofs) · [Busy Beaver Challenge 判定器贡献规范](https://bbchallenge.org/contribute#write-deciders)
 
@@ -240,9 +240,9 @@ python -B scripts/g6/shard_manifest.py show g10Sharp root0 0022020
 
 #### 批次文件与声明
 
-- 轻量批次文件为 `FivePointEnergy/Tasks/G6/Batches/<势>_<母根>_<首路径>.json` 及同名 `.lean`。清单格式为 `{"kind":"region","paths":["0022020","0022031"]}`，路径升序且每条只出现一次，文件名取第一条。确有实质性递归能量计算的批次用 `"kind":"energy"`。本例展示文件协议，具体路径及使用的判定由实际认领范围和重放结果确定。
+- 轻量批次文件为 `FivePointEnergy/Tasks/G6/Batches/<势>_<母根>_<首路径>.json` 及同名 `.lean`。清单格式为 `{"kind":"region","paths":["0022020","0022031"]}`，路径升序且每条只出现一次，文件名取第一条。确有实质性递归能量计算的批次用 `"kind":"energy"`。生成器按路径顺序写入 `leaf_counts`，记录每个根盒下实际重放的终端叶数。手工制作多叶证书时按同一格式填报，每路径只有一个终端叶时可省略。具体路径及判定由实际认领范围和重放结果确定。
 - 在同名命名空间交付一个 `proof : BatchComparison 势 母根 paths`。统一用 `checkBatch` 解码根盒。把共同判定写成一个函数，证书表每行只含变化的参数。用 `batchComparison_of_check` 证明由已核验的各行推出闭盒结论。混合树和能量证书使用 `batchComparison_of_packed`，每行记录指令数与压缩字串。C2-B 使用 `batchComparison_of_c2b`，共用同一几何判定的结果可用于各势。用祖先盒定理覆盖后代时，从祖先结论传递到所列闭盒。批次重放过大时沿真正的子树或证书表分块，最后合成同一批次声明。 [共用批次定理](FivePointEnergy/Tasks/G6/Batch.lean)
-- 本地命令和 CI 同时匹配 JSON 路径表与 Lean 定理的精确类型，并核对传递公理。新增逐盒单条区域指令文件会触发批次格式检查。计数采用批次中不同的保留叶盒；完整的 16、256 或 384 盒区域可按完整范围例外登记。每批在原 Issue 留精确路径表、检查器提交号和证书哈希。
+- 本地命令和 CI 同时匹配 JSON 路径表与 Lean 定理的精确类型，并核对传递公理。新增逐盒单条区域指令文件会触发批次格式检查。完整区域按已证裁剪覆盖和登记的 `StrictOnBlock` 结论验收。对自动识别的固定闭域，批次清单须覆盖该区域的全部保留路径。每批在原 Issue 留精确路径表、检查器提交号和证书哈希。
 
 ~~~sh
 python -B scripts/verify_task.py G6-9 --slice batch-g10Sharp-root0-0022020 --show

@@ -199,7 +199,7 @@ def g6_shard_checks(task: str, key: str) -> list[Check]:
 
 def g6_batch_checks(task: str, key: str) -> list[Check]:
     try:
-        potential, root, _, paths = read_batch(ROOT, key)
+        potential, root, _, paths, _ = read_batch(ROOT, key)
     except ValueError as error:
         raise RegistryError(str(error)) from error
     owner = POTENTIALS[potential][0]
@@ -327,7 +327,7 @@ def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str
             stem = relative.split("/", 1)[0]
             key = BATCH_PREFIX + Path(stem).stem.replace("_", "-")
             try:
-                potential, _, _, _ = read_batch(ROOT, key)
+                potential = read_batch(ROOT, key).potential
             except ValueError as error:
                 raise RegistryError(str(error)) from error
             selected[(POTENTIALS[potential][0], key)] = None

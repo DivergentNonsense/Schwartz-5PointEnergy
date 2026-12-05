@@ -43,10 +43,12 @@ def words(opcodes):
 def write_batch(potential, root, paths):
     counts = Counter()
     rows = []
+    leaf_counts = []
     for path in paths:
         shard = shard_details(potential, root, path)
         box = tuple(tuple(map(Fraction, rectangle)) for rectangle in shard["bounds"])
         opcodes = list(instructions(box, potential.lower(), counts))
+        leaf_counts.append(sum(opcode in LEAF_OPCODE.values() for opcode in opcodes))
         path_literal = "[" + ", ".join(path) + "]"
         words_literal = "[" + ", ".join(words(opcodes)) + "]"
         rows.append(f"  ({path_literal}, ({len(opcodes)}, {words_literal}))")
@@ -88,7 +90,7 @@ def write_batch(potential, root, paths):
     folder = PROJECT / "FivePointEnergy/Tasks/G6/Batches"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{component}.lean").write_text("\n".join(lines), encoding="utf-8")
-    roster = {"kind": "energy" if counts["energy"] else "region", "paths": paths}
+    roster = {"kind": "energy" if counts["energy"] else "region", "paths": paths, "leaf_counts": leaf_counts}
     (folder / f"{component}.json").write_text(json.dumps(roster, indent=2) + "\n", encoding="utf-8")
     print(f"{component}: {len(paths)} retained roots; {dict(sorted(counts.items()))}")
 

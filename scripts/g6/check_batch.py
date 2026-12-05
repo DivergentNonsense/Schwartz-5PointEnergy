@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check the submission shape and size of new lightweight G6 deliveries."""
+"""Check the G6 delivery format, closed scopes and lightweight batch size."""
 
 from collections import Counter
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
@@ -10,9 +11,12 @@ import subprocess
 import sys
 
 from .batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, read_batch
-from .shard_manifest import LEAF_DIRECTORY, POTENTIALS, PROJECT, SHARD_ID, retained_path_set
+from .shard_manifest import (
+    LEAF_DIRECTORY, POTENTIALS, PROJECT, REGIONS, SHARD_ID, read_manifest,
+    retained_paths, retained_path_set,
+)
 
-MIN_BATCH = 500
+LIGHTWEIGHT_BATCH_SIZE = 128
 # Task_G6_4.lean assigns opcodes 4–10 to C1, C2 and C3. The energy opcode is 11.
 REGION_WORD = r"\[\s*(?:[4-9]|10)\s*\]"
 REGION_WORD_DEF = re.compile(
@@ -52,41 +56,70 @@ def count_lightweight_leaves(project: Path, added_paths: list[str]) -> Counter[s
     return counts
 
 
-def count_region_batches(project: Path, added_paths: list[str]) -> Counter[str]:
-    counts: Counter[str] = Counter()
-    seen = set()
-    for path in sorted(set(added_paths)):
+@dataclass
+class BatchPaths:
+    paths: set[str] = field(default_factory=set)
+    region_counts: dict[str, int] = field(default_factory=dict)
+
+
+def collect_batches(project: Path, changed_paths: list[str]) -> dict[tuple[str, str], BatchPaths]:
+    batches: dict[tuple[str, str], BatchPaths] = {}
+    for path in sorted(set(changed_paths)):
         if path.startswith(BATCH_DIRECTORY) and path.endswith(".json"):
             name = path.removeprefix(BATCH_DIRECTORY).removesuffix(".json")
             if "/" in name:
                 continue
-            potential, root, kind, paths = read_batch(project, BATCH_PREFIX + name.replace("_", "-"))
-            leaves = {(potential, root, leaf) for leaf in paths}
-            if overlap := leaves & seen:
-                raise ValueError(f"本 PR 的批次重复登记了 {'-'.join(min(overlap))}。")
-            seen.update(leaves)
+            potential, root, kind, paths, leaf_counts = read_batch(
+                project, BATCH_PREFIX + name.replace("_", "-")
+            )
+            batch = batches.setdefault((potential, root), BatchPaths())
+            if overlap := batch.paths.intersection(paths):
+                raise ValueError(f"本 PR 的批次重复登记了 {potential}-{root}-{min(overlap)}。")
+            batch.paths.update(paths)
             if kind == "region":
-                counts[f"{potential}/{root}"] += len(paths)
-    return counts
+                batch.region_counts.update(zip(paths, leaf_counts))
+    return batches
 
 
-def batch_messages(counts: Counter[str], pr_body: str) -> list[tuple[str, bool]]:
+def closed_scopes(potential: str, root: str, paths: set[str]) -> dict[str, set[str]]:
+    manifest = read_manifest()
+    if potential == "g10SharpSharp":
+        # The competition cover assigns one independent closed scope to each of these roots.
+        return {path: {path} for path in retained_paths(manifest, potential, root) if path in paths}
+    completed = {}
+    for region in REGIONS[root]:
+        scope = set(retained_paths(manifest, potential, root, region))
+        if scope and scope <= paths:
+            completed[region] = scope
+    return completed
+
+
+def batch_messages(batches: dict[tuple[str, str], BatchPaths], pr_body: str) -> list[tuple[str, bool]]:
     exceptions = dict(
         match.groups()
         for line in pr_body.splitlines()
         if (match := EXCEPTION.fullmatch(line.strip()))
     )
     messages = []
-    for batch, count in sorted(counts.items()):
-        message = f"{batch} 新增 {count} 个轻量区域叶盒。"
-        if count >= MIN_BATCH:
+    for (potential, root), batch in sorted(batches.items()):
+        group = f"{potential}/{root}"
+        completed = closed_scopes(potential, root, batch.paths)
+        if completed:
+            labels = "、".join(completed)
+            messages.append((f"{group} 路径清单覆盖完整登记闭域 {labels}，进入 Lean 验收。", False))
+        covered = set().union(*completed.values())
+        count = sum(count for path, count in batch.region_counts.items() if path not in covered)
+        if not count:
+            continue
+        message = f"{group} 的轻量区域部分交付有 {count} 个终端叶。"
+        if count >= LIGHTWEIGHT_BATCH_SIZE:
             messages.append((message, False))
-        elif batch in exceptions:
-            messages.append((f"{message} PR 已登记例外（{exceptions[batch]}）。", False))
+        elif group in exceptions:
+            messages.append((f"{message} PR 已登记例外（{exceptions[group]}）。", False))
         else:
             messages.append((
-                f"{message} 常规批次至少 {MIN_BATCH} 个，请按同势、同母根合批提交。"
-                "收尾、重计算或重放预算例外请按 TASKS.md 在 PR 正文登记。",
+                f"{message} 同类轻量部分交付以 {LIGHTWEIGHT_BATCH_SIZE} 叶为组批标准，"
+                "请按同势、同母根合批。收尾、重计算或重放预算例外按 TASKS.md 登记。",
                 True,
             ))
     return messages
@@ -118,12 +151,14 @@ def main() -> None:
     if count_lightweight_leaves(PROJECT, paths):
         sys.exit("单条区域指令请用共用检查器和批次清单交付。见 TASKS.md 的 G6 批次规则。")
     try:
-        counts = count_region_batches(PROJECT, paths)
+        batches = collect_batches(PROJECT, paths)
     except (OSError, ValueError) as error:
         sys.exit(str(error))
-    if not counts:
+    if not batches:
         return
-    messages = batch_messages(counts, pull_request_body())
+    messages = batch_messages(batches, "")
+    if any(warning for _, warning in messages) and (body := pull_request_body()):
+        messages = batch_messages(batches, body)
     for message, warning in messages:
         print(("::warning title=G6 批量交付::" if warning else "") + message)
 

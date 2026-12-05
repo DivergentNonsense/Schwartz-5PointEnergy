@@ -7,12 +7,17 @@ import unittest
 from unittest.mock import patch
 
 from scripts.g6.check_batch import (
-    BATCH_DIRECTORY, LEAF_DIRECTORY, batch_messages, count_lightweight_leaves,
-    count_region_batches, pull_request_body,
+    BATCH_DIRECTORY, LEAF_DIRECTORY, BatchPaths, batch_messages, collect_batches,
+    count_lightweight_leaves, pull_request_body,
 )
+from scripts.g6.batch_manifest import parse_batch
+from scripts.g6.shard_manifest import read_manifest, retained_paths
 
 
 class BatchSizeTests(unittest.TestCase):
+    def region(self, potential, root, region):
+        return set(retained_paths(read_manifest(), potential, root, region))
+
     def test_counts_only_new_registered_single_region_leaves(self):
         named_certificate = """\
 def certificateWords : List ℕ := [6]
@@ -49,11 +54,17 @@ theorem certificate_checked :
             )
 
     def test_threshold_is_applied_per_potential_and_root(self):
-        counts = Counter({"g4/root0": 499, "g6/root0": 500})
-        self.assertEqual([warning for _, warning in batch_messages(counts, "")], [True, False])
-        self.assertEqual(batch_messages(Counter(), ""), [])
+        candidates = sorted(self.region("g4", "root0", "B-"))
+        smaller = set(candidates[:127])
+        standard = set(candidates[:128])
+        batches = {("g4", "root0"): BatchPaths(smaller, dict.fromkeys(smaller, 1)),
+                   ("g6", "root0"): BatchPaths(standard, dict.fromkeys(standard, 1))}
+        messages = batch_messages(batches, "")
+        self.assertEqual([warning for _, warning in messages], [True, False])
+        self.assertIn("128 叶", messages[0][0])
+        self.assertEqual(batch_messages({}, ""), [])
 
-    def test_counts_region_roster_paths_instead_of_lean_files(self):
+    def test_collects_both_roster_kinds_but_counts_only_lightweight_paths(self):
         files = {
             "g4_root0_0022020": '{"kind":"region","paths":["0022020","0022031"]}',
             "g4_root0_0023120": '{"kind":"energy","paths":["0023120","0023131"]}',
@@ -64,18 +75,66 @@ theorem certificate_checked :
             paths = [BATCH_DIRECTORY + name + ".json" for name in files]
             for path, content in zip(paths, files.values()):
                 (project / path).write_text(content, encoding="utf-8")
-            self.assertEqual(count_region_batches(project, paths), Counter({"g4/root0": 2}))
+            self.assertEqual(collect_batches(project, paths), {
+                ("g4", "root0"): BatchPaths(
+                    {"0022020", "0022031", "0023120", "0023131"}, {"0022020": 1, "0022031": 1}
+                )
+            })
+
+    def test_counts_terminal_leaves_under_each_retained_root(self):
+        path = BATCH_DIRECTORY + "g4_root0_0022020.json"
+        with TemporaryDirectory() as directory:
+            project = Path(directory)
+            (project / BATCH_DIRECTORY).mkdir(parents=True)
+            (project / path).write_text(
+                '{"kind":"region","paths":["0022020","0022031"],"leaf_counts":[96,32]}',
+                encoding="utf-8",
+            )
+            messages = batch_messages(collect_batches(project, [path]), "")
+            self.assertEqual(len(messages), 1)
+            self.assertIn("128 个终端叶", messages[0][0])
+            self.assertFalse(messages[0][1])
+
+    def test_rejects_invalid_terminal_counts(self):
+        for counts in ("[]", "[1, 2]", "[0]", "[true]"):
+            with self.subTest(counts=counts), self.assertRaisesRegex(ValueError, "leaf_counts"):
+                parse_batch(read_manifest(), "batch-g4-root0-0022020",
+                            '{"kind":"region","paths":["0022020"],"leaf_counts":' + counts + '}')
+
+    def test_complete_region_with_lightweight_and_energy_rosters_has_no_size_warning(self):
+        paths = self.region("g4", "root0", "A")
+        lightweight = dict.fromkeys(sorted(paths)[:8], 1)
+        messages = batch_messages({("g4", "root0"): BatchPaths(paths, lightweight)}, "")
+        self.assertEqual(len(paths), 16)
+        self.assertEqual(len(messages), 1)
+        self.assertIn("完整登记闭域 A", messages[0][0])
+        self.assertFalse(messages[0][1])
+
+    def test_complete_region_does_not_waive_unrelated_partial_paths(self):
+        paths = self.region("g4", "root0", "A") | {min(self.region("g4", "root0", "B-"))}
+        messages = batch_messages({("g4", "root0"): BatchPaths(paths, dict.fromkeys(paths, 1))}, "")
+        self.assertEqual([warning for _, warning in messages], [False, True])
+        self.assertIn("1 个终端叶", messages[1][0])
+
+    def test_competition_root_is_an_independent_closed_scope(self):
+        paths = {min(self.region("g10SharpSharp", "root0", "competition"))}
+        messages = batch_messages({("g10SharpSharp", "root0"): BatchPaths(paths, dict.fromkeys(paths, 1))}, "")
+        self.assertEqual(len(messages), 1)
+        self.assertIn(min(paths), messages[0][0])
+        self.assertFalse(messages[0][1])
 
     def test_exception_requires_a_reason_and_only_applies_to_its_group(self):
-        counts = Counter({"g4/root0": 4, "g6/root0": 2})
+        partial = set(sorted(self.region("g4", "root0", "A"))[:4])
+        batches = {("g4", "root0"): BatchPaths(partial, dict.fromkeys(partial, 1)),
+                   ("g6", "root0"): BatchPaths(partial, dict.fromkeys(partial, 1))}
         for reason in ("closeout", "compute", "budget"):
             with self.subTest(reason=reason):
                 body = f"G6 batch exception g4/root0 {reason}: #83 已登记的范围与依据"
                 self.assertEqual(
-                    [warning for _, warning in batch_messages(counts, body)], [False, True]
+                    [warning for _, warning in batch_messages(batches, body)], [False, True]
                 )
                 self.assertEqual(
-                    [warning for _, warning in batch_messages(counts, body.split(" 已")[0])],
+                    [warning for _, warning in batch_messages(batches, body.split(" 已")[0])],
                     [True, True],
                 )
 

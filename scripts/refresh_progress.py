@@ -153,7 +153,7 @@ def leaf_slice_progress(repo, revision):
         path = BATCH_DIRECTORY + file
         source = git(repo, "show", f"{revision}:{path}") if repo else get(f"{RAW}/{revision}/{quote(path)}")
         key = BATCH_PREFIX + file.removesuffix(".json").replace("_", "-")
-        potential, root, _, paths = parse_batch(manifest, key, source)
+        potential, root, _, paths, _ = parse_batch(manifest, key, source)
         accepted.setdefault(potential, set()).update((root, path) for path in paths)
 
     counts = {}

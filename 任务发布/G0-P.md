@@ -10,6 +10,8 @@
 
 **当前状态**　闭合定理与传递公理已通过核验，证明经 [PR #8](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/8) 合并至 `main`。
 
+**实现策略**　直接复用显式竞争构型的闭合证明。 [数学归约和实现步骤](../执行说明/G0.md)
+
 ## Lean 题面与验收
 
 从 `FivePointEnergy.TaskStatements.G0` 导入题面。登记声明为 `FivePointEnergy.Tasks.G0.Task_G0_P.proof`，位于 `FivePointEnergy/Tasks/G0/Task_G0_P.lean`。

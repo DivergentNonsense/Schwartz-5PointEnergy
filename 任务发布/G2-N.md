@@ -10,6 +10,8 @@ $\Omega_0\setminus\{\xi_0\}$ 上的严格 $G_3$ 局部比较。先证明 $3G_3$ 
 
 **当前状态**　Lean 题面已登记，完整证明待交付。
 
+**实现策略**　复用三次基势的点对七阶界，单独建立三倍三次势的中心与整能量界。 [数学归约和实现步骤](../执行说明/G2.md#g2-n-numerics)
+
 ## Lean 题面与验收
 
 从 `FivePointEnergy.TaskStatements.G2` 导入题面。登记声明为 `FivePointEnergy.Tasks.G2.Task_G2_N.proof`，位于 `FivePointEnergy/Tasks/G2/Task_G2_N.lean`。

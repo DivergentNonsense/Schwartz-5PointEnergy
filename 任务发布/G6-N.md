@@ -10,6 +10,8 @@ $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。两�
 
 **当前状态**　Lean 题面已登记，完整证明待交付。
 
+**实现策略**　按两个母根分别选叶盒并复用三次势运算，最终核对公共边界。 [数学归约和实现步骤](../执行说明/G6.md#g6-各势的执行策略)
+
 ## Lean 题面与验收
 
 从 `FivePointEnergy.TaskStatements.G6` 导入题面。登记声明为 `FivePointEnergy.Tasks.G6.Task_G6_N.proof`，位于 `FivePointEnergy/Tasks/G6/Task_G6_N.lean`。

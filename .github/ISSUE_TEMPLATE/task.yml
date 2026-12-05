@@ -23,7 +23,7 @@ body:
     id: delivery
     attributes:
       label: 认领范围或交付内容
-      description: 在 TASKS.md 选择整项，或在「大型数值任务认领」选一个具名范围或固定叶盒。分片填写认领表的任务编号和范围、独立 Lean 文件、完整声明名和拟交接时间。已有同编号 Issue 时在原 Issue 留言。
+      description: 按 TASKS.md 选整项、具名分片或固定叶盒。数值任务从 README 的实现策略表打开对应推导和验收命令。填写编号、范围、Lean 文件和声明。已有同编号 Issue 时在原 Issue 留言。
       placeholder: "例如 claim G4-4 · s=[57/4,59/4]"
     validations:
       required: true
@@ -31,7 +31,7 @@ body:
     id: verification
     attributes:
       label: 核验和依赖
-      description: 部分交付填写 Lean 文件、声明、输入与复现命令及结果。G6 登记附势、域版本、母根、母树哈希、路径和精确端点，提交时补检查器版本和证书哈希。候选成果写待核验。
+      description: 部分交付填写 Lean 文件、声明、输入、采用的数学归约及剩余证书、复现命令和结果。G6 登记附势、域版本、母根、母树哈希、路径和精确端点，提交时补检查器版本和证书哈希。候选成果写待核验。
   - type: input
     id: ai
     attributes:

@@ -10,6 +10,8 @@ $G_3$ 的归一化包含。对 $E_{G_3}(X)\le51$ 取得 $\Omega^*$ 的代表，�
 
 **当前状态**　Lean 题面已登记，完整证明待交付。
 
+**实现策略**　复用 G0-2 的规范化步骤，只对三次势的扩大域单独证明界。 [数学归约和实现步骤](../执行说明/G0.md)
+
 ## Lean 题面与验收
 
 从 `FivePointEnergy.TaskStatements.G0` 导入题面。登记声明为 `FivePointEnergy.Tasks.G0.Task_G0_N.proof`，位于 `FivePointEnergy/Tasks/G0/Task_G0_N.lean`。

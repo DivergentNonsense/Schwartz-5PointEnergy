@@ -10,6 +10,8 @@
 
 **当前状态**　两个正性分片的闭合证明已验收并合并。配准、逐弦下界和能量比较由原任务继续跟踪。 [PR #31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) · [任务 Issue #29](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/29)
 
+**实现策略**　直接导入两个已验收的数值分片，继续证明逐弦下逼近和条件插值。 [数学归约和实现步骤](../执行说明/G1.md#g1-n-numerics)
+
 ## Lean 题面与验收
 
 从 `FivePointEnergy.TaskStatements.G1` 导入题面。登记声明为 `FivePointEnergy.Tasks.G1.Task_G1_N.proof`，位于 `FivePointEnergy/Tasks/G1/Task_G1_N.lean`。

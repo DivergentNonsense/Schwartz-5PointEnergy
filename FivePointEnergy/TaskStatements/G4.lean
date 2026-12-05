@@ -82,6 +82,13 @@ def G4_5 : Prop :=
 /-- Theorem 3.10 with the continuous strictly decreasing minimum made explicit. -/
 def G4_6 : Prop := CriticalIII
 
+/-- Critical III assembled from diagonal strict convexity and the left-end comparison.
+The derivative and right-end certificates are already closed. -/
+def G4_6Conditional : Prop :=
+  (∀ s ∈ Set.Icc 15 sPlus, StrictConvexOn ℝ criticalInterval (difference s)) →
+  (∀ t ∈ criticalInterval, 0 < difference 15 t) →
+  G4_6
+
 /-- The five rational signs used in §7.1 before the extension to real exponents. -/
 def G4_7 : Prop :=
   ∀ x ∈ criticalInterval, ∀ y ∈ criticalInterval,

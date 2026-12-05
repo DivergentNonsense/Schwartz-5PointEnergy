@@ -101,7 +101,7 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 | 可领取的范围 | 登记方式 | 验收 |
 | --- | --- | --- |
 | G4-4 三个指数段、G4-9 两个外侧域 | 按[具名模块](#可单独认领的模块)的编号和范围登记 | `python scripts/verify_task.py 编号 --slice 模块尾名` |
-| G6-6 至 G6-10、G6-N 的母树子树或同类区域 | 按[G6 批次规则](#g6-计算批次的认领与提交)在原 Issue 一次登记所覆盖的精确叶盒 ID 清单 | `python scripts/verify_task.py 编号 --slice 叶盒ID` |
+| G6-6 至 G6-10、G6-N 的闭域大块 | 按[G6 闭域计算表](#g6-的闭域计算)确定范围，在原 Issue 登记所覆盖的精确叶盒 ID 清单 | `python scripts/verify_task.py 编号 --slice 叶盒ID` |
 | G1-2、G1-N 剩余组装、G2-2、G2-3、G2-N、G4-7 等 | 按原任务登记，优先依[整项内的分批计算](#整项内的分批计算)组织 | `python scripts/verify_task.py 编号` 验收整项，部分交付按贡献指南对照类型并审计 |
 
 ### 归约后的认领范围
@@ -111,6 +111,49 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 3. **在认领范围内分批计算和重放。** 后代叶盒、单次点值和单个系数作为实现或验收数据，统一由登记范围的覆盖和结论汇总。一次认领可根据实际重放时间、峰值内存和覆盖范围分批交付。同类轻量结果随所属批次提交，同一认领的各批沿用原 Issue。G6 仍使用固定母树的精确叶盒 ID 查重和验收。 [G6 登记办法](#g6-计算批次的认领与提交) · [原文策略调整表](docs/Schwartz五点能量相变_数值证明策略调整.md)
 
 G6-10 已用竞争区的坐标约束，将整项目标归到四条固定母树路径。后续认领以归约后尚待完成的范围为准，生成的后代子树证书汇回这四个根盒。 [竞争区覆盖定理](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean)
+
+### 剩余大型数值任务的认领大块
+
+本表按 `main` 的已合并证明划分 **13 项、39 个待闭合的大块**。已有整项认领或在审 PR 覆盖的范围沿用其登记。在原 Issue 用下表的范围查重。同一大块内部的子区间、网格叶和系数表随证书重放，最后合成这一大块的 Lean 结论。
+
+#### 插值、中心导数和对称能量比较
+
+下表的 `G1_2`、`G2_2`、`G2_3`、`G2_N` 和 `G4_7` 是原任务的整项题面。按字段或势拆出的块交付相应字段在该区间或该势上的 Lean 定理，这些字段定理按贡献指南做类型与公理核验，最后汇入原任务登记的 `proof` 声明并运行整项验收。G4-4、G4-9 两项直接使用已有的具名 `Statement` 和 `--slice` 验收。 [部分交付验收](CONTRIBUTING.md#数值证书)
+
+| 任务 | 大块数 | 代表范围与覆盖 | 每块的 Lean 交付 |
+| --- | ---: | --- | --- |
+| `G1-2` | 4 | ① Case 1 近零 $(0,1/4]$，六行共用 Taylor 余项，最后一行用 $459$。② Case 1 的 $[1/4,6]$，复用已证的 `CaseOne.coeff_four_pos`、`CaseOne.psi_zero_pos`。③ Case 2 的 $[6,13]$。④ Case 3 的 $[13,s_+]$。③④共用指数底数与配准多项式，各自在本案基底核对系数。 [执行说明](执行说明/G1.md#g1-2-numerics) | ① `Contracts.SmallExponentPositivity`，用正比例因子接入近零的 `G1_2.positive`、`G1_2.endpoints`。② 在本段交付 `positive` 的低案及 `endpoints` 的剩余结论。③④各证明本案 `∀ s ∈ c.interval, ∀ i : Fin 4, 0 < coeff c s i.succ`，其中 `c` 分别固定为 `.middle`、`.high`。汇成 `Task_G1_2.proof : G1_2`。 [题面](FivePointEnergy/TaskStatements/G1.lean) |
+| `G2-2` | 4 | 按 `.g4`、`.g5Flat`、`.g6`、`.scaledG10Sharp` 各领取一个完整的中心二阶证书。每块覆盖整个 $7\times7$ 中心 Hessian 和所有非零方向。通过混合偏导交换由上三角补齐下三角，混合势复用基势矩阵，保留平坦五次势负项与高阶势的 $1/32$ 缩放。 [执行说明](执行说明/G2.md#g2-2-numerics) | 对每个固定势 $a$ 同时交付 `G2_2.exactEntries` 和 `G2_2.positiveMargin` 对 $a$ 的特化，前者给出 $A+B\sqrt3$ 的全部原坐标项，后者给出 $H_a-39I$ 正定。四块汇成 `Task_G2_2.proof : G2_2`。 [题面](FivePointEnergy/TaskStatements/G2.lean) |
+| `G2-3` | 4 | 同四个势各一个中心三至六阶导数块。按坐标方向排序与点对支撑筛选；依赖至少三个点标号的导数项由支撑归约处理。每势的四个阶数共用一次稀疏递推和中心代入。 [执行说明](执行说明/G2.md#g2-3-numerics) | 对固定势 $a$ 交付 `G2_3.third` 和 `G2_3.higher` 对 $a$ 的特化，覆盖任意顺序及重数的坐标词。三阶界为 $45893$，四至六阶按题面的 `taylorScale` 和阶乘缩放后严格小于 $75$。四块汇成 `Task_G2_3.proof : G2_3`。 [题面](FivePointEnergy/TaskStatements/G2.lean) |
+| `G2-N` | 1 | 领取 $3G_3$ 在整个局部立方体上的中心证书和严格比较。中心矩阵、中心三至六阶项和扰动估计同块处理，七阶点对界直接调用 `Powers123.proof` 的 $k=3$ 结论，最后缩回 $G_3$。 [执行说明](执行说明/G2.md#g2-n-numerics) | `Task_G2_N.proof : G2_N`，覆盖 $\Omega_0$ 中除中心外的每个构型。 [题面](FivePointEnergy/TaskStatements/G2.lean) |
+| `G4-4` | 2 | ① $[13,57/4]$。② $[57/4,59/4]$。两块的结论各覆盖完整宽方形 $Q_0=[43/64,1]^2$ 和闭指数端点；用已证的 `Task_G4_1.axisEnergy_symm` 从 $x\le y$ 的代表域传递到镜像域。跨对角线的证书盒须保留闭覆盖，顶点可共用交换后的幂界。已合并的上段 [59/4,15] 可直接调用 `UpperExponent.proof`，其对称覆盖及共享幂表可用于这两块。 [现行上段证明](FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent.lean) | `Task_G4_4.LowerExponent.proof : Numerics.G4.LowerExponent` 和 `Task_G4_4.MiddleExponent.proof : Numerics.G4.MiddleExponent`。两块以 `BoxResults` 为输入，同已验收上段用 `g4_4_of_slices` 汇为 `G4_4`。 [分片题面](FivePointEnergy/TaskStatements/Numerics/G4.lean) |
+| `G4-7` | 1 | 一块覆盖 $I^2$，其中 $I=[55/64,56/64]$。用均值 $m=(x+y)/2$ 和平方偏差归约坐标交换。距离次序与 $s=2$ 用代数式，$s=14,16$ 分别在覆盖同一中点区间 $I$ 的 32、4 个闭子区间验证一元有理余量。 [执行说明](执行说明/G4.md#g4-7-单变量有理证书) | `Task_G4_7.proof : G4_7`，包含对径弦与交叉弦次序、三个指数的弱符号及题面指定的严格情形。 [题面](FivePointEnergy/TaskStatements/G4.lean) |
+| `G4-9` | 2 | ① 下侧 $s\in[15,s_+]$、$(x,y)\in Q_0$、$x<55/64$，实际计算取 $x\le y$。② 上侧同一指数段、$x>56/64$，实际计算取 $y\le x$。先用已证的 `Task_G4_1.axisEnergy_symm` 补齐各自的 $x$ 外侧，再由汇总定理覆盖两个 $y$ 外侧。$s=15$ 面沿用 G4-4，两块都保留 $s=s_+$。 | `Task_G4_9.LowerSide.proof : Numerics.G4.LowerSide` 和 `Task_G4_9.UpperSide.proof : Numerics.G4.UpperSide`，输入为 `BoxResults` 和 `Exponent15`。用 `g4_9_of_sides` 汇成 `G4_9`，含 `CriticalII`。 [分片与交换汇总](FivePointEnergy/TaskStatements/Numerics/G4.lean) |
+
+#### G6 的闭域计算
+
+记 $x_0=p_{00}$、$y_j=p_{j1}$。对普通目标域及三次势的扩展域，使用 `omega`、`omegaStar` 已有的约束 $y_1\le y_2\le y_3$、$0\le y_2$ 和 $\|p_j\|\le x_0$（$j=1,2,3$）。当 $x_0\le1$，后三个点可用坐标在 $[-1,1]$ 的闭单位方形覆盖。其余分支只保留纵区间下端非递减的路径。具体取 $y_1\le0$ 时的闭高度带 $[-2,-1],[-1,0]$，及非负高度的闭带 $[0,1],[1,2]$。在整数分界处按同一单调规则选闭带，$y_1=0$ 的下侧分支取 $[-1,0]$、上侧分支取 $[0,1]$，故共享面仍被覆盖。各点的横坐标均按固定母树闭区间选择。 [普通与扩展域](FivePointEnergy/Geometry/ExtendedRegion.lean) · [固定母树](FivePointEnergy/G6/Partition.lean)
+
+按固定清单的有理端点复算，六势共保留 **4,564 个固定候选叶盒**，其中 G6-10 用已证覆盖保留四盒。各块内部仍先试已证 C1、C2、适用的 C3，再为其余闭子树生成能量证书。利用这些坐标约束编写一次公用闭覆盖证明，供普通目标域和三次势共用。公用覆盖仍为待交付的 Lean 证明。覆盖证明须将每个实际目标点映入至少一个保留叶盒；根盒闭比较由各叶的 `StrictOnBlock` 和这条覆盖引理汇合。固定叶盒仍按清单交付 `leaf_decoded`、`replayed`、`proof : StrictOnBlock p shardRoot`，用 `--slice` 核验。 [叶盒与整势题面](FivePointEnergy/TaskStatements/G6.lean) · [单片验收](#初始分片清单)
+
+| 块 | 闭覆盖范围 | 固定母树候选路径与盒数 | 块级 Lean 结论 |
+| --- | --- | ---: | --- |
+| A | `root0`，$0\le x_0\le1$，交该势的实际目标域 | 首位 `0`；后三个分量用 $[-1,1]^2$ 内的单位方形且 $y_2,y_3$ 用 $[0,1]$，16 盒 | `StrictOnBlock p (xChild initial false)` |
+| B− | `root0`，$1\le x_0\le2$、$y_1\le0$，交实际目标域 | 首位 `1`；第一个方形分量用负侧闭带，后两个用非负闭带，纵带按次序选，384 盒 | `StrictOnBlock p (replace (xChild initial true) 1 (rect 1 (-2) 2 (-2) 0))` |
+| B+ | `root0`，$1\le x_0\le2$、$0\le y_1$，交实际目标域 | 首位 `1`；三个方形分量均用非负闭带且纵带按次序选，256 盒 | `StrictOnBlock p (replace (xChild initial true) 1 (rect 1 (-2) 2 0 2))` |
+| C− | `root1`，$2\le x_0\le4$、$y_1\le0$，交三次势的实际目标域 | 首位 `0` 或 `1`，选带同 B−，768 盒 | `StrictOnBlock .g3 (replace extendedInitial 1 (rect 1 (-2) 2 (-2) 0))` |
+| C+ | `root1`，$2\le x_0\le4$、$0\le y_1$，交三次势的实际目标域 | 首位 `0` 或 `1`，选带同 B+，512 盒 | `StrictOnBlock .g3 (replace extendedInitial 1 (rect 1 (-2) 2 0 2))` |
+
+| 任务 | 大块数 | 实际目标域与认领区 | 整势 Lean 交付 |
+| --- | ---: | --- | --- |
+| `G6-6` | 3 | A、B−、B+，在 $\Omega\setminus\Omega_0$ 内，固定叶盒标识 `g4 root0`。 | 三条块级 `StrictOnBlock .g4` 汇成 `Task_G6_6.proof : FullDomainComparison .g4`。 |
+| `G6-7` | 3 | A、B−、B+，在 $\Omega\setminus\Omega_0$ 内，标识 `g5Flat root0`。能量核验保留负线性项，复用各块的几何数据。 | 三条 `StrictOnBlock .g5Flat` 汇成 `Task_G6_7.proof : FullDomainComparison .g5Flat`。 |
+| `G6-8` | 3 | A、B−、B+，在 $\Omega\setminus\Omega_0$ 内，标识 `g6 root0`。 | 三条 `StrictOnBlock .g6` 汇成 `Task_G6_8.proof : FullDomainComparison .g6`。 |
+| `G6-9` | 3 | A、B−、B+，在 $\Omega\setminus(\Omega_0\cup\Upsilon)$ 内，标识 `g10Sharp root0`。对竞争区用已证的 C3 包含判定。 | 三条 `StrictOnBlock .g10Sharp` 汇成 `Task_G6_9.proof : FullDomainComparison .g10Sharp`。 |
+| `G6-10` | 4 | `root0` 的 `0023120`、`0023131`、`0133120`、`0133131` 各一块，分别是 $x_1$、$x_3$ 的非正与非负、双非正、双非负、非负与非正闭半域与 $\Upsilon$ 的交。沿用已合并的 `upsilon_covered`，公共面由闭盒承接。 | 每块一条 `StrictOnBlock .g10SharpSharp (Coverage.shardRoot east₁ east₃)`，用 `Coverage.fullDomain_of_four_shards` 汇成 `Task_G6_10.proof : FullDomainComparison .g10SharpSharp`。 [覆盖及汇总](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean) |
+| `G6-N` | 5 | `g3 root0` 的 A、B−、B+ 和 `g3 root1` 的 C−、C+，目标为 $\Omega^*\setminus\Omega_0$。两根在 $x_0=2$ 的公共面都使用闭区间。 | 五条 `StrictOnBlock .g3` 汇成 `Task_G6_N.proof : FullDomainComparison .g3`，供 G0-N-A 调用。 |
+
+G1-7、G2-6、G4-3、G4-5、G4-8、G4-10 的证书已经合并，G3 原数值片已由解析证明承接。G1-N 的两份数值证书已验收，余下工作交付根数、逐弦下界和 `G1_N` 组装。G2-5、G4-2、G4-6 以现有或待交的数值定理作分析或组装输入。G5-2/G5-3 使用 `Task_G5_1.proof`、`Task_G5_2.proof` 和 `energyBlockLowerBound_of_hull_and_replacement` 衔接公共实数下界。G6-4 的重放正确性和 G6-5 的 `calculation_of_comparisons` 供上述计算块复用。 [策略及完成记录](docs/Schwartz五点能量相变_数值证明策略调整.md) · [G5 汇总](FivePointEnergy/TaskStatements/G5Aggregation.lean)
 
 ### 可单独认领的模块
 
@@ -163,7 +206,7 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 2. **按判定方法和重放成本组批。** 对 C2-B、C2-D 等单条区域判定或同类可批量生成的轻量证书，从同一势、同一母根下选择适用同一规则的叶盒，依母树路径集中处理。**常规每个 PR 至少 100 个轻量叶盒，投稿批次初始按约 500 个安排。** 认领范围先按归约和覆盖确定，内部可包含多个重放批次。 使用已有耗时与峰值内存记录估计整批重放，按现行 CI 预算调整批次大小。G6-6 的 62 个 C2-B 叶盒已在一个 PR 中通过检查，GitHub 作业用时 3 分 46 秒。实际提交大小由该批的重放开销决定。 [62 盒批次](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/105) · [GitHub 作业记录](https://github.com/Phat-137/Schwartz-5PointEnergy/actions/runs/47504762665/job/145626428137) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
    - **少于 100 个轻量叶盒的批次**适用于任务既定目标范围或此前已分批交付的较大认领范围的全部剩余轻量叶盒，以及同类实测表明 100 盒已逼近 CI 资源上限的情况。在原 Issue 和 PR 中写明覆盖边界或实测依据。
    - **重计算或独立证明**按数学交付范围安排。单盒含有实质性能量计算、独立证明，或补齐整势覆盖最后缺口时，可单独投稿。较重的叶盒沿真实子树分批重放，再合回固定根盒。
-3. **一次登记完整范围，按批验收。** 在原 Issue 用一条 `claim 任务编号` 留言登记归约依据、代表范围、覆盖范围、域版本、母根、母树哈希和完整叶盒 ID 清单，长清单随留言附上。共同祖先路径或类别用于概述，以展开后的精确清单判重。认领新批次前按 ID 与现有认领、PR 和已合并范围核对。每批使用一个 PR 和一个 `Refs #编号`，附证书、Lean 声明和复现命令。更新批次时同步修改原登记及 PR。每个叶盒沿用当前交付声明与 `--slice` 核验，Actions 在同一个工作流中按改动选择本批叶盒。整势汇总核对目标域的最终覆盖。
+3. **一次登记完整范围，按批验收。** 在原 Issue 用一条 `claim 任务编号` 留言登记归约依据、代表范围、覆盖范围、域版本、母根、母树哈希和完整叶盒 ID 清单，长清单随留言附上。共同祖先路径或类别用于概述，以展开后的精确清单判重。认领新批次前按 ID 与现有认领、PR 和已合并范围核对。每批使用一个 PR 和一个 `Refs #编号`，附证书、Lean 声明和复现命令。更新批次时同步修改原登记及 PR。每个叶盒沿用当前交付声明与 `--slice` 核验，Actions 在同一个工作流中按改动选择本批叶盒。整势汇总核对目标域的最终覆盖。后续认领的候选叶盒按[闭域计算表](#g6-的闭域计算)选取。
 
 GitHub Actions 的 `G6 batch size` 按势和母根统计 PR 新增的单条区域指令叶盒。普通批次少于 100 个时，检查摘要会显示叶盒数量和合批提示。该工作流只读取 Git 差异和证书源码，Lean 证书核验仍由 `Lean build` 执行。
 

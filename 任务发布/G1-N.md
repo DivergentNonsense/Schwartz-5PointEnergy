@@ -8,7 +8,7 @@
 
 **直接依赖**　G1-1 的插值代数、C-2、G1-10 的严格取等。$`G_3,G_5`$ 严格比较可作为显式参数。
 
-**当前状态**　两个正性分片的闭合证明已验收并合并。配准、逐弦下界和能量比较由原任务继续跟踪。 [PR #31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) · [任务 Issue #29](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/29)
+**当前状态**　五条匹配方程、两个数值正性分片，以及以四个简单零点、逐弦下界和 TumanovMinimum 为前提的能量比较已验收。原 Issue 继续跟踪待闭合前提。 · [#31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) · [#88](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/88) · [Issue #29](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/29)
 
 **实现策略**　直接导入两个已验收的数值分片，继续证明逐弦下逼近和条件插值。 [数学归约和实现步骤](../执行说明/G1.md#g1-n-numerics)
 

@@ -8,7 +8,7 @@ v4 Theorem 1.2 及 Theorem 1.3 中全局极小的辅助势汇总。验收 $-2<s<
 
 **直接依赖**　G0-N、G2-N、G6-N、G1-N、G0-4 的辅助势比较、G1-10。
 
-**当前状态**　Lean 题面已登记，完整证明待交付。
+**当前状态**　已验收覆盖 v4 定理 1.2 与定理 1.3 中全局极小结论的条件组装。Lean 明列六项输入，待接入 G0-N、G2-N、G6-N、G1-N、TumanovMinimum 和 AuxiliaryComparisons 的闭合证明。 · [条件组装](../FivePointEnergy/Tasks/G0/Task_G0_N_A/Assembly.lean) · [#87](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/87) · [Issue #85](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/85)
 
 ## Lean 题面与验收
 

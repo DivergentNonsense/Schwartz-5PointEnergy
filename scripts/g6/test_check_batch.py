@@ -55,13 +55,13 @@ theorem certificate_checked :
 
     def test_threshold_is_applied_per_potential_and_root(self):
         candidates = sorted(self.region("g4", "root0", "B-"))
-        smaller = set(candidates[:127])
-        standard = set(candidates[:128])
+        smaller = set(candidates[:255])
+        standard = set(candidates[:256])
         batches = {("g4", "root0"): BatchPaths(smaller, dict.fromkeys(smaller, 1)),
                    ("g6", "root0"): BatchPaths(standard, dict.fromkeys(standard, 1))}
         messages = batch_messages(batches, "")
         self.assertEqual([warning for _, warning in messages], [True, False])
-        self.assertIn("128 叶", messages[0][0])
+        self.assertIn("256 叶", messages[0][0])
         self.assertEqual(batch_messages({}, ""), [])
 
     def test_collects_both_roster_kinds_but_counts_only_lightweight_paths(self):
@@ -87,12 +87,12 @@ theorem certificate_checked :
             project = Path(directory)
             (project / BATCH_DIRECTORY).mkdir(parents=True)
             (project / path).write_text(
-                '{"kind":"region","paths":["0022020","0022031"],"leaf_counts":[96,32]}',
+                '{"kind":"region","paths":["0022020","0022031"],"leaf_counts":[192,64]}',
                 encoding="utf-8",
             )
             messages = batch_messages(collect_batches(project, [path]), "")
             self.assertEqual(len(messages), 1)
-            self.assertIn("128 个终端叶", messages[0][0])
+            self.assertIn("256 个终端叶", messages[0][0])
             self.assertFalse(messages[0][1])
 
     def test_rejects_invalid_terminal_counts(self):

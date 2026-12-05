@@ -16,7 +16,7 @@ from .shard_manifest import (
     retained_paths, retained_path_set,
 )
 
-LIGHTWEIGHT_BATCH_SIZE = 128
+LIGHTWEIGHT_BATCH_SIZE = 256
 # Task_G6_4.lean assigns opcodes 4–10 to C1, C2 and C3. The energy opcode is 11.
 REGION_WORD = r"\[\s*(?:[4-9]|10)\s*\]"
 REGION_WORD_DEF = re.compile(
@@ -118,7 +118,7 @@ def batch_messages(batches: dict[tuple[str, str], BatchPaths], pr_body: str) -> 
             messages.append((f"{message} PR 已登记例外（{exceptions[group]}）。", False))
         else:
             messages.append((
-                f"{message} 同类轻量部分交付以 {LIGHTWEIGHT_BATCH_SIZE} 叶为组批标准，"
+                f"{message} 同类轻量部分交付每批至少 {LIGHTWEIGHT_BATCH_SIZE} 叶，"
                 "请按同势、同母根合批。收尾、重计算或重放预算例外按 TASKS.md 登记。",
                 True,
             ))

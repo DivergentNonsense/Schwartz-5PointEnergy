@@ -91,21 +91,37 @@ private theorem PowerRow.sound {row : PowerRow} (h : row.check = true) :
   rw [he]
   simpa only [Rat.cast_div, Rat.cast_intCast] using rpowPointCheck_sound h
 
-def powerAt (powers : Array PowerRow) (idx : Nat) : PowerRow :=
-  powers.getD idx default
+abbrev PowerTable := Array (Array PowerRow)
 
-def checkKey (powers : Array PowerRow) (idx : Nat) (q u : ℚ) : Bool :=
+/-- Fixed-width chunks keep index lookup short in kernel reduction. -/
+def powerChunkSize : ℕ := 64
+
+def PowerTable.check (powers : PowerTable) : Bool :=
+  powers.toList.all (fun rows => rows.all PowerRow.check)
+
+def powerChunk (powers : PowerTable) (idx : Nat) : Array PowerRow :=
+  powers.getD (idx / powerChunkSize) #[]
+
+def powerAt (powers : PowerTable) (idx : Nat) : PowerRow :=
+  (powerChunk powers idx).getD (idx % powerChunkSize) default
+
+def checkKey (powers : PowerTable) (idx : Nat) (q u : ℚ) : Bool :=
   let row := powerAt powers idx
-  decide (idx < powers.size ∧ row.base = q ∧ row.exponent = u)
+  decide (idx / powerChunkSize < powers.size ∧ idx % powerChunkSize < (powerChunk powers idx).size ∧
+    row.base = q ∧ row.exponent = u)
 
-private theorem powerAt_sound {powers : Array PowerRow} (checked : powers.all PowerRow.check = true)
+private theorem powerAt_sound {powers : PowerTable} (checked : powers.check = true)
     {idx : Nat} {q u : ℚ} (key : checkKey powers idx q u = true) :
     (q : ℝ) ^ (u : ℝ) ∈ Set.Icc
       (((powerAt powers idx).lower : ℝ) / (scale : ℝ))
       (((powerAt powers idx).upper : ℝ) / (scale : ℝ)) := by
-  obtain ⟨hi, hq, hu⟩ := of_decide_eq_true key
+  obtain ⟨hi, hj, hq, hu⟩ := of_decide_eq_true key
+  have htable : powers.all (fun rows => rows.all PowerRow.check) = true := by
+    simpa only [PowerTable.check, Array.all_toList] using checked
+  have hchunk : (powerChunk powers idx).all PowerRow.check = true := by
+    simpa [powerChunk, Array.getD, hi] using (Array.all_eq_true.mp htable (idx / powerChunkSize) hi)
   have hrow : (powerAt powers idx).check = true := by
-    simpa [powerAt, Array.getD, hi] using (Array.all_eq_true.mp checked idx hi)
+    simpa [powerAt, Array.getD, hj] using (Array.all_eq_true.mp hchunk (idx % powerChunkSize) hj)
   rw [← hq, ← hu]
   exact PowerRow.sound hrow
 
@@ -130,20 +146,20 @@ structure VertexRow where
   lower : ℤ
   deriving Inhabited
 
-def VertexRow.weightedLower (v : VertexRow) (powers : Array PowerRow) : ℤ :=
+def VertexRow.weightedLower (v : VertexRow) (powers : PowerTable) : ℤ :=
   let lower i := (powerAt powers i).lower
   let upper i := (powerAt powers i).upper
   lower v.oppositeX + lower v.oppositeY + 2 * lower v.poleX + 2 * lower v.poleY +
     4 * lower v.crossXY - (6 * upper v.half + 3 * upper v.third + upper v.quarter)
 
-def VertexRow.check (powers : Array PowerRow) (v : VertexRow) : Bool :=
+def VertexRow.check (powers : PowerTable) (v : VertexRow) : Bool :=
   let key i q := checkKey powers i q (v.s / 2)
   key v.oppositeX (opposite v.x) && key v.oppositeY (opposite v.y) &&
   key v.poleX (pole v.x) && key v.poleY (pole v.y) &&
   key v.crossXY (cross v.x v.y) && key v.half (1 / 2) && key v.third (1 / 3) &&
   key v.quarter (1 / 4) && decide (v.lower = v.weightedLower powers)
 
-private theorem VertexRow.sound {powers : Array PowerRow} (hp : powers.all PowerRow.check = true)
+private theorem VertexRow.sound {powers : PowerTable} (hp : powers.check = true)
     {v : VertexRow} (hc : v.check powers = true)
     (hs : (0 : ℝ) < v.s) (hx : (0 : ℝ) < v.x) (hy : (0 : ℝ) < v.y) :
     (v.lower : ℝ) / (scale : ℝ) ≤ theta v.s v.x v.y := by
@@ -173,8 +189,8 @@ def checkVertex (vertices : Array VertexRow) (idx : Nat) (s x y rem : ℚ) : Boo
   decide (idx < vertices.size ∧ v.s = s ∧
     ((v.x = x ∧ v.y = y) ∨ (v.x = y ∧ v.y = x)) ∧ rem < v.lower / scale)
 
-private theorem checkVertex_sound {powers : Array PowerRow} {vertices : Array VertexRow}
-    (hp : powers.all PowerRow.check = true) (hv : vertices.all (VertexRow.check powers) = true)
+private theorem checkVertex_sound {powers : PowerTable} {vertices : Array VertexRow}
+    (hp : powers.check = true) (hv : vertices.all (VertexRow.check powers) = true)
     {idx : Nat} {s x y rem : ℚ} (hc : checkVertex vertices idx s x y rem = true)
     (hs : (0 : ℝ) < s) (hx : (0 : ℝ) < x) (hy : (0 : ℝ) < y) :
     (rem : ℝ) < theta (s : ℝ) (x : ℝ) (y : ℝ) := by
@@ -220,8 +236,8 @@ private theorem mem_pair (a b t : ℝ) (h : t ∈ ({a, b} : Set ℝ)) :
 private theorem cast_select (b : Bool) (x y : ℚ) :
     (select b x y : ℝ) = if b then (y : ℝ) else (x : ℝ) := by cases b <;> rfl
 
-private theorem vertexMargin_of_check {b : Box} {powers : Array PowerRow} {vertices : Array VertexRow}
-    {corners : Array Nat} (hp : powers.all PowerRow.check = true)
+private theorem vertexMargin_of_check {b : Box} {powers : PowerTable} {vertices : Array VertexRow}
+    {corners : Array Nat} (hp : powers.check = true)
     (hv : vertices.all (VertexRow.check powers) = true) (hc : checkLeaf b vertices corners = true) :
     b.real.VertexMargin := by
   obtain ⟨hd, hm⟩ := Bool.and_eq_true_iff.mp hc
@@ -287,18 +303,15 @@ protected theorem PositiveOn.quarter {b : Box}
   · exact lr boxes s x y hcorner
   · exact ur boxes s x y hcorner
 
-/-- Check each power and each vertex once per subtree. Then match every actual leaf corner
-against that table and check its own remainder. -/
-def check (b : Box) (powers : Array PowerRow) (vertices : Array VertexRow) (tree : Tree) : Bool :=
-  powers.toList.all PowerRow.check && vertices.toList.all (VertexRow.check powers) &&
-    tree.check vertices b
+/-- Check vertex references and leaf margins using the shared power table. -/
+def check (b : Box) (powers : PowerTable) (vertices : Array VertexRow) (tree : Tree) : Bool :=
+  vertices.toList.all (VertexRow.check powers) && tree.check vertices b
 
-theorem sound {b : Box} {powers : Array PowerRow} {vertices : Array VertexRow} {tree : Tree}
-    (hc : check b powers vertices tree = true) : PositiveOn b := by
-  obtain ⟨hTables, ht⟩ := Bool.and_eq_true_iff.mp hc
-  obtain ⟨hp, hv⟩ := Bool.and_eq_true_iff.mp hTables
-  simp only [Array.all_toList] at hp hv
-  clear hc hTables
+theorem sound {b : Box} {powers : PowerTable} {vertices : Array VertexRow} {tree : Tree}
+    (hp : powers.check = true) (hc : check b powers vertices tree = true) : PositiveOn b := by
+  obtain ⟨hv, ht⟩ := Bool.and_eq_true_iff.mp hc
+  simp only [Array.all_toList] at hv
+  clear hc
   induction tree generalizing b with
   | leaf corners =>
       intro boxes s x y h

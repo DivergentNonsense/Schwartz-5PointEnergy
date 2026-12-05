@@ -42,4 +42,53 @@ theorem replay_sound (b : Block) (n : ℕ) (words : List ℕ)
   Task_G6_4.replayPacked_sound acceptLeaf_sound n [b] { rest := words }
     h b (List.mem_singleton_self b)
 
+inductive Member where
+  | quartic | flatQuintic | sextic | sharp
+
+def Member.potential : Member → PotentialId
+  | .quartic => .g4
+  | .flatQuintic => .g5Flat
+  | .sextic => .g6
+  | .sharp => .g10Sharp
+
+def SharedComparison (b : Block) : Prop := ∀ m : Member, StrictOnBlock m.potential b
+
+/-- The energy opcode checks four potentials on the same intervals. The three
+region opcodes depend only on the chart box. -/
+def sharedLeaf (k : ℕ) (b : Block) : Bool :=
+  if k = 9 then PairInterval.checkFour b
+  else decide (k = 5 ∨ k = 6 ∨ k = 8) && packedLeafCheck (fun _ _ => false) .g4 k b
+
+private theorem sharedLeaf_sound {k : ℕ} {b : Block} (h : sharedLeaf k b = true) :
+    SharedComparison b := by
+  unfold sharedLeaf at h
+  split at h
+  · obtain ⟨h₄, h₅, h₆, h₁₀⟩ := PairInterval.soundFour h
+    intro m
+    cases m
+    · exact h₄
+    · exact h₅
+    · exact h₆
+    · exact h₁₀
+  · simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨hk, h⟩ := h
+    intro m
+    apply Task_G6_4.packedLeafCheck_sound Task_G6_2.proof G5.Task_G5_3.proof
+      (accept := fun _ _ => false) (fun _ _ hh => Bool.false_ne_true hh |>.elim) (k := k)
+    rcases hk with rfl | rfl | rfl <;> exact h
+
+theorem replay_four (b : Block) (n : ℕ) (words : List ℕ)
+    (h : checkPackedWith sharedLeaf b n words = true) : SharedComparison b := fun m =>
+  Task_G6_4.replayPacked_sound (fun _ _ hh => sharedLeaf_sound hh m)
+    n [b] { rest := words } h b (List.mem_singleton_self b)
+
+theorem shared_bisect {b : Block}
+    (hl : SharedComparison (xChild b false)) (hr : SharedComparison (xChild b true)) :
+    SharedComparison b := fun m => Task_G6_4.strictOnBlock_of_bisect (hl m) (hr m)
+
+theorem shared_quarter {b : Block} (i : Fin 4)
+    (hsw : SharedComparison (xyChild b i false false)) (hse : SharedComparison (xyChild b i true false))
+    (hne : SharedComparison (xyChild b i true true)) (hnw : SharedComparison (xyChild b i false true)) :
+    SharedComparison b := fun m => Task_G6_4.strictOnBlock_of_quarter i (hsw m) (hse m) (hne m) (hnw m)
+
 end FivePointEnergy.Tasks.G6.Batches.g4_root0_0022020

@@ -319,14 +319,28 @@ def read_activity(known_tasks, pulls):
     return datetime.now(timezone.utc).isoformat(timespec="seconds"), pull_requests, recent
 
 
-# #178 adopts the original contributor's height certificate and its proof of comparison.
-COMPETITION_BATCH = "FivePointEnergy/Tasks/G6/Batches/g10SharpSharp_root0_0023131"
-COMPETITION_ADAPTED_FILES = {
-    f"{COMPETITION_BATCH}.lean",
-    f"{COMPETITION_BATCH}/Horizontal.lean",
-    f"{COMPETITION_BATCH}/PairCompression.lean",
-    f"{COMPETITION_BATCH}/TwoVariables.lean",
-    "FivePointEnergy/Tasks/G6/Task_G6_10.lean",
+# Maintenance PRs that extend a contributor's proof; count only their surviving
+# lines in the listed proof files against the original contributor's merged PR.
+G6_BATCHES = "FivePointEnergy/Tasks/G6/Batches"
+HEIGHT_BATCH = f"{G6_BATCHES}/g10SharpSharp_root0_0023131"
+PAIR_BATCH = f"{G6_BATCHES}/g4_root0_0022020"
+ADOPTED_PROOF_FILES = {
+    (178, 174): {
+        f"{HEIGHT_BATCH}.lean",
+        f"{HEIGHT_BATCH}/Horizontal.lean",
+        f"{HEIGHT_BATCH}/PairCompression.lean",
+        f"{HEIGHT_BATCH}/TwoVariables.lean",
+        "FivePointEnergy/Tasks/G6/Task_G6_10.lean",
+    },
+    (180, 179): {
+        f"{PAIR_BATCH}.lean",
+        f"{PAIR_BATCH}/Data.lean",
+        f"{PAIR_BATCH}/PairInterval.lean",
+        f"{PAIR_BATCH}/Replay.lean",
+        f"{G6_BATCHES}/g5Flat_root0_0022020.lean",
+        f"{G6_BATCHES}/g6_root0_0022020.lean",
+        f"{G6_BATCHES}/g10Sharp_root0_0022020.lean",
+    },
 }
 
 
@@ -404,9 +418,10 @@ def read_contributors(pulls, output, repo, revision):
     adopted_changes = {}
     by_number = {pull["number"]: pull["merge_commit_sha"] for pull in pulls
                  if pull["merged_at"] and pull["base"]["ref"] == "main"}
-    if 178 in by_number and 174 in by_number:
-        adopted_changes = {path: {by_number[178]: by_number[174]}
-                           for path in COMPETITION_ADAPTED_FILES}
+    for (adaptation, original), paths in ADOPTED_PROOF_FILES.items():
+        if adaptation in by_number and original in by_number:
+            for path in paths:
+                adopted_changes.setdefault(path, {})[by_number[adaptation]] = by_number[original]
     counts = retained_lean_lines(repo, revision, adopted_changes)
     direct = counts.keys() - merged.keys()
     delegated = direct & HOST_DELEGATED_COMMITS

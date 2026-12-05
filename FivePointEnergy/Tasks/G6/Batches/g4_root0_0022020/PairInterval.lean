@@ -393,4 +393,136 @@ theorem sound (b : Block) (h : check b = true) : StrictOnBlock .g4 b := by
   obtain ⟨t, _, ht⟩ := List.any_eq_true.mp h
   exact soundAt ht
 
+/-- Rational pair energy and its derivative in the base $u=4-d^2$. -/
+def valueQ (p : PotentialId) (u : ℚ) : ℚ :=
+  match p with
+  | .g3 => u^3
+  | .g4 => u^4
+  | .g5Flat => u^5 - 25*u
+  | .g6 => u^6
+  | .g10Sharp => u^10 + 13*u^5 + 68*u^2
+  | .g10SharpSharp => u^10 + 28*u^5 + 102*u^2
+
+def slopeQ (p : PotentialId) (u : ℚ) : ℚ :=
+  match p with
+  | .g3 => 3*u^2
+  | .g4 => 4*u^3
+  | .g5Flat => 5*u^4 - 25
+  | .g6 => 6*u^5
+  | .g10Sharp => 10*u^9 + 65*u^4 + 136*u
+  | .g10SharpSharp => 10*u^9 + 140*u^4 + 204*u
+
+def tbpQ : PotentialId → ℚ
+  | .g3 => 51 | .g4 => 99 | .g5Flat => -180 | .g6 => 387
+  | .g10Sharp => 10518 | .g10SharpSharp => 14361
+
+private theorem value_cast (p : PotentialId) (u : ℚ) :
+    (valueQ p u : ℝ) = p.potential (4 - (u : ℝ)) := by
+  cases p <;> simp [valueQ, PotentialId.potential, Contracts.Auxiliary.potential, G]
+
+private theorem slope_cast (p : PotentialId) (u : ℚ) :
+    (slopeQ p u : ℝ) = PairTangent.slope p (u : ℝ) := by
+  cases p <;> simp [slopeQ, PairTangent.slope]
+
+private theorem tbp_cast (p : PotentialId) : (tbpQ p : ℝ) = energy p.potential tbp := by
+  cases p <;> norm_num [tbpQ, PotentialId.tbpEnergy_eq]
+
+private theorem contact (p : PotentialId) (u : ℝ) :
+    PairTangent.slope p u * u - PairTangent.offset p u = p.potential (4-u) := by
+  cases p <;> simp [PairTangent.slope, PairTangent.offset, PotentialId.potential,
+    Contracts.Auxiliary.potential, G] <;> ring
+
+private theorem slope_mono (p : PotentialId) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
+    PairTangent.slope p x ≤ PairTangent.slope p y := by
+  cases p <;> simp only [PairTangent.slope] <;> gcongr
+
+/-- Restrict the tangent point to the certified interval for the actual pair. -/
+private theorem residual_le (p : PotentialId) {t lo hi u : ℝ}
+    (ht : 0 ≤ t) (hu : 0 ≤ u) (hl : lo ≤ u) (hh : u ≤ hi) :
+    let r := max lo (min hi t)
+    p.potential (4-r) - PairTangent.slope p t * r ≤
+      p.potential (4-u) - PairTangent.slope p t * u := by
+  let r := max lo (min hi t)
+  have hr : 0 ≤ r := (le_min (hu.trans hh) ht).trans (le_max_right _ _)
+  have hm : 0 ≤ (PairTangent.slope p r - PairTangent.slope p t) * (u-r) := by
+    rcases lt_or_ge t lo with h | h
+    · have e : r = lo := max_eq_left ((min_le_right _ _).trans h.le)
+      rw [e]
+      exact mul_nonneg (sub_nonneg.mpr (slope_mono p ht h.le)) (sub_nonneg.mpr hl)
+    · rcases lt_or_ge hi t with a | a
+      · have e : r = hi := by simp [r,min_eq_left a.le,max_eq_right (hl.trans hh)]
+        rw [e]
+        exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr (slope_mono p (hu.trans hh) a.le)) (sub_nonpos.mpr hh)
+      · have e : r = t := by simp [r,min_eq_right a,max_eq_right h]
+        rw [e, sub_self, zero_mul]
+  change p.potential (4-r) - _ ≤ _
+  nlinarith only [hm, PairTangent.tangent p hr hu, contact p r]
+
+def intervals (b : Block) : List Interval :=
+  [pairBounds b 0 1, pairBounds b 0 2, pairBounds b 0 3, pairBounds b 0 4,
+   pairBounds b 1 2, pairBounds b 1 3, pairBounds b 1 4,
+   pairBounds b 2 3, pairBounds b 2 4, pairBounds b 3 4]
+
+def residualQ (p : PotentialId) (t s : ℚ) (d : Interval) : ℚ :=
+  let r := max d.1 (min d.2 t)
+  valueQ p r - s*r
+
+def testAt (p : PotentialId) (ds : List Interval) (t : ℚ) : Bool :=
+  let s := slopeQ p t
+  decide (0 ≤ t ∧ 0 ≤ s ∧ tbpQ p < 15*s + (ds.map (residualQ p t s)).sum)
+
+def checkBounds (p : PotentialId) (ds : List Interval) : Bool :=
+  ([3/2, 5/4, 7/4, 1, 2, 0] : List ℚ).any (testAt p ds)
+
+def checkPotential (p : PotentialId) (b : Block) : Bool := checkBounds p (intervals b)
+
+theorem soundPotential (p : PotentialId) {b : Block}
+    (h : checkPotential p b = true) : StrictOnBlock p b := by
+  unfold checkPotential checkBounds at h
+  obtain ⟨t, _, ht⟩ := List.any_eq_true.mp h
+  unfold testAt at ht
+  obtain ⟨ht, hs, hc⟩ := of_decide_eq_true ht
+  intro x hx _
+  let X := avatar (parametersOf x)
+  let s := slopeQ p t
+  have h₀ : (0 : ℝ) ≤ (s : ℝ) := Rat.cast_nonneg.mpr hs
+  have hpair (i j : Fin 5) :
+      (residualQ p t s (pairBounds b i j) : ℝ) ≤
+        p.potential (chordSq (X i) (X j)) - s * G 1 (chordSq (X i) (X j)) := by
+    have h := pairBounds_mem hx i j
+    have hu := sub_nonneg.mpr (chordSq_le_four (X i) (X j))
+    have h' := residual_le p (Rat.cast_nonneg.mpr ht) hu h.1 h.2
+    simpa only [residualQ, value_cast, Rat.cast_sub, Rat.cast_mul, Rat.cast_max, Rat.cast_min,
+      s,slope_cast,G,pow_one,sub_sub_cancel] using h'
+  have hsum : sumPairs (fun i j => (residualQ p t s (pairBounds b i j) : ℝ)) ≤
+      energy (fun d => p.potential d - s * G 1 d + 0) X := by
+    rw [sumPairs_eq]
+    apply Finset.sum_le_sum
+    intro i _
+    apply Finset.sum_le_sum
+    intro j _
+    split_ifs with hij
+    · simpa only [add_zero] using hpair i j
+    · exact le_rfl
+  rw [PairTangent.residual_energy] at hsum
+  have hG1 : 15 ≤ energy (G 1) X := by rw [energy_G1_eq]; norm_num
+  have hQ := Rat.cast_lt (K := ℝ) |>.mpr hc
+  change (tbpQ p : ℝ) < ((15 * s + ((intervals b).map (residualQ p t s)).sum : ℚ) : ℝ) at hQ
+  simp only [tbp_cast, intervals, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    Rat.cast_add, Rat.cast_mul, Rat.cast_ofNat, add_zero] at hQ
+  simp only [sumPairs, mul_zero, add_zero] at hsum
+  change energy p.potential tbp < energy p.potential X
+  linarith only [hQ, hsum, mul_le_mul_of_nonneg_left hG1 h₀]
+
+/-- All four comparisons use the same ten interval enclosures on this leaf. -/
+def checkFour (b : Block) : Bool :=
+  let ds := intervals b
+  checkBounds .g4 ds && (checkBounds .g5Flat ds && (checkBounds .g6 ds && checkBounds .g10Sharp ds))
+
+theorem soundFour {b : Block} (h : checkFour b = true) :
+    StrictOnBlock .g4 b ∧ StrictOnBlock .g5Flat b ∧ StrictOnBlock .g6 b ∧ StrictOnBlock .g10Sharp b := by
+  simp only [checkFour, Bool.and_eq_true] at h
+  exact ⟨soundPotential _ h.1, soundPotential _ h.2.1, soundPotential _ h.2.2.1,
+    soundPotential _ h.2.2.2⟩
+
 end FivePointEnergy.Tasks.G6.Batches.g4_root0_0022020.PairInterval

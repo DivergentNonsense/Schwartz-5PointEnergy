@@ -331,6 +331,9 @@ def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str
             except ValueError as error:
                 raise RegistryError(str(error)) from error
             selected[(POTENTIALS[potential][0], key)] = None
+            if key == "batch-g4-root0-0022020" and path.endswith(".lean"):
+                for other in ("g5Flat", "g6", "g10Sharp"):
+                    selected[(POTENTIALS[other][0], f"batch-{other}-root0-0022020")] = None
             if "/" in relative and path.endswith(".lean") and (ROOT / path).is_file():
                 support.append(name(path.removesuffix(".lean").replace("/", "."), "changed Lean module"))
             continue

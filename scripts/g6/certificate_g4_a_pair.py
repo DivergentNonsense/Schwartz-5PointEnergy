@@ -146,16 +146,16 @@ def partition(tree, proofs, path=()):
         commands = list(preorder(tree))
         name = f"part{len(proofs)}"
         data = ", ".join(words(commands))
-        proofs.append(f"private theorem {name} : StrictOnBlock .g4 (subBox {render(path)}) :=\n"
-                      f"  replay_sound _ {len(commands)} [{data}] (by decide +kernel)\n")
+        proofs.append(f"private theorem {name} : SharedComparison (subBox {render(path)}) :=\n"
+                      f"  replay_four _ {len(commands)} [{data}] (by decide +kernel)\n")
         return name
     children = [partition(child, proofs, path + ((tree.opcode, i),))
                 for i, child in enumerate(tree.children)]
     parent = f"(b := subBox {render(path)})"
     if tree.opcode == 0:
-        combiner = f"Task_G6_4.strictOnBlock_of_bisect {parent}"
+        combiner = f"shared_bisect {parent}"
     else:
-        combiner = f"Task_G6_4.strictOnBlock_of_quarter {parent} {tree.opcode}"
+        combiner = f"shared_quarter {parent} {tree.opcode}"
     return "(" + combiner + " " + " ".join(children) + ")"
 
 
@@ -170,7 +170,8 @@ def data_source(tree):
             "set_option Elab.async false\nset_option maxRecDepth 8192\n"
             "set_option maxHeartbeats 5000000\n\n"
             + "\n".join(proofs)
-            + f"\ntheorem rootComparison : StrictOnBlock .g4 shardRoot :=\n  {expression}\n\n"
+            + f"\ntheorem rootComparisons : SharedComparison shardRoot :=\n  {expression}\n\n"
+            + "theorem rootComparison : StrictOnBlock .g4 shardRoot := rootComparisons .quartic\n\n"
             f"end {NAMESPACE}\n")
 
 
@@ -187,7 +188,9 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "Data.lean").write_text(data_source(tree), encoding="utf-8")
     roster = {"kind": "energy", "paths": [ROOT], "leaf_counts": [tree.leaves]}
-    (args.output / f"{MODULE}.json").write_text(json.dumps(roster, indent=2) + "\n", encoding="utf-8")
+    for potential in ("g4", "g5Flat", "g6", "g10Sharp"):
+        (args.output / f"{potential}_root0_{ROOT}.json").write_text(
+            json.dumps(roster, indent=2) + "\n", encoding="utf-8")
     print(f"{ROOT}: {tree.leaves} terminal leaves, {dict(sorted(counts.items()))}")
 
 

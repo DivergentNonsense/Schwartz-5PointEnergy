@@ -102,7 +102,7 @@ class ChangedDeliveryTests(unittest.TestCase):
             path = Path(folder) / roster
             path.parent.mkdir(parents=True)
             path.write_text('{"kind":"region","paths":["0022020","0022031"]}', encoding="utf-8")
-            verify.verify_changes(self.registry, [roster, roster.replace(".json", ".lean")])
+            verify.verify_changes(self.registry, [roster])
             checks = verify.g6_batch_checks("G6-6", key)
             build.assert_called_once_with(checks, [])
             self.assertEqual(len(checks), 1)
@@ -110,6 +110,14 @@ class ChangedDeliveryTests(unittest.TestCase):
             self.assertIn("BatchComparison .g4 FivePointEnergy.G6.initial "
                           "[[0, 0, 2, 2, 0, 2, 0], [0, 0, 2, 2, 0, 3, 1]]", source)
             self.assertIn("#audit_axioms FivePointEnergy.Tasks.G6.Batches.g4_root0_0022020.proof", source)
+
+    def test_shared_pair_replay_routes_all_four_registered_comparisons(self):
+        changed = ["FivePointEnergy/Tasks/G6/Batches/g4_root0_0022020/Data.lean"]
+        selected, _ = verify.changed_deliveries(self.registry, changed)
+        self.assertEqual(set(selected), {
+            (f"G6-{i}", f"batch-{p}-root0-0022020")
+            for i, p in ((6, "g4"), (7, "g5Flat"), (8, "g6"), (9, "g10Sharp"))
+        })
 
     def test_batch_roster_rejects_retired_paths_and_duplicates(self):
         roster = "FivePointEnergy/Tasks/G6/Batches/g4_root0_0000000.json"

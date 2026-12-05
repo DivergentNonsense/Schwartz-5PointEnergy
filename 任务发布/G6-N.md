@@ -12,6 +12,8 @@ $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。两�
 
 **实现策略**　先用 `shard_manifest.py retained` 选择尚需数值证明的路径。A 区剩 7 盒，B− 区剩 56 盒。B+ 整块调用 `Regional.ordinaryUpper`，含两区共有的零高度面。原 Issue 既有登记与新清单的交集由原认领人继续交付。根盒的子树沿用相同的解析判据。 [整盒解析证明](../执行说明/G6.md#普通母根的整盒解析证明) 将 A、B− 的根盒比较与 B+ 的整块定理汇总。扩展母根直接调用 CubicTail 的整根定理。 [数学归约和实现步骤](../执行说明/G6.md#各势的执行策略)
 
+在 A 区根 `0022020` 上，四次势原树的 308 个点对叶已有 245 个满足三次势的区间下界。运行 `python -B scripts/g6/probe_g3_pair_intervals.py --list-unresolved` 获取另 63 个子路径，在原认领范围内优先加强这些叶。[精确下界与见证](../执行说明/G6.md#普通根-0022020-的三次势点对下界)
+
 ## Lean 题面与验收
 
 从 `FivePointEnergy.TaskStatements.G6` 导入题面。登记声明为 `FivePointEnergy.Tasks.G6.Task_G6_N.proof`，位于 `FivePointEnergy/Tasks/G6/Task_G6_N.lean`。

@@ -8,7 +8,7 @@
 
 **直接依赖**　G1-1 的插值代数、C-2、G1-10 的严格取等。$`G_3,G_5`$ 严格比较可作为显式参数。
 
-**当前状态**　五条匹配方程、两个数值正性分片，以及以四个简单零点、逐弦下界和 TumanovMinimum 为前提的能量比较已验收。原 Issue 继续跟踪待闭合前提。 · [#31](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/31) · [#88](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/88) · [Issue #29](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/29)
+**当前状态**　四个简单零点与逐弦下界已闭合。整项负指数插值只以 TumanovMinimum 为前提。 · [#134](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/134) · [Issue #29](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/29)
 
 **实现策略**　直接导入两个已验收的数值分片，继续证明逐弦下逼近和条件插值。 [数学归约和实现步骤](../执行说明/G1.md#g1-n-numerics)
 
@@ -17,6 +17,7 @@
 从 `FivePointEnergy.TaskStatements.G1` 导入题面。登记声明为 `FivePointEnergy.Tasks.G1.Task_G1_N.proof`，位于 `FivePointEnergy/Tasks/G1/Task_G1_N.lean`。
 
 - 完整类型　`FivePointEnergy.TaskStatements.G1.G1_N`
+- 已验收条件类型　`TumanovMinimum → G1_N`
 
 主要分析证明。按 2016 v3 Case 4 从五列插值重建 $\Gamma_s(0)$，验证 $H=\Gamma_s/R_s-1$ 的近零行为、$`H'(2)<0`$ 与四个零点。验收负指数的反号、正距离和开区间两端。
 

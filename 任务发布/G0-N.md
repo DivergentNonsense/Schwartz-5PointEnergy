@@ -8,7 +8,7 @@ $G_3$ 的归一化包含。对 $E_{G_3}(X)\le51$ 取得 $\Omega^*$ 的代表，�
 
 **直接依赖**　G0-1、G0-2 的通用规范化。
 
-**当前状态**　Lean 题面已登记，完整证明待交付。
+**当前状态**　三次势能量不高于三角双锥的有效构型可归一到扩大区域。闭合的 G0_N 已通过验收，供 G0-N-A 组装调用。 · [#112](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/112) · [Issue #110](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/110)
 
 **实现策略**　复用 G0-2 的规范化步骤，只对三次势的扩大域单独证明界。 [数学归约和实现步骤](../执行说明/G0.md)
 

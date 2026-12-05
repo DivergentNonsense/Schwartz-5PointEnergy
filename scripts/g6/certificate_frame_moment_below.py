@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Reproduce G6 closed-root proofs with box bounds for the quadratic moment."""
+
+from argparse import ArgumentParser
+from collections import Counter
+from fractions import Fraction as Q
+from functools import cache
+from itertools import product
+import json
+from pathlib import Path
+from textwrap import indent
+
+from certificate_batch import MAX_DEPTH, regional, words
+from certificate_g4_a_pair import (
+    OPCODES, Tree, norm_bounds, pair_bases, preorder, region, render, square_bounds, stereo_bounds,
+)
+from exact_subtrees import POTENTIALS, bisect, target
+from shard_manifest import PROJECT, require_numerical_paths, shard_details
+from shared_pair_tree import pair_margin
+
+
+SETTINGS = {
+    "g3": (Q(13, 8), Q(55, 32)),
+    "g4": (Q(3, 2), Q(25, 16)),
+    "g6": (Q(43, 32), Q(45, 32)),
+    "g10Sharp": (Q(39, 32), Q(41, 32)),
+}
+TANGENTS = (Q(3, 2), Q(13, 8), Q(7, 4), Q(5, 4), Q(2), Q(1))
+OUTPUT = PROJECT / "FivePointEnergy/Tasks/G6/Batches"
+
+
+def frame_bounds(box, norms):
+    xyz = [stereo_bounds(rect, norm) for rect, norm in zip(box, norms, strict=True)]
+    xyz.append(((Q(0), Q(0)), (Q(0), Q(0)), (Q(1), Q(1))))
+    centroid = sum(square_bounds(sum(p[k][0] for p in xyz), sum(p[k][1] for p in xyz))[0]
+                   for k in range(3))
+    tensor = Q(0)
+    for k in range(3):
+        diagonal = [square_bounds(*p[k]) for p in xyz]
+        tensor += square_bounds(sum(lo for lo, _ in diagonal) - Q(5, 3),
+                                sum(hi for _, hi in diagonal) - Q(5, 3))[0]
+        for l in range(k + 1, 3):
+            products = [tuple(u * v for u, v in product(p[k], p[l])) for p in xyz]
+            tensor += 2 * square_bounds(sum(map(min, products)), sum(map(max, products)))[0]
+    return max(Q(27), Q(80, 3) + 4 * centroid + 2 * tensor)
+
+
+def clip_box(box):
+    axis, first, second, third = box
+    cap = axis[1]
+
+    def bounded(rect, lower, upper):
+        return max(rect[0], -cap), min(rect[1], cap), max(rect[2], lower), min(rect[3], upper)
+
+    return (axis, bounded(first, -cap, min(cap, second[3], third[3])),
+            bounded(second, max(Q(0), first[2]), min(cap, third[3])),
+            bounded(third, max(Q(0), first[2], second[2]), cap))
+
+
+def make_tree(box, potential, width_weight, clip_omega):
+    _, north_norm = SETTINGS[potential]
+    terms = POTENTIALS[potential.lower()]
+    baseline = target(terms)
+    slopes = [(t, sum(Q(k, 2) * c * t**(k - 2) for k, c in terms)) for t in TANGENTS]
+
+    @cache
+    def inspect(b):
+        norms = tuple(map(norm_bounds, b))
+        if excluded := region(b, norms):
+            return (OPCODES[excluded], excluded), Q(0)
+        if regional(b):
+            return (10, "regional"), Q(0)
+        if any(lo >= 1 + north_norm for lo, _ in norms[1:]):
+            return (11, "twoNorth"), Q(0)
+        if clip_omega:
+            b = clip_box(b)
+            if any(lo > hi or bottom > top for lo, hi, bottom, top in b):
+                return (4, "emptyClipped"), Q(0)
+            norms = tuple(map(norm_bounds, b))
+        ds = tuple(pair_bases(b, norms))
+        first = pair_margin(ds, baseline, terms)
+        if first > 0:
+            return (4 if clip_omega else 9, "firstMoment"), first
+        squares = frame_bounds(b, norms)
+        bounds = []
+        for t, slope in slopes:
+            contacts = (max(lo, min(hi, t)) for lo, hi in ds)
+            residual = sum(sum(c * u**k for k, c in terms) - slope * u**2 for u in contacts)
+            bounds.append(squares * slope + residual)
+        second = (max(bounds) - baseline) / baseline
+        return ((4, "frameMoment") if second > 0 else None), max(first, second)
+
+    counts = Counter()
+
+    def visit(b, result, depth):
+        leaf, _ = result
+        if leaf is not None:
+            opcode, reason = leaf
+            counts[reason] += 1
+            return Tree(opcode, 1)
+        if depth >= MAX_DEPTH:
+            raise ValueError(f"Exceeded the packed replay depth at {b}")
+        widths = [hi - lo for lo, hi, _, _ in b]
+        widest = max(widths)
+        options = []
+        for axis, width in enumerate(widths):
+            if 8 * width < widest:
+                continue
+            branches = [(child, inspect(child)) for child in bisect(b, axis)]
+            margins = [margin for _, (_, margin) in branches]
+            score = min(margins) + sum(margins) / (4 * len(margins)) + width_weight * width
+            options.append((score, -axis, branches))
+        _, neg_axis, branches = max(options)
+        children = tuple(visit(child, result, depth + 1) for child, result in branches)
+        return Tree(-neg_axis, sum(child.leaves for child in children), children)
+
+    return visit(box, inspect(box), 0), counts
+
+
+def partition(tree, proofs, potential, replay, path=()):
+    if tree.leaves <= 20:
+        commands = list(preorder(tree))
+        name = f"part{len(proofs)}"
+        encoded = ", ".join(words(commands))
+        proofs.append(f"private theorem {name} : StrictOnBlock .{potential} (boxAt {render(path)}) :=\n"
+                      f"  {replay}.replay_sound .{potential} _ {len(commands)} [{encoded}] (by decide +kernel)\n")
+        return name
+    children = [partition(child, proofs, potential, replay, path + ((tree.opcode, side),))
+                for side, child in enumerate(tree.children)]
+    b = f"(b := boxAt {render(path)})"
+    glue = (f"Task_G6_4.strictOnBlock_of_bisect {b}" if tree.opcode == 0 else
+            f"Task_G6_4.strictOnBlock_of_quarter {b} {tree.opcode}")
+    arguments = indent("\n".join(children), "  ")
+    return f"({glue}\n{arguments})"
+
+
+def root_source(namespace, path, potential, tree, clip_omega):
+    replay = "OmegaMomentReplay" if clip_omega else "FrameMomentReplay"
+    proofs = []
+    joined = partition(tree, proofs, potential, replay)
+    assertions = "\n".join(proofs)
+    c = SETTINGS[potential][0]
+    c_source = f"{c.numerator} / {c.denominator}"
+    return f"""module
+
+public import FivePointEnergy.Tasks.G6.PairBatches.{replay}
+
+/-! Generated by `scripts/g6/certificate_frame_moment_below.py`. -/
+
+@[expose] public section
+
+namespace {namespace}.Root{path}
+
+open FivePointEnergy.G6 FivePointEnergy.TaskStatements.G6
+open FivePointEnergy.Tasks.G6.PairBatches
+
+def rootPath : List (Fin 4) := {list(map(int, path))}
+
+def shardRoot : Block := (preliminaryPartition.leafBlock initial rootPath).getD initial
+
+theorem leaf_decoded : preliminaryPartition.leafBlock initial rootPath = some shardRoot := rfl
+
+private abbrev boxAt := PairReplay.subBox (SecondMomentReplay.checkedRoot shardRoot ({c_source}))
+
+set_option Elab.async false
+set_option maxRecDepth 8192
+set_option maxHeartbeats 7000000
+
+{assertions}
+private theorem lower : StrictOnBlock .{potential} (SecondMomentReplay.checkedRoot shardRoot ({c_source})) :=
+{indent(joined, '  ')}
+
+theorem rootComparison : StrictOnBlock .{potential} shardRoot :=
+  SecondMomentReplay.full_root_sound (cutoff := {c_source})
+    (fun q h => SecondMomentTail.energy_{potential}_gt_of_x q (by simpa only [Rat.cast_div, Rat.cast_ofNat] using h))
+    lower
+
+end {namespace}.Root{path}
+"""
+
+
+def batch_source(namespace, paths, potential):
+    imports = "\n".join(f"public import {namespace}.Root{p}" for p in paths)
+    path_constants = ", ".join(f"Root{p}.rootPath" for p in paths)
+    roots = "\n".join(f"  · exact ⟨Root{p}.shardRoot, Root{p}.leaf_decoded, Root{p}.rootComparison⟩"
+                      for p in paths)
+    return f"""module
+
+{imports}
+
+@[expose] public section
+
+namespace {namespace}
+
+open FivePointEnergy.G6 FivePointEnergy.TaskStatements.G6
+
+def paths : List (List (Fin 4)) := [{path_constants}]
+
+theorem proof : BatchComparison .{potential} initial paths := by
+  intro path hp
+  simp only [paths, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with {" | ".join(["rfl"] * len(paths))}
+{roots}
+
+end {namespace}
+"""
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--width-weight", type=Q, required=True)
+    parser.add_argument("--clip-omega", action="store_true", help="clip the boxes to the normalized chart bounds")
+    parser.add_argument("--scout", action="store_true", help="print totals without generating source")
+    parser.add_argument("potential", choices=SETTINGS)
+    parser.add_argument("paths", nargs="+")
+    args = parser.parse_args()
+    potential = args.potential
+    paths = args.paths
+    if sorted(set(paths)) != paths or len(paths) < 2:
+        parser.error("provide at least two distinct ascending paths")
+    require_numerical_paths(potential, "root0", paths)
+    module = f"{potential}_root0_{paths[0]}"
+    namespace = f"FivePointEnergy.Tasks.G6.Batches.{module}"
+    cutoff, _ = SETTINGS[potential]
+    folder = args.output / module
+    if not args.scout:
+        folder.mkdir(parents=True, exist_ok=True)
+    sizes = []
+    for path in paths:
+        first, *other = [tuple(map(Q, rect)) for rect in shard_details(potential, "root0", path)["replay_bounds"]]
+        box = ((first[0], min(first[1], cutoff), *first[2:]), *other)
+        tree, counts = make_tree(box, potential, args.width_weight, args.clip_omega)
+        sizes.append(tree.leaves)
+        print(f"{path}: {tree.leaves} leaves, {dict(sorted(counts.items()))}", flush=True)
+        if not args.scout:
+            (folder / f"Root{path}.lean").write_text(root_source(namespace, path, potential, tree, args.clip_omega), encoding="utf-8")
+    if not args.scout:
+        (args.output / f"{module}.lean").write_text(batch_source(namespace, paths, potential), encoding="utf-8")
+        roster = {"kind": "energy", "paths": paths, "leaf_counts": sizes}
+        (args.output / f"{module}.json").write_text(json.dumps(roster, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

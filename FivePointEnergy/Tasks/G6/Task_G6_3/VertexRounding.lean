@@ -30,7 +30,7 @@ theorem referenceTarget_cast (p : PotentialId) :
   cases p <;> norm_num [referenceTarget]
 
 /-- Unrounded sum of the production reference's pair energies at a single vertex choice. -/
-def referenceVertexEnergy (p : PotentialId) (b : Block) (choices : Fin 5 → ℕ) : ℚ :=
+@[expose] def referenceVertexEnergy (p : PotentialId) (b : Block) (choices : Fin 5 → ℕ) : ℚ :=
   (pairs.map fun (i, j) =>
     referencePairEnergy p (positiveTerms p)
       (pairBase (getVertex b choices i) (getVertex b choices j))).sum

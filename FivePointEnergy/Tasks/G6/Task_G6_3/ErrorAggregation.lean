@@ -13,7 +13,7 @@ open scoped BigOperators
 open FivePointEnergy.G6 FivePointEnergy.TaskStatements.G6
 
 /-- The uninflated base bound used by the production reference for its table of corners. -/
-def tableHigh (b : Block) (i j : Fin 5) : ℚ :=
+@[expose] def tableHigh (b : Block) (i j : Fin 5) : ℚ :=
   ((points b i).map fun v => (points b j).map (pairBase v)).flatten.foldl max 0
 
 /-- A reverse direction reuses the forward corner maximum; the north pole is never moved. -/

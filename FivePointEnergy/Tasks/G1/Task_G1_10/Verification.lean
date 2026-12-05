@@ -1,14 +1,15 @@
+import FivePointEnergy.Tasks.G1.Task_G1_10
 import FivePointEnergy.Tasks.G1.Task_G1_10.Diagonal
 import FivePointEnergy.Tasks.G1.Task_G1_10.Roots
 import FivePointEnergy.Tasks.G1.Task_G1_10.Assembly
 import Verification.AxiomAudit
 
-/-! Independent exact-type and axiom checks for the G1-10 partial delivery. -/
+/-! Independent exact-type and axiom checks for the closed G1-10 delivery. -/
 
 open FivePointEnergy FivePointEnergy.Contracts
 open FivePointEnergy.TaskStatements.G1
 open FivePointEnergy.Tasks.G1.Task_G1_10
-open scoped ComplexConjugate
+open scoped ComplexConjugate InnerProductSpace
 
 example : ∀ r x : ℝ, r^2 * Diagonal.f r x =
     (-r*x+r+2)*Diagonal.g r x + Diagonal.a r*x + Diagonal.b r := Diagonal.linear_identity
@@ -106,3 +107,73 @@ example {n : ℕ} (X : Config n) : energy (G 2) X = 4*tumanovEnergy X :=
 #audit_axioms FivePointEnergy.Tasks.G1.Task_G1_10.Assembly.assemble
 
 #print axioms FivePointEnergy.Tasks.G1.Task_G1_10.Assembly.assemble
+
+
+example : ∀ (X : Config 5), TumanovMinimizer X → EquatorRepresentation X →
+    Congruent X tbp := Special.classify
+
+example : FivePointEnergy.TaskStatements.G1.G1_10 := proof
+
+example : ∀ {n : ℕ} (X Y : Fin n → E3),
+    (∀ i j, ⟪X i,X j⟫_ℝ=⟪Y i,Y j⟫_ℝ) →
+    ∃ Q : E3 ≃ₗᵢ[ℝ] E3, ∀ i, Q (X i)=Y i := Gram.orthogonal_transport
+
+example : ∀ (Y : Config 5) (r : ℝ) (z : Fin 3 → ℂ),
+    r ∈ Set.Ioo (-1:ℝ) 1 → (∀ i, ‖z i‖=1) → Function.Injective z →
+    (∀ i, (Y i : E3)=Coordinates.points r z i) → TumanovMinimizer Y →
+    Congruent Y tbp := Special.represented_minimizer
+
+example : ∀ (Y : Config 5) (z : Fin 3 → ℂ), (∀ i, ‖z i‖=1) →
+    (∀ i, (Y i : E3)=Coordinates.points 0 z i) → TumanovMinimizer Y →
+    Congruent Y tbp := Geometry.zero_congruent
+
+example : ∀ (Y : Config 5) (z : Fin 3 → ℂ), Function.Injective z →
+    (∀ i, ‖z i‖=1) → (∀ i, (Y i : E3)=Coordinates.points (-(1:ℝ)/2) z i) →
+    Moments.first z=1 → Moments.product z=1 → Congruent Y tbp := Geometry.half_congruent
+
+example : ∀ (Y : Config 5) (r : ℝ) (z : Fin 3 → ℂ), r ∈ Set.Ioo (-1:ℝ) 1 →
+    (∀ i, ‖z i‖=1) → (∀ i, (Y i : E3)=Coordinates.points r z i) → TumanovMinimizer Y →
+    Moments.first z=((2*r+1:ℝ):ℂ) → Moments.product z=1 → Diagonal.cubic r=0 → False :=
+  Geometry.cubic_excluded
+
+#audit_axioms Coordinates.points_first
+#audit_axioms Coordinates.balance
+#audit_axioms Coordinates.pair_equations
+#audit_axioms Coordinates.angular_equations
+#audit_axioms Symmetric.quadratic_zero
+#audit_axioms Symmetric.remainder_zero
+#audit_axioms Symmetric.product_relations
+#audit_axioms Symmetric.elimination_relations
+#audit_axioms Moments.unit_coordinates
+#audit_axioms Moments.unit_conj
+#audit_axioms Moments.product_unit
+#audit_axioms Moments.pair_sum
+#audit_axioms Moments.newton
+#audit_axioms Moments.cubic_roots
+#audit_axioms Moments.second_coordinates
+#audit_axioms Moments.angular_quartic
+#audit_axioms Moments.stationary_moments
+#audit_axioms Elimination.relations
+#audit_axioms Elimination.real_parameters
+#audit_axioms Elimination.normalized_branch
+#audit_axioms Gram.orthogonal_transport
+#audit_axioms Gram.congruent_of_gram
+#audit_axioms Gram.tbp_inner
+#audit_axioms Labels.extend_first
+#audit_axioms Labels.extend_three
+#audit_axioms Labels.extend_four
+#audit_axioms Geometry.root_permutation
+#audit_axioms Geometry.zero_inner
+#audit_axioms Geometry.zero_congruent
+#audit_axioms Geometry.energy_formula
+#audit_axioms Geometry.energy_real
+#audit_axioms Geometry.half_congruent
+#audit_axioms Geometry.cubic_excluded
+#audit_axioms Special.congruent_trans
+#audit_axioms Special.minimizer_transfer
+#audit_axioms Special.normalized_minimizer
+#audit_axioms Special.flipped_congruent
+#audit_axioms Special.flipped_coordinates
+#audit_axioms Special.represented_minimizer
+#audit_axioms Special.classify
+#audit_axioms FivePointEnergy.Tasks.G1.Task_G1_10.proof

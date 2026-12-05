@@ -2,6 +2,8 @@
 
 本项目用 Lean 形式化 Richard Evan Schwartz 对 Melnyk–Knop–Smith 五点能量相变猜想的证明。
 
+网页展示各组任务、模块依赖和贡献人员，随 `main` 分支更新。 [众包进度查询](https://phat-137.github.io/Schwartz-5PointEnergy/)
+
 设 <i>P</i> 为单位球面上五个互异点的构型，<i>d</i><sub>ij</sub> 为第 <i>i</i> 点和第 <i>j</i> 点之间的欧氏弦长。对正指数 <i>s</i>，Riesz 能量为
 
 **<i>E</i><sub>s</sub>(<i>P</i>) = ∑<sub>0 ≤ i &lt; j ≤ 4</sub> <i>d</i><sub>ij</sub><sup>−s</sup>**

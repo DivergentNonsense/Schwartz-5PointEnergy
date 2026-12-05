@@ -4,6 +4,7 @@
 import argparse
 from collections import Counter
 from fractions import Fraction
+from itertools import combinations
 import json
 
 from exact_subtrees import bisect, decision
@@ -20,28 +21,18 @@ MAX_DEPTH = 40
 
 
 def regional(box):
-    """Mirror the three whole-box tests proved in Tasks/G6/Regional.lean."""
+    """Mirror the potential-independent closed-box tests in Tasks/G6/Regional.lean."""
     finite = box[1:]
     if box[0][1] <= 2 and any(r[0] >= 1 for r in finite):
         return True
     if any((r[0] >= 1 or r[1] <= -1) and (r[2] >= 1 or r[3] <= -1) for r in finite):
         return True
-    occupied = set()
-    for rect in finite:
-        axes = ((rect[0], rect[1]), (rect[2], rect[3]))
-        for k in (0, 1):
-            lo, hi = axes[k]
-            other_lo, other_hi = axes[1-k]
-            for major, outer in ((1, 1 <= lo and hi <= 2), (-1, -2 <= lo and hi <= -1)):
-                if outer:
-                    for minor, same_side in ((1, 0 <= other_lo and other_hi <= 2),
-                                             (-1, -2 <= other_lo and other_hi <= 0)):
-                        if same_side:
-                            key = k, major, minor
-                            if key in occupied:
-                                return True
-                            occupied.add(key)
-    return False
+    if any(min(r[k], s[k]) >= 1 or max(r[k+1], s[k+1]) <= -1
+           for r, s in combinations(finite, 2) for k in (0, 2)):
+        return True
+    if box[1][2] >= 0 or all(r[0] >= 0 for r in finite):
+        return True
+    return all(max(0, r[0], -r[1])**2 + max(0, r[2], -r[3])**2 >= 1 for r in finite)
 
 
 def instructions(box, name, counts, depth=0, *, cutoff=None):

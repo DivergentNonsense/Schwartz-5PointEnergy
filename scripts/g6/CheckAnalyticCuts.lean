@@ -20,6 +20,15 @@ private theorem packed_proof : StrictOnBlock .g4 outerBox :=
   AnalyticBatch.checkPacked_sound .g4 _ 1 [10] (by decide +kernel)
 #audit_axioms outer_proof packed_proof
 
+-- An opposite-sign minor coordinate in a common outer band, and a B+ hemisphere root.
+private theorem common_side_replay : StrictOnBlock .g5Flat
+    ((preliminaryPartition.leafBlock initial [1,0,2,2,3,3,2]).getD initial) :=
+  AnalyticBatch.checkPacked_sound .g5Flat _ 1 [10] (by decide +kernel)
+private theorem hemisphere_replay : StrictOnBlock .g3
+    ((preliminaryPartition.leafBlock initial [1,2,0,2,0,2,0]).getD initial) :=
+  AnalyticBatch.checkPacked_sound .g3 _ 1 [10] (by decide +kernel)
+#audit_axioms common_side_replay hemisphere_replay
+
 example : Regional.check .g4
     ((preliminaryPartition.leafBlock initial [1,0,1,2,0,2,0]).getD initial) = false := by
   decide +kernel

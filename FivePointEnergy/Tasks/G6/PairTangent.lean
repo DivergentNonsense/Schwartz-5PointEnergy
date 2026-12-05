@@ -18,7 +18,7 @@ namespace FivePointEnergy.Tasks.G6.PairTangent
 
 open FivePointEnergy.G6 FivePointEnergy.TaskStatements.G6
 
-private theorem power_tangent (n : ℕ) {b u : ℝ} (hb : 0 ≤ b) (hu : 0 ≤ u) :
+theorem power_tangent (n : ℕ) {b u : ℝ} (hb : 0 ≤ b) (hu : 0 ≤ u) :
     0 ≤ u ^ (n + 1) - ((n : ℝ) + 1) * b ^ n * u + n * b ^ (n + 1) := by
   induction n with
   | zero => simp

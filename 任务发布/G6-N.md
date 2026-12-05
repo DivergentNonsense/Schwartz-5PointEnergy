@@ -8,9 +8,9 @@ $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。两�
 
 **直接依赖**　现有的 $\Omega^*$ 定义（G0-N 共用）、G6-4 的参数化检查。
 
-**当前状态**　扩展母根 1280 盒由整根解析定理覆盖，普通母根解析覆盖 518/656（含已交付的 32 盒），全域比较待汇总。 [#155](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/155) · [#160](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/160) · [#161](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/161) · [#162](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/162) · 按[闭域计算表](../TASKS.md#g6-的闭域计算)在普通母根 A、B−、B+ 的 138 个待交付盒中查询空闲范围。旧初筛曾验收 501 盒，记录见 [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141)。 · [Issue #116](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116)
+**当前状态**　扩展母根 1280 盒由整根解析定理覆盖，普通母根解析覆盖 593/656（含已交付的 32 盒），全域比较待汇总。 [#155](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/155) · [#160](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/160) · [#161](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/161) · [#162](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/162) · 按[闭域计算表](../TASKS.md#g6-的闭域计算)在普通母根 A、B− 的 63 个待交付盒中查询空闲范围。旧初筛曾验收 501 盒，记录见 [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141)。 · [Issue #116](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116)
 
-**实现策略**　先用 `shard_manifest.py retained` 选择尚需数值证明的路径。A、B−、B+ 分别剩 16、80、42 盒，根盒中的子树继续使用相同的解析判据。 [整盒解析证明](../执行说明/G6.md#普通母根的整盒解析证明) 从普通母根保留路径构造三块闭域覆盖；扩展母根直接引用 CubicTail 的整根定理。 [数学归约和实现步骤](../执行说明/G6.md#g6-各势的执行策略)
+**实现策略**　先用 `shard_manifest.py retained` 选择尚需数值证明的路径。A 区剩 7 盒，B− 区剩 56 盒。B+ 整块调用 `Regional.ordinaryUpper`，含两区共有的零高度面。原 Issue 既有登记与新清单的交集由原认领人继续交付。根盒的子树沿用相同的解析判据。 [整盒解析证明](../执行说明/G6.md#普通母根的整盒解析证明) 将 A、B− 的根盒比较与 B+ 的整块定理汇总。扩展母根直接调用 CubicTail 的整根定理。 [数学归约和实现步骤](../执行说明/G6.md#各势的执行策略)
 
 ## Lean 题面与验收
 

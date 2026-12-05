@@ -20,7 +20,7 @@ class BatchSizeTests(unittest.TestCase):
         paths = retained_paths(manifest, "g3", "root1")
         self.assertEqual(len(paths), 1280)
         self.assertEqual(retained_ids("g3", "root1"), [])
-        self.assertEqual(len(retained_ids("g3", "root0")), 138)
+        self.assertEqual(len(retained_ids("g3", "root0")), 63)
         with self.assertRaisesRegex(ValueError, "整根解析"):
             require_numerical_root("g3", "root1")
         roster = parse_batch(manifest, f"batch-g3-root1-{paths[0]}",
@@ -40,7 +40,7 @@ class BatchSizeTests(unittest.TestCase):
             self.assertEqual(covered, set(m["analytic_paths"][potential]["root0"]))
             self.assertEqual(covered, set(paths) - set(numerical_paths(m, potential, "root0")))
             self.assertEqual([len(numerical_paths(m, potential, "root0", r)) for r in ("A", "B-", "B+")],
-                             [16, 80, 42])
+                             [7, 56, 0])
         with self.assertRaisesRegex(ValueError, "整盒解析"):
             require_numerical_paths("g4", "root0", ["1012333"])
         require_numerical_paths("g4", "root0", ["1012020"])
@@ -55,7 +55,7 @@ class BatchSizeTests(unittest.TestCase):
             self.assertEqual(bounds[0], ["433/512", "249/256", "0", "0"])
 
     def region(self, potential, root, region):
-        return set(retained_paths(read_manifest(), potential, root, region))
+        return set(numerical_paths(read_manifest(), potential, root, region))
 
     def test_counts_only_new_registered_single_region_leaves(self):
         named_certificate = """\
@@ -93,11 +93,9 @@ theorem certificate_checked :
             )
 
     def test_threshold_is_applied_per_potential_and_root(self):
-        candidates = sorted(self.region("g4", "root0", "B-"))
-        smaller = set(candidates[:255])
-        standard = set(candidates[:256])
-        batches = {("g4", "root0"): BatchPaths(smaller, dict.fromkeys(smaller, 1)),
-                   ("g6", "root0"): BatchPaths(standard, dict.fromkeys(standard, 1))}
+        path = min(self.region("g4", "root0", "B-"))
+        batches = {("g4", "root0"): BatchPaths({path}, {path: 255}),
+                   ("g6", "root0"): BatchPaths({path}, {path: 256})}
         messages = batch_messages(batches, "")
         self.assertEqual([warning for _, warning in messages], [True, False])
         self.assertIn("256 叶", messages[0][0])
@@ -142,9 +140,9 @@ theorem certificate_checked :
 
     def test_complete_region_with_lightweight_and_energy_rosters_has_no_size_warning(self):
         paths = self.region("g4", "root0", "A")
-        lightweight = dict.fromkeys(sorted(paths)[:8], 1)
+        lightweight = dict.fromkeys(sorted(paths)[:3], 1)
         messages = batch_messages({("g4", "root0"): BatchPaths(paths, lightweight)}, "")
-        self.assertEqual(len(paths), 16)
+        self.assertEqual(len(paths), 7)
         self.assertEqual(len(messages), 1)
         self.assertIn("完整登记闭域 A", messages[0][0])
         self.assertFalse(messages[0][1])

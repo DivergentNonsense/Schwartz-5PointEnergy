@@ -11,6 +11,8 @@ open FivePointEnergy.Tasks.G6.Task_G6_10.Coverage (shardPath)
 #audit_axioms
   FivePointEnergy.Tasks.G6.Regional.retained_of_remaining
   FivePointEnergy.Tasks.G6.Regional.sound
+  FivePointEnergy.Tasks.G6.Regional.ordinaryUpper
+  FivePointEnergy.Tasks.G6.Regional.fullDomain_of_two_blocks
   FivePointEnergy.Tasks.G6.AnalyticBatch.comparison_of_packed
   FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox.comparison_of_packed
   FivePointEnergy.Tasks.G6.CubicTail.strictOnBlock_g3_extendedInitial
@@ -58,15 +60,16 @@ def competitionBoxes : Json := Id.run do
   return Json.mkObj boxes
 
 /-- Numeric claim exclusions on root0, exported with the same checker as the coverage proof. -/
+private theorem common_check (p : PotentialId) (b : Block) :
+    FivePointEnergy.Tasks.G6.Regional.check p b = FivePointEnergy.Tasks.G6.Regional.check .g4 b := rfl
+
 def analyticPaths (paths : List (List (Fin 4))) : Json := Id.run do
   let ordinary := paths.filter fun path =>
     Region.near.retains path || Region.ordinaryLower.retains path || Region.ordinaryUpper.retains path
-  let entries : List (String × PotentialId) :=
-    [("g3", .g3), ("g4", .g4), ("g5Flat", .g5Flat), ("g6", .g6), ("g10Sharp", .g10Sharp)]
-  return Json.mkObj <| entries.map fun (name, p) =>
-    let covered := ordinary.filter fun path =>
-      (preliminaryPartition.leafBlock initial path).any (FivePointEnergy.Tasks.G6.Regional.check p)
-    (name, Json.mkObj [("root0", toJson (covered.map pathKey))])
+  let covered := ordinary.filter fun path =>
+    (preliminaryPartition.leafBlock initial path).any (FivePointEnergy.Tasks.G6.Regional.check .g4)
+  let result := Json.mkObj [("root0", toJson (covered.map pathKey))]
+  return Json.mkObj <| ["g3", "g4", "g5Flat", "g6", "g10Sharp"].map fun name => (name, result)
 
 def rootLayout (box : Block) (paths : List (List (Fin 4))) : IO Json := do
   let mut leaves := #[]

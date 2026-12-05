@@ -2,6 +2,7 @@
 """Generate or query the initial G6 shard manifest."""
 
 import argparse
+from fractions import Fraction
 from functools import cache
 import gzip
 import hashlib
@@ -26,20 +27,29 @@ ROOT_NAMES = {"root0": "initial", "root1": "extendedInitial"}
 SHARD_TASKS = frozenset(task for task, _ in POTENTIALS.values())
 LEAF_DIRECTORY = "FivePointEnergy/Tasks/G6/Leaves/"
 SHARD_ID = re.compile(r"([A-Za-z][A-Za-z0-9]*)-(root[01])-([0-3]+)")
+REGIONS = {"root0": ("A", "B-", "B+"), "root1": ("C-", "C+")}
+COMPETITION_PATHS = ("0023120", "0023131", "0133120", "0133131")
 
 
 def canonical_json(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
 
 
-def generate():
-    subprocess.run(["lake", "build", "+FivePointEnergy.G6.Partition"],
-                   cwd=PROJECT, check=True)
+def lean_layout(*args):
+    subprocess.run(
+        ["lake", "build", "+FivePointEnergy.Tasks.G6.ReducedCoverage",
+         "+FivePointEnergy.Tasks.G6.Task_G6_10.Coverage", "+Verification.AxiomAudit"],
+        cwd=PROJECT, check=True,
+    )
     result = subprocess.run(
-        ["lake", "env", "lean", "--run", "scripts/g6/ShardLayout.lean"],
+        ["lake", "env", "lean", "--run", "scripts/g6/ShardLayout.lean", *args],
         cwd=PROJECT, check=True, capture_output=True, encoding="utf-8",
     )
-    roots = json.loads(result.stdout)
+    return json.loads(result.stdout.splitlines()[-1])
+
+
+def generate():
+    roots = lean_layout()
     for root in roots.values():
         root["skeleton_hash"] = hashlib.sha256(
             canonical_json({"revision": REVISION, **root})
@@ -61,6 +71,53 @@ def generate():
 def read_manifest():
     with gzip.open(MANIFEST, "rt", encoding="ascii") as source:
         return json.load(source)
+
+
+@cache
+def retained_regions():
+    """Classify the manifest's exact endpoints using ReducedCoverage.Region.retainBox."""
+    ranges = {r: [] for names in REGIONS.values() for r in names}
+    manifest = read_manifest()
+    root0_paths = {path for path, _ in manifest["roots"]["root0"]["leaves"]}
+    if not root0_paths.issuperset(COMPETITION_PATHS):
+        raise ValueError("A G6-10 competition path is absent from the fixed mother tree.")
+    ranges["competition"] = list(COMPETITION_PATHS)
+    for root, data in manifest["roots"].items():
+        for path, bounds in data["leaves"]:
+            block = [tuple(map(Fraction, rect)) for rect in bounds]
+            y1, y2, y3 = (r[2] for r in block[1:])
+            if y2 < 0 or not y1 <= y2 <= y3:
+                continue
+            if root == "root0" and block[0][1] <= 1:
+                if all(-1 <= a and b <= 1 and -1 <= c and d <= 1 for a, b, c, d in block[1:]):
+                    ranges["A"].append(path)
+                continue
+            prefix = "B" if root == "root0" else "C"
+            if block[1][3] <= 0:
+                ranges[prefix + "-"].append(path)
+            elif y1 >= 0:
+                ranges[prefix + "+"].append(path)
+    return ranges
+
+
+def retained_ids(potential, root, region=None):
+    if root not in POTENTIALS[potential][1]:
+        raise ValueError(f"{root} is outside the selected potential's mother roots.")
+    regions = ("competition",) if potential == "g10SharpSharp" else REGIONS[root]
+    if region is not None:
+        if region not in regions:
+            raise ValueError(f"Use one of these regions for {potential} {root}: {', '.join(regions)}.")
+        regions = (region,)
+    return [f"{potential}-{root}-{path}" for r in regions for path in retained_regions()[r]]
+
+
+def check_retained():
+    actual = lean_layout("--retained")
+    expected = retained_regions()
+    if actual != expected:
+        raise ValueError("The retained path lists differ between Lean and the fixed manifest.")
+    print("Verified the Lean axiom allowlist and retained paths: "
+          + ", ".join(f"{r}={len(paths)}" for r, paths in expected.items()) + ".")
 
 
 def shard_details(potential, root_id, path):
@@ -117,6 +174,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("generate", help="regenerate the portable data from Lean")
+    commands.add_parser("check-retained", help="audit the covered domains and compare retained paths with Lean")
+    retained = commands.add_parser("retained", help="list the only shard IDs scheduled for new certificates")
+    retained.add_argument("potential", choices=POTENTIALS)
+    retained.add_argument("root", choices=ROOT_NAMES)
+    retained.add_argument("--region", choices=("A", "B-", "B+", "C-", "C+", "competition"))
     query = commands.add_parser("show", help="display an exact leaf box and its acceptance target")
     query.add_argument("potential", choices=POTENTIALS)
     query.add_argument("root", choices=ROOT_NAMES)
@@ -125,10 +187,14 @@ def main():
     try:
         if args.command == "generate":
             generate()
+        elif args.command == "check-retained":
+            check_retained()
+        elif args.command == "retained":
+            print("\n".join(retained_ids(args.potential, args.root, args.region)))
         else:
             print(json.dumps(shard_details(args.potential, args.root, args.path), indent=2))
     except subprocess.CalledProcessError as error:
-        parser.exit(error.returncode or 1, error.stderr or str(error))
+        parser.exit(error.returncode or 1, error.stderr or error.stdout or str(error))
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

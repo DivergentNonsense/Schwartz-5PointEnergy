@@ -44,7 +44,7 @@ theorem certificate_checked :
             )
 
     def test_threshold_is_applied_per_potential_and_root(self):
-        counts = Counter({"g4/root0": 99, "g6/root0": 100})
+        counts = Counter({"g4/root0": 499, "g6/root0": 500})
         self.assertEqual([warning for _, warning in batch_messages(counts, "")], [True, False])
         self.assertEqual(batch_messages(Counter(), ""), [])
 

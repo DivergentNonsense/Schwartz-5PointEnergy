@@ -11,7 +11,7 @@ import sys
 
 from shard_manifest import LEAF_DIRECTORY, POTENTIALS, PROJECT, SHARD_ID, read_manifest
 
-MIN_BATCH = 100
+MIN_BATCH = 500
 # Task_G6_4.lean assigns opcodes 4–10 to C1, C2 and C3. The energy opcode is 11.
 REGION_WORD = r"\[\s*(?:[4-9]|10)\s*\]"
 REGION_WORD_DEF = re.compile(

@@ -94,12 +94,12 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 
 ## 大型数值任务认领
 
-先按编号查[实现策略表](Schwartz五点能量相变_Lean数值验证实现指南.md#按任务选择实现策略)。贡献者对照 Lean 题面确定输入、输出和边界，在原 Issue 登记空闲范围，再按策略生成剩余证书。 [启动步骤](README.md#大型数值任务认领) · [原文策略调整](docs/Schwartz五点能量相变_数值证明策略调整.md)
+先按编号查[实现策略表](Schwartz五点能量相变_Lean数值验证实现指南.md#按任务选择实现策略)。贡献者对照 Lean 题面和已证归约确定剩余范围，在原 Issue 登记一个自然定理、闭域或可独立验收的计算批次。轻量结果按共同的数学输入或判定规则组织为同一批交付。 [启动步骤](README.md#大型数值任务认领) · [原文策略调整](docs/Schwartz五点能量相变_数值证明策略调整.md)
 
 | 可领取的范围 | 登记方式 | 验收 |
 | --- | --- | --- |
 | G4-4 三个指数段、G4-9 两个外侧域 | 按[具名模块](#可单独认领的模块)的编号和范围登记 | `python scripts/verify_task.py 编号 --slice 模块尾名` |
-| G6-6 至 G6-10、G6-N 的固定叶盒 | 先查[母树](#初始分片清单)，在原 Issue 登记精确叶盒 ID | `python scripts/verify_task.py 编号 --slice 叶盒ID` |
+| G6-6 至 G6-10、G6-N 的固定叶盒 | 按[G6 批次规则](#g6-计算批次的认领与提交)在原 Issue 登记精确叶盒 ID | `python scripts/verify_task.py 编号 --slice 叶盒ID` |
 | G1-2、G1-7、G1-N 剩余组装、G2-2、G2-3、G2-N、G4-3、G4-7 等 | 按原任务登记，优先依[整项内的分批计算](#整项内的分批计算)组织 | `python scripts/verify_task.py 编号` 验收整项，部分交付按贡献指南对照类型并审计 |
 
 ### 可单独认领的模块
@@ -124,14 +124,14 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 
 | 固定叶盒认领范围 | 交付 | 查询参数 |
 | --- | --- | --- |
-| `G6-6 · <shard_id>` | 按单个母树叶盒交付路径解码、证书及 `StrictOnBlock .g4`。 | `g4 root0` |
+| `G6-6 · <shard_id>` | 每个登记叶盒交付路径解码、证书及 `StrictOnBlock .g4`。轻量叶盒按批次提交。 | `g4 root0` |
 | `G6-7 · <shard_id>` | 同一验收形式，势为 `.g5Flat`。 | `g5Flat root0` |
 | `G6-8 · <shard_id>` | 同一验收形式，势为 `.g6`。 | `g6 root0` |
 | `G6-9 · <shard_id>` | 同一验收形式，势为 `.g10Sharp`，比较域为 $\Omega\setminus(\Omega_0\cup\Upsilon)$。 | `g10Sharp root0` |
 | `G6-10 · <shard_id>` | 同一验收形式，势为 `.g10SharpSharp`，比较域为 $\Upsilon$。 | `g10SharpSharp root0` |
 | `G6-N · <shard_id>` | 同一验收形式，势为 `.g3`，比较域为 $\Omega^*\setminus\Omega_0$，两个母根分别登记与汇总。 | `g3 root0` 或 `g3 root1` |
 
-[G4 具名分片](执行说明/G4.md#数值优化与交付) · [G6 固定叶盒](执行说明/G6.md#g6-分片优化与交付) · [按势选择策略](执行说明/G6.md#g6-各势的执行策略)
+[G4 具名分片](执行说明/G4.md#数值优化与交付) · [G6 固定叶盒](执行说明/G6.md#分片优化与交付) · [按势选择策略](执行说明/G6.md#各势的执行策略)
 
 **登记与交付。** 复制表中一项，在对应 Issue 和 PR 核对范围、文件和声明。空闲时留言 `claim G4-4 · s=[57/4,59/4]` 之类的登记，附 Lean 文件、完整声明名和直接输入，发布后即可开始。较重范围可按真实工作量继续分批，认领者要交给多人时在原 Issue 先写清各片的范围和覆盖。每份投稿使用独立模块，附证书数据、类型、公理检查和复现命令，在 PR 正文写 `Refs #编号`。只有整项的汇总 PR 使用 `Closes #编号`。 [分片文件分工](CONTRIBUTING.md#并行分片的文件分工) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
 
@@ -147,6 +147,14 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 
 内部批次通过原任务的完整声明汇总。与他人分工时，在同一 Issue 写清各批次的输入、输出和覆盖，并按部分交付命令核验。 [部分交付验收](CONTRIBUTING.md#数值证书)
 
+### G6 计算批次的认领与提交
+
+1. **按目标域和已有定理选范围。** 先查各势的目标域、已合并证明和认领记录。已有覆盖定理给出更小的目标范围时，以该范围为准。G6-10 的 `Coverage.fullDomain_of_four_shards` 已把竞争区归到四个登记路径，只在其中的待完成范围生成证书。对其余各势，优先用已证区域规则处理整批候选。共同祖先盒满足同一排除条件时，证明中复用该整盒结论。其余候选按可接受性继续分割，再为仍需能量下界的盒生成证书。 [G6 各势的执行策略](执行说明/G6.md#各势的执行策略) · [G6-10 覆盖定理](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean)
+2. **按判定方法和重放成本组批。** 同势、同母根下的单条区域判定及其他可重复生成的轻量证书须合领合交。优先把共同路径前缀下适用同一规则的叶盒集中处理。G6-6 的 `g4-root0-0000000` 只用一条 C2-B 指令排除整盒，属于这种交付。单个叶盒本身含有实质性的能量计算、独立的数学证明，或恰好补齐整势覆盖的最后缺口时，可独立投稿。批次大小以实际计算和 CI 重放成本为准。较重的叶盒沿真实子树分批重放，再合回固定根盒。 [C2-B 样本](FivePointEnergy/Tasks/G6/Leaves/g4_root0_0000000.lean) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
+3. **一次登记，一次提交。** 在原 Issue 用一条 `claim 任务编号` 留言登记该批的域版本、母根、母树哈希和完整叶盒 ID 清单，长清单随留言附上。共同路径前缀用于概述，以展开后的精确清单判重。认领新批次前按 ID 与现有认领、PR 和已合并范围核对。每批使用一个 PR 和一个 `Refs #编号`，附证书、Lean 声明和复现命令。更新批次时同步修改原登记及 PR。每个叶盒沿用当前交付声明与 `--slice` 核验，Actions 在同一个工作流中按改动选择本批叶盒。整势汇总核对目标域的最终覆盖。
+
+同一方法生成的证明及复现入口按批组织，覆盖范围按固定编号登记。 [Equational Theories Project 自动证明规范](https://github.com/teorth/equational_theories/blob/main/CONTRIBUTING.md#automated-proofs) · [Busy Beaver Challenge 判定器贡献规范](https://bbchallenge.org/contribute#write-deciders)
+
 ### 初始分片清单
 
 [初始清单](scripts/g6/preliminary-shards-v1.json.gz)由 Lean 的 `preliminaryPartition` 和 `Partition.leafBlock` 生成，两个母根各有 8,192 个初始叶盒。以下命令在项目根目录运行，先列路径，再按上表的势、母根和一个叶路径查询。路径保留前导零。
@@ -156,7 +164,7 @@ python -B -c "import gzip,json; d=json.load(gzip.open('scripts/g6/preliminary-sh
 python -B scripts/g6/shard_manifest.py show g10Sharp root0 1000000
 ~~~
 
-查询示例的登记为 `claim G6-9 · g10Sharp-root0-1000000`。在原 Issue 附交付文件、定理名和查询输出的 `potential_id`、`domain_revision`、`root_id`、`skeleton_hash`、`path` 和精确端点 `bounds`。选择同一势和母根的不同叶盒即可并行，负载按实际能量叶数量、耗时和峰值内存估算。多个开销较小的叶盒可以合领，逐片登记。重片在本叶盒内沿真实子树分批重放，最后合回原根盒。
+查询结果给出 `potential_id`、`domain_revision`、`root_id`、`skeleton_hash`、`path` 和精确端点 `bounds`。批次清单保留每个叶盒的路径和精确端点，交付记录附对应文件和定理名。同势同母根的并行认领使用互不重叠的叶盒集合。
 
 用任务编号和 `shard_id` 查询交付模块及完整定理类型，提交前运行同一命令的验收形式。
 
@@ -167,7 +175,7 @@ python scripts/verify_task.py G6-9 --slice g10Sharp-root0-1000000
 
 示例交付文件为 `FivePointEnergy/Tasks/G6/Leaves/g10Sharp_root0_1000000.lean`。交付时附 `checker_commit` 和 `certificate_hash`。在同名命名空间中定义 `shardRoot`，证明 `leaf_decoded`、`replayed : PackedShardReplay .g10Sharp shardRoot` 和 `proof : StrictOnBlock .g10Sharp shardRoot`。脚本按清单核对 `Partition.leafBlock` 的路径解码、该盒的证书重放与实数严格比较，并检查三个定理的传递公理。
 
-GitHub Actions 依据该 Lean 文件及其子目录中 Lean 模块的改动自动选片。分片 PR 使用原 Issue 的 `Refs #编号`。整势汇总 PR 用 `Partition.forall_of_shards` 验证闭覆盖，再按原编号验收。
+GitHub Actions 依据该 Lean 文件及其子目录中 Lean 模块的改动自动选片。一个批次的 PR 使用原 Issue 的 `Refs #编号`。整势汇总 PR 用 `Partition.forall_of_shards` 验证闭覆盖，再按原编号验收。
 
 母树路径只记子盒编号，二分按左、右，四分按西南、东南、东北、西北。母树更新时同步更新域版本、登记及汇总引用，维护者用 `python -B scripts/g6/shard_manifest.py generate` 从 Lean 生成新清单。哈希使用排序键、无额外空白的 JSON，覆盖当前域版本、母根及完整叶盒清单。 [固定母树实现](FivePointEnergy/G6/Partition.lean) · [样本核验](G6样本核验.md) · [数值基准](G6分级基准.md)
 

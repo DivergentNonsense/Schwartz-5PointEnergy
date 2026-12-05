@@ -325,6 +325,7 @@ def read_activity(known_tasks, pulls):
 G6_BATCHES = "FivePointEnergy/Tasks/G6/Batches"
 HEIGHT_BATCH = f"{G6_BATCHES}/g10SharpSharp_root0_0023131"
 PAIR_BATCH = f"{G6_BATCHES}/g4_root0_0022020"
+CUBIC_REUSE_COMMIT = "6db960f98356f6205a8cd3484caa8b5eff90da67"
 ADOPTED_PROOF_FILES = {
     (178, 174): {
         f"{HEIGHT_BATCH}.lean",
@@ -348,6 +349,20 @@ ADOPTED_PROOF_FILES = {
     ("maintain-g6-coverage-and-claims", 117): {"FivePointEnergy/Tasks/G1/Task_G1_4.lean"},
     ("maintain-g6-coverage-and-claims", 134): {"FivePointEnergy/Tasks/G1/Task_G1_N.lean"},
     ("maintain-g6-coverage-and-claims", 136): {"FivePointEnergy/Tasks/G2/Task_G2_5.lean"},
+    (CUBIC_REUSE_COMMIT, 185): {
+        f"{G6_BATCHES}/g3_root0_1012030.lean",
+        f"{G6_BATCHES}/g3_root0_1012030/Root1012030.lean",
+    },
+    (CUBIC_REUSE_COMMIT, 198): {
+        f"{G6_BATCHES}/g3_root0_1013130.lean",
+        f"{G6_BATCHES}/g3_root0_1013130/Root1013130.lean",
+    },
+    (CUBIC_REUSE_COMMIT, 188): {
+        f"{G6_BATCHES}/g3_root0_1013130/Root1022023.lean",
+    },
+    (CUBIC_REUSE_COMMIT, 194): {
+        f"{G6_BATCHES}/g3_root0_1013130/Root1133032.lean",
+    },
 }
 
 
@@ -425,6 +440,8 @@ def read_contributors(pulls, output, repo, revision):
     adopted_changes = {}
     merged_pulls = [pull for pull in pulls if pull["merged_at"] and pull["base"]["ref"] == "main"]
     by_reference = {pull["number"]: pull["merge_commit_sha"] for pull in merged_pulls}
+    # This first-parent adoption was merged directly. Source PRs own the adapted certificates.
+    by_reference[CUBIC_REUSE_COMMIT] = CUBIC_REUSE_COMMIT
     for pull in merged_pulls:
         head_repo = pull["head"]["repo"]
         if head_repo and head_repo["full_name"].casefold() == REPO.casefold():

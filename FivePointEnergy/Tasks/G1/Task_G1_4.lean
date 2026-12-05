@@ -5,6 +5,8 @@ public import FivePointEnergy.Tasks.G1.Task_G1_3
 public import FivePointEnergy.Tasks.G1.Task_G1_7
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import FivePointEnergy.Tasks.G1.Task_G1_2
+import FivePointEnergy.Tasks.G1.Task_G1_10
 
 /-! # G1-4: the three positive-exponent interpolation statements
 
@@ -56,5 +58,9 @@ theorem case_interpolates (hP : G1_2) (hT : G1_10) (c : Case) :
 theorem proof (hP : G1_2) (hT : G1_10) : G1_4 :=
   ⟨case_interpolates hP hT .low, case_interpolates hP hT .middle,
     case_interpolates hP hT .high⟩
+
+/-- Interpolation on the three positive-exponent intervals. -/
+theorem closedProof : G1_4 :=
+  proof Task_G1_2.proof Task_G1_10.proof
 
 end FivePointEnergy.Tasks.G1.Task_G1_4

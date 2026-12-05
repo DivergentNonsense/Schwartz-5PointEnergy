@@ -8,7 +8,7 @@
 
 **直接依赖**　G1-1 的插值代数、C-2、G1-10 的严格取等。$`G_3,G_5`$ 严格比较可作为显式参数。
 
-**当前状态**　四个简单零点与逐弦下界已闭合。整项负指数插值只以 TumanovMinimum 为前提。 · [#134](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/134) · [Issue #29](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/29)
+**当前状态**　负指数插值已通过验收。正式交付为 `Task_G1_N.closedProof`，调用 G1-10 的二次势极小定理。 [#134](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/134) · [#184](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/184)
 
 **实现策略**　直接导入两个已验收的数值分片，继续证明逐弦下逼近和条件插值。 [数学归约和实现步骤](../执行说明/G1.md#g1-n-numerics)
 

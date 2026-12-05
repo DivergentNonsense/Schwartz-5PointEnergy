@@ -119,6 +119,30 @@ class ChangedDeliveryTests(unittest.TestCase):
             for i, p in ((6, "g4"), (7, "g5Flat"), (8, "g6"), (9, "g10Sharp"))
         })
 
+    def test_shared_pair_features_route_transitive_consumers_only(self):
+        path = "FivePointEnergy/Tasks/G6/PairBatches/PairReplay.lean"
+        selected, support = self.select(path)
+        self.assertTrue({
+            (f"G6-{i}", f"batch-{p}-root0-{root}")
+            for root, potentials in (
+                ("1012020", ((6, "g4"), (7, "g5Flat"), (8, "g6"), (9, "g10Sharp"), ("N", "g3"))),
+                ("1012030", ((8, "g6"), (9, "g10Sharp"))),
+            )
+            for i, p in potentials
+        } <= set(selected))
+        self.assertNotIn(("G6-6", "batch-g4-root0-0022020"), selected)
+        self.assertIn("FivePointEnergy.Tasks.G6.PairBatches.PairReplay", support)
+
+    def test_retired_proof_and_roster_can_be_removed_together(self):
+        stem = "FivePointEnergy/Tasks/G6/Batches/g4_root0_1002222"
+        with TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)):
+            self.assertEqual(self.select(stem + ".json", stem + ".lean"), ([], []))
+            proof = Path(folder) / (stem + ".lean")
+            proof.parent.mkdir(parents=True)
+            proof.touch()
+            with self.assertRaisesRegex(verify.RegistryError, "1002222.json"):
+                self.select(stem + ".json", stem + ".lean")
+
     def test_batch_roster_rejects_retired_paths_and_duplicates(self):
         roster = "FivePointEnergy/Tasks/G6/Batches/g4_root0_0000000.json"
         with TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)):

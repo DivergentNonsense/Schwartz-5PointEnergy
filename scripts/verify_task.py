@@ -31,6 +31,14 @@ SLICE_ROW = re.compile(
 )
 MARKER = re.compile(r"<!--\s*verify-task\s*:\s*(\{.*?\})\s*-->")
 LEAN_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
+G6_SOURCE_DIRECTORIES = (
+    BATCH_DIRECTORY,
+    LEAF_DIRECTORY,
+    "FivePointEnergy/Tasks/G6/PairBatches/",
+)
+LEAN_IMPORT = re.compile(
+    rf"(?m)^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+({LEAN_NAME.pattern})"
+)
 
 
 class RegistryError(ValueError):
@@ -301,6 +309,27 @@ def delivery_source(module: str) -> Path:
     return Path(*module.split(".")).with_suffix(".lean")
 
 
+def affected_g6_sources(paths: set[str]) -> set[str]:
+    """Find batch and individual leaf consumers of changed G6 proof modules."""
+    affected = {path for path in paths if path.startswith(G6_SOURCE_DIRECTORIES) and path.endswith(".lean")}
+    if not affected:
+        return set()
+    consumers: dict[str, set[str]] = {}
+    for directory in G6_SOURCE_DIRECTORIES:
+        for source in (ROOT / directory).rglob("*.lean"):
+            path = source.relative_to(ROOT).as_posix()
+            for module in LEAN_IMPORT.findall(source.read_text(encoding="utf-8-sig")):
+                dependency = delivery_source(module).as_posix()
+                consumers.setdefault(dependency, set()).add(path)
+    pending = list(affected)
+    while pending:
+        dependency = pending.pop()
+        new = consumers.get(dependency, set()) - affected
+        pending.extend(new)
+        affected.update(new)
+    return affected
+
+
 def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str, str | None]], list[str]]:
     """Select registered proofs and changed support modules from git's paths."""
     lines = registry.read_text(encoding="utf-8-sig").splitlines()
@@ -321,19 +350,21 @@ def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str
     )
     selected: dict[tuple[str, str | None], None] = {}
     support: list[str] = []
-    for path in sorted(set(paths)):
+    changes = set(paths)
+    for path in sorted(changes | affected_g6_sources(changes)):
         if path.startswith(BATCH_DIRECTORY) and path.endswith((".lean", ".json")):
             relative = path.removeprefix(BATCH_DIRECTORY)
             stem = relative.split("/", 1)[0]
+            batch = BATCH_DIRECTORY + Path(stem).stem
+            pair = {batch + ".lean", batch + ".json"}
+            if pair <= changes and not any((ROOT / member).exists() for member in pair):
+                continue  # The retired delivery and its roster were removed together.
             key = BATCH_PREFIX + Path(stem).stem.replace("_", "-")
             try:
                 potential = read_batch(ROOT, key).potential
-            except ValueError as error:
+            except (OSError, ValueError) as error:
                 raise RegistryError(str(error)) from error
             selected[(POTENTIALS[potential][0], key)] = None
-            if key == "batch-g4-root0-0022020" and path.endswith(".lean"):
-                for other in ("g5Flat", "g6", "g10Sharp"):
-                    selected[(POTENTIALS[other][0], f"batch-{other}-root0-0022020")] = None
             if "/" in relative and path.endswith(".lean") and (ROOT / path).is_file():
                 support.append(name(path.removesuffix(".lean").replace("/", "."), "changed Lean module"))
             continue

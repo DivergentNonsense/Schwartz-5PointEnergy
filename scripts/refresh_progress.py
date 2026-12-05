@@ -156,13 +156,14 @@ def leaf_slice_progress(repo, revision):
         if required:
             analytic = {(root, path) for root, path in required if covered_analytically(manifest, potential, root, path)}
             certified = {(root, path) for root, path in required if covered_by_certificate(manifest, potential, root)}
-            label = f"根盒覆盖（含解析 {len(analytic)} 盒）" if analytic else "保留叶盒已验收"
-            if certified:
-                label = "整势共用证书覆盖的根盒" if certified == required else f"根盒覆盖（共用证书 {len(certified)} 盒）"
+            certificate_only = (required & (accepted.get(potential, set()) | certified)) - analytic
             counts[task] = {
-                "kind": "leaf", "done": len(required & (accepted.get(potential, set()) | analytic | certified)),
+                "kind": "leaf",
+                "label": "根盒比较已覆盖",
+                "done": len(analytic) + len(certificate_only),
                 "total": len(required),
-                "label": label,
+                "analytic": len(analytic),
+                "certificate": len(certificate_only),
             }
     return counts
 
@@ -341,6 +342,12 @@ ADOPTED_PROOF_FILES = {
         f"{G6_BATCHES}/g6_root0_0022020.lean",
         f"{G6_BATCHES}/g10Sharp_root0_0022020.lean",
     },
+    ("maintain-g6-coverage-and-claims", 181): {
+        f"{G6_BATCHES}/{potential}_root0_1012023.lean" for potential in ("g4", "g6", "g10Sharp")
+    },
+    ("maintain-g6-coverage-and-claims", 117): {"FivePointEnergy/Tasks/G1/Task_G1_4.lean"},
+    ("maintain-g6-coverage-and-claims", 134): {"FivePointEnergy/Tasks/G1/Task_G1_N.lean"},
+    ("maintain-g6-coverage-and-claims", 136): {"FivePointEnergy/Tasks/G2/Task_G2_5.lean"},
 }
 
 
@@ -416,12 +423,16 @@ def read_contributors(pulls, output, repo, revision):
             merged[pull["merge_commit_sha"]] = user
 
     adopted_changes = {}
-    by_number = {pull["number"]: pull["merge_commit_sha"] for pull in pulls
-                 if pull["merged_at"] and pull["base"]["ref"] == "main"}
+    merged_pulls = [pull for pull in pulls if pull["merged_at"] and pull["base"]["ref"] == "main"]
+    by_reference = {pull["number"]: pull["merge_commit_sha"] for pull in merged_pulls}
+    for pull in merged_pulls:
+        head_repo = pull["head"]["repo"]
+        if head_repo and head_repo["full_name"].casefold() == REPO.casefold():
+            by_reference[pull["head"]["ref"]] = pull["merge_commit_sha"]
     for (adaptation, original), paths in ADOPTED_PROOF_FILES.items():
-        if adaptation in by_number and original in by_number:
+        if adaptation in by_reference and original in by_reference:
             for path in paths:
-                adopted_changes.setdefault(path, {})[by_number[adaptation]] = by_number[original]
+                adopted_changes.setdefault(path, {})[by_reference[adaptation]] = by_reference[original]
     counts = retained_lean_lines(repo, revision, adopted_changes)
     direct = counts.keys() - merged.keys()
     delegated = direct & HOST_DELEGATED_COMMITS

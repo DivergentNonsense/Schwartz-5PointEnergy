@@ -11,10 +11,31 @@ from scripts.g6.check_batch import (
     count_lightweight_leaves, pull_request_body,
 )
 from scripts.g6.batch_manifest import parse_batch
-from scripts.g6.shard_manifest import read_manifest, retained_paths
+from scripts.g6.shard_manifest import read_manifest, require_numerical_root, retained_ids, retained_paths, shard_details
 
 
 class BatchSizeTests(unittest.TestCase):
+    def test_analytic_root_is_closed_for_claims_but_old_rosters_can_replay(self):
+        manifest = read_manifest()
+        paths = retained_paths(manifest, "g3", "root1")
+        self.assertEqual(len(paths), 1280)
+        self.assertEqual(retained_ids("g3", "root1"), [])
+        self.assertEqual(len(retained_ids("g3", "root0")), 656)
+        with self.assertRaisesRegex(ValueError, "整根解析"):
+            require_numerical_root("g3", "root1")
+        roster = parse_batch(manifest, f"batch-g3-root1-{paths[0]}",
+                            '{"kind":"region","paths":["' + paths[0] + '"]}')
+        self.assertEqual(roster.paths, [paths[0]])
+
+    def test_competition_roots_keep_decoded_bounds_and_supply_smaller_replay_boxes(self):
+        manifest = read_manifest()
+        self.assertEqual(set(manifest["competition_boxes"]), set(retained_paths(manifest, "g10SharpSharp", "root0")))
+        for path, bounds in manifest["competition_boxes"].items():
+            shard = shard_details("g10SharpSharp", "root0", path)
+            self.assertNotEqual(bounds, shard["bounds"])
+            self.assertEqual(shard["replay_bounds"], bounds)
+            self.assertEqual(bounds[0], ["433/512", "249/256", "0", "0"])
+
     def region(self, potential, root, region):
         return set(retained_paths(read_manifest(), potential, root, region))
 

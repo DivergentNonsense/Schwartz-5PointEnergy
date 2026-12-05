@@ -39,15 +39,18 @@ def canonical_json(value):
 
 def lean_manifest():
     subprocess.run(
-        ["lake", "build", "+FivePointEnergy.Tasks.G6.ReducedCoverage",
-         "+FivePointEnergy.Tasks.G6.Task_G6_10.Coverage", "+Verification.AxiomAudit"],
+        ["lake", "build", "+FivePointEnergy.Tasks.G6.AnalyticBatch",
+         "+FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox", "+Verification.AxiomAudit"],
         cwd=PROJECT, check=True,
     )
     result = subprocess.run(
         ["lake", "env", "lean", "--run", "scripts/g6/ShardLayout.lean"],
         cwd=PROJECT, check=True, capture_output=True, encoding="utf-8",
     )
-    layout = json.loads(result.stdout.splitlines()[-1])
+    return manifest_from_layout(json.loads(result.stdout.splitlines()[-1]))
+
+
+def manifest_from_layout(layout):
     regions = layout["retained_regions"]
     roots = {}
     for root_id, root in layout["roots"].items():
@@ -68,6 +71,9 @@ def lean_manifest():
                        for p, data in POTENTIALS.items()},
         "roots": roots,
         "retained_regions": regions,
+        "analytic_roots": layout["analytic_roots"],
+        "analytic_cutoffs": layout["analytic_cutoffs"],
+        "competition_boxes": layout["competition_boxes"],
     }
 
 
@@ -99,8 +105,21 @@ def retained_paths(manifest, potential, root, region=None):
     return [path for name in regions for path in manifest["retained_regions"][name]]
 
 
+def covered_analytically(manifest, potential, root):
+    return root in manifest.get("analytic_roots", {}).get(potential, ())
+
+
+def require_numerical_root(potential, root):
+    if covered_analytically(read_manifest(), potential, root):
+        raise ValueError(f"{potential}/{root} 已有整根解析证明。G6-N 数值认领使用 g3/root0。")
+
+
 def retained_ids(potential, root, region=None):
-    return [f"{potential}-{root}-{path}" for path in retained_paths(read_manifest(), potential, root, region)]
+    manifest = read_manifest()
+    paths = retained_paths(manifest, potential, root, region)
+    if covered_analytically(manifest, potential, root):
+        return []
+    return [f"{potential}-{root}-{path}" for path in paths]
 
 
 @cache
@@ -138,6 +157,10 @@ def shard_details(potential, root_id, path):
         "path": path,
         "shard_id": shard_id,
         "bounds": root["leaves"][path],
+        "replay_bounds": (manifest["competition_boxes"][path] if potential == "g10SharpSharp"
+                          else root["leaves"][path]),
+        "analytic_cutoff": manifest["analytic_cutoffs"].get(potential),
+        "covered_analytically": covered_analytically(manifest, potential, root_id),
         "candidate_nodes": None,
         "estimated_seconds": None,
         "delivery_file": module.replace(".", "/") + ".lean",
@@ -167,7 +190,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("generate", help="regenerate the portable data from Lean")
     commands.add_parser("check-retained", help="audit the covered domains and compare retained paths with Lean")
-    retained = commands.add_parser("retained", help="list the retained shard IDs or generator inputs")
+    retained = commands.add_parser("retained", help="list numerical candidate IDs, excluding analytically covered roots")
     retained.add_argument("potential", choices=POTENTIALS)
     retained.add_argument("root", choices=ROOT_NAMES)
     retained.add_argument("--region", choices=("A", "B-", "B+", "C-", "C+", "competition"))

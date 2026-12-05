@@ -15,7 +15,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from g6.batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, parse_batch
-from g6.shard_manifest import LEAF_DIRECTORY, MANIFEST, retained_paths
+from g6.shard_manifest import LEAF_DIRECTORY, MANIFEST, covered_analytically, retained_paths
 
 REPO = "Phat-137/Schwartz-5PointEnergy"
 HOST_LOGIN = REPO.split("/", 1)[0]
@@ -163,9 +163,11 @@ def leaf_slice_progress(repo, revision):
         task = entry["task_id"]
         required = {(root, path) for root in entry["root_ids"] for path in retained_paths(manifest, potential, root)}
         if required:
+            analytic = {(root, path) for root, path in required if covered_analytically(manifest, potential, root)}
             counts[task] = {
-                "kind": "leaf", "done": len(required & accepted.get(potential, set())),
-                "total": len(required), "label": "保留叶盒已验收",
+                "kind": "leaf", "done": len(required & (accepted.get(potential, set()) | analytic)),
+                "total": len(required),
+                "label": f"根盒覆盖（含解析 {len(analytic)} 盒）" if analytic else "保留叶盒已验收",
             }
     return counts
 

@@ -55,7 +55,7 @@ python scripts/verify_task.py G5-3
 | G4-1 | 宽矩形的有效性、五类点对重数与轴对称能量公式，及 $\sigma(x,y)=(z,z)$ 保持临界方形。 | G0-1 | 有限几何与代数。核对重数 $1,1,2,2,4$、三角双锥能量、$`c(t,t)=2a(t)`$ 和 $z$ 介于 $x,y$ 之间。复用 `axisEnergy`、`diagonalEnergy`、`diagonalMap` 与 `pyramid_valid_of_pos`。[v4 §§3.5、7.1–7.2](https://arxiv.org/html/2301.05090v4#S7) | [G4_1](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","types":["FivePointEnergy.TaskStatements.G4.G4_1"]} --> |
 | G4-2 | `Contracts.CriticalI`。在 $s\in[14,16]$、$`(x,y)\in I^2`$ 上严格改进非对角构型。 | G4-1、G4-7、C-3 | 用两条连接相对投影点的球面弦及严格凸性取得严格优势。将另八条弦的能量差归并为指数和，用 G4-7 的基本指数符号和距离次序处理最大底数并应用变号界。用连续性覆盖边界，核验对角线上取等。[v4 §7.1，Lemmas 7.1–7.4](https://arxiv.org/html/2301.05090v4#S7.SS1) | [G4_2](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","types":["FivePointEnergy.TaskStatements.G4.G4_2"]} --> |
 | G4-3 | 空间二阶导数的上、下界，含 C31。 | G4-1 | C31 的三个严格正性与 C3 的两个纯二阶导数绝对值界已合入 `Task_G4_3.proof`。上界证明在 $s=14$ 分段估计实幂，覆盖整个闭域。G4-4 可调用纯二阶界，G4-6 可调用 C31 正性。 [#75](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/75) · [#80](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/80) · [整项结论](FivePointEnergy/Tasks/G4/Task_G4_3.lean) · [v4 §7.3](https://arxiv.org/html/2301.05090v4#S7.SS3) | [G4_3](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","types":["FivePointEnergy.TaskStatements.G4.G4_3"]} --> |
-| G4-4 | Critical II 的第一段，证明 $[13,15]$ 上全宽矩形的能量差严格为正。 | G4-3、G4-8、C-2 | 建立共用的三维闭盒覆盖及顶点余项 $\lvert J\rvert^2/512+\ell(Q)^2$。逐叶核证八个顶点的能量差下界严格超过余项，覆盖 $s=13,15$ 和宽矩形的所有边界。配套 `Proof.java`、`EnergyTest.java` 提供候选。[v4 §7.2](https://arxiv.org/html/2301.05090v4#S7.SS2) 上段指数区间 [59/4, 15] 已验收。现行证书直接核验 2376 个闭叶，通过坐标交换覆盖左上子域并保留 s = 15。严格比较以 BoxResults 为输入。 · [#89](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/89) | [G4_4](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","types":["FivePointEnergy.TaskStatements.G4.G4_4"]} --> |
+| G4-4 | Critical II 的第一段，证明 $[13,15]$ 上全宽矩形的能量差严格为正。 | G4-3、G4-8、C-2 | 建立共用的三维闭盒覆盖及顶点余项 $\lvert J\rvert^2/512+\ell(Q)^2$。在临界小方形上调用 CentralExponent.positive，用 s=15 端面覆盖整个指数段；其余需要三维核验的闭盒逐叶证明八个顶点的严格余量，覆盖 $s=13,15$ 和宽矩形的所有边界。配套 `Proof.java`、`EnergyTest.java` 提供候选。[v4 §7.2](https://arxiv.org/html/2301.05090v4#S7.SS2) 上段指数区间 [59/4, 15] 已验收。现行证书直接核验 2376 个闭叶，通过坐标交换覆盖左上子域并保留 s = 15。严格比较以 BoxResults 为输入。 · [#89](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/89) | [G4_4](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","types":["FivePointEnergy.TaskStatements.G4.G4_4"]} --> |
 | G4-5 | 在整个 $[15,s_+]\times I$ 核证 $\partial_sD<0$，对应 `Contracts.EndgameNumericalCertificate` 的第一项。 | G4-1、C-2 | 实幂与对数的二维闭盒证书。用 $\partial_s(q^{s/2})=\tfrac12 q^{s/2}\log q$，核对定向界和每个边面。原文 HTML 式 (105) 的统一数值上界在 $s=15,t=55/64$ 处失效，直接认证严格负号。可使用 $8\times8$ 格候选。[v4 §7.3](https://arxiv.org/html/2301.05090v4#S7.SS3) | [G4_5](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","types":["FivePointEnergy.TaskStatements.G4.G4_5"]} --> |
 | G4-6 | `Contracts.CriticalIII`。对角线极小点唯一，最小值连续且严格递减，临界点唯一，临界后有固定见证。 | G4-1 的对角能量公式、G4-3 和 G4-8 的二阶界、G4-4 的 $s=15$ 面、G4-5、G4-10 | 整项已验收。由对角弦长公式直接证明严格凸性，接入 $s=15$ 的严格比较及右端见证，得到闭合的 `Task_G4_6.closedProof`。 [#145](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/145) · [#38](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/38) · [v4 Theorem 3.10](https://arxiv.org/html/2301.05090v4#S3.SS5) · [v4 §7.3](https://arxiv.org/html/2301.05090v4#S7.SS3) | [G4_6](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","declaration":"FivePointEnergy.Tasks.G4.Task_G4_6.closedProof","types":["FivePointEnergy.TaskStatements.G4.G4_6"]} --> |
 | G4-7 | Critical I 在基本指数 $s=2,14,16$ 下的有理分子符号与所用距离次序。 | G4-1 | 用均值与平方偏差直接证明低阶及距序，分离 $H_{14},H_{16}$ 的有理余量。C-1 提供备选正支配证明。 [优化推导](执行说明/G4.md#g4-7-单变量有理证书)保留内点严格符号及在闭域使用的弱符号，供 G4-2 用于连续性与指数和推导。[v4 §7.1，Lemmas 7.2–7.3](https://arxiv.org/html/2301.05090v4#S7.SS1) 已验收 Critical I 的整数指数能量和距序比较，包含 s = 14、16 的有理证书。闭合的 G4_7 可供 G4-2 调用。 · [#124](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/124) | [G4_7](FivePointEnergy/TaskStatements/G4.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G4","types":["FivePointEnergy.TaskStatements.G4.G4_7"]} --> |
@@ -81,7 +81,7 @@ python scripts/verify_task.py G5-3
 | C-3 | **已完成。** 指数和 $\sum_i c_i b_i^s$ 的变号次数上界，供 G4-2 使用。 | Mathlib 的连续性与多项式 Descartes 法则 | 公共定理已实现，输入非递减正底数和非零系数，允许底数相等。有序样点上的严格变号经公共底数近似转成多项式正根，再应用 Descartes 法则。[Lean 指数和变号](FivePointEnergy/Shared/ExponentialSignChanges.lean) · [v4 Lemma 2.5](https://arxiv.org/html/2301.05090v4#S2.SS6.SSS4) | [已有证明](FivePointEnergy/Shared/ExponentialSignChanges.lean) <!-- verify-task: {"checks":[{"module":"FivePointEnergy.Shared.ExponentialSignChanges","declaration":"FivePointEnergy.exponentialSum_signChanges_le"}]} --> |
 | G0-N | $G_3$ 的归一化包含。对 $E_{G_3}(X)\le51$ 取得 $\Omega^*$ 的代表，其中首坐标上界为 $4$。 | G0-1、G0-2 的通用规范化 | 补充几何与有限比较。用四点 $G_3$ 下界 $128/9$ 及北极项控制 $3/2,4$ 两个阈值，核对等号及域的闭开条件。[v4 §3.7](https://arxiv.org/html/2301.05090v4#S3.SS7) 三次势能量不高于三角双锥的有效构型可归一到扩大区域。闭合的 G0_N 已通过验收，供 G0-N-A 组装调用。 · [#112](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/112) | [G0_N](FivePointEnergy/TaskStatements/G0.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G0","types":["FivePointEnergy.TaskStatements.G0.G0_N"]} --> |
 | G2-N | $`\Omega_0\setminus\{\xi_0\}`$ 上的严格 $G_3$ 局部比较。 | G2-1 的点对公式、G2-4 的导数工具、G2-5 的闭立方体到局部区域传递 | 整项已验收。使用 $\mathbb Z[\sqrt 3]$ 核证中心 Hessian 和三、四阶偏导界，结合整盒的五阶偏导界推出严格比较。 [#142](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/142) · [v4 §3.7、§5](https://arxiv.org/html/2301.05090v4#S3.SS7) | [G2_N](FivePointEnergy/TaskStatements/G2.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G2","types":["FivePointEnergy.TaskStatements.G2.G2_N"]} --> |
-| G6-N | $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。 | 已有的 $\Omega^*$ 定义（G0-N 共用）、G6-4 的参数化检查 | 两个母根 $[0,2]\times([-2,2]^2)^3$ 和 $[2,4]\times([-2,2]^2)^3$，作者记录分别为 $`16\,646\,301`$ 和 $`1\,132\,513`$ 块。核证公共面、放宽的首坐标范围和两根联合覆盖。按 G6 的闭子树格式登记。[v4 Theorem 3.15](https://arxiv.org/html/2301.05090v4#S3.SS7) · [v4 §§10.3、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) 保留根盒已验收 64/1936，全域比较待汇总。 [#155](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/155) · [#160](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/160) · [#161](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/161) · [#162](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/162) · 旧初筛共验收 501 盒，见历史批次 [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141)。 | [FullDomainComparison .g3](FivePointEnergy/TaskStatements/G6.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G6","types":["FivePointEnergy.TaskStatements.G6.FullDomainComparison .g3"]} --> |
+| G6-N | $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。 | 已有的 $\Omega^*$ 定义（G0-N 共用）、G6-4 的参数化检查 | 两个母根 $[0,2]\times([-2,2]^2)^3$ 和 $[2,4]\times([-2,2]^2)^3$，作者记录分别为 $`16\,646\,301`$ 和 $`1\,132\,513`$ 块。核证公共面、放宽的首坐标范围和两根联合覆盖。普通母根按 G6 的闭子树格式登记。[v4 Theorem 3.15](https://arxiv.org/html/2301.05090v4#S3.SS7) · [v4 §§10.3、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) 扩展母根的 1280 盒由解析定理覆盖，其中 32 盒已有批次证书。普通母根已交付 32/656，剩余 624 盒。全域比较待汇总。 [#155](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/155) · [#160](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/160) · [#161](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/161) · [#162](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/162) · 旧初筛共验收 501 盒，见历史批次 [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141)。 | [FullDomainComparison .g3](FivePointEnergy/TaskStatements/G6.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G6","types":["FivePointEnergy.TaskStatements.G6.FullDomainComparison .g3"]} --> |
 | G1-N | 负指数 $(-2,0)$ 的逐弦下逼近和条件性能量插值，用于 Theorem 3.14。 | G1-1 的插值代数、C-2、G1-10 的严格取等。$`G_3,G_5`$ 严格比较可作为显式参数。 | 主要分析证明。按 2016 v3 Case 4 从五列插值重建 $\Gamma_s(0)$，验证 $H=\Gamma_s/R_s-1$ 的近零行为、$`H'(2)<0`$ 与四个零点。验收负指数的反号、正距离和开区间两端。[2016 v3 Lemma 2.1.1(4)、§§6.1、6.5](https://arxiv.org/pdf/1610.03303v3) · [v4 Theorem 3.14](https://arxiv.org/html/2301.05090v4#S3.SS7) 已验收五条匹配方程及条件能量比较。四个简单零点与逐弦下界已闭合。整项负指数插值只以 TumanovMinimum 为前提。 · [#134](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/134) · [#88](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/88) | [G1_N](FivePointEnergy/TaskStatements/G1.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G1","types":["FivePointEnergy.TaskStatements.G1.G1_N"],"conditional_types":["FivePointEnergy.Contracts.TumanovMinimum → FivePointEnergy.TaskStatements.G1.G1_N"]} --> |
 | G0-N-A | v4 Theorem 1.2 及 Theorem 1.3 中全局极小的辅助势汇总。 | G0-N、G2-N、G6-N、G1-N、G0-4 的辅助势比较、G1-10 | 定理组装。先合成 $G_3$ 的全局唯一极小，再把 $G_2,G_3,G_5$ 的严格比较代入负指数插值。核对互异、等距唯一性和 $s=-1$ 回归点。汇总 $G_2,\ldots,G_6$ 的结论。[v4 Theorems 1.2–1.3、§3.7](https://arxiv.org/html/2301.05090v4#S1.SS2) 整项条件组装已验收，以 G0-N、G2-N、G6-N、G1-N、TumanovMinimum 和 AuxiliaryComparisons 为输入。 · [#87](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/87) | [G0_N_A](FivePointEnergy/TaskStatements/G0.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G0","types":["FivePointEnergy.TaskStatements.G0.G0_N_A"]} --> |
 | G0-P | 对每个整数 $k\ge7$ 构造 $G_k$ 能量低于三角双锥的显式竞争构型。 | G0-1 | 数学估计与有限算术。取北极与纬度 $z=-1/k$ 上的四个正方形顶点。验收构型有效性、$`k=7,8,9`$ 三项有理比较和 $k\ge10$ 的统一指数函数估计。[v4 Theorem 1.3](https://arxiv.org/html/2301.05090v4#S1.SS2) · [v4 §3.7](https://arxiv.org/html/2301.05090v4#S3.SS7) | [G0_P](FivePointEnergy/TaskStatements/G0.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G0","types":["FivePointEnergy.TaskStatements.G0.G0_P"]} --> |
@@ -114,7 +114,7 @@ G6-10 已用竞争区的坐标约束，将整项目标归到四条固定母树�
 
 ### 剩余大型数值任务的认领大块
 
-本表按 `main` 的已合并证明划分 **8 项、27 个待闭合的大块**，其中 G6 为 6 项、21 块。已有整项认领或在审 PR 覆盖的范围沿用其登记。在原 Issue 用下表的范围查重。同一大块内部的子区间、网格叶和系数表随证书重放，最后合成这一大块的 Lean 结论。
+本表按 `main` 的已合并证明划分 **8 项、25 个待闭合的大块**，其中 G6 为 6 项、19 块。这里按证明的交付单位计数，包含已经登记且正在实现的范围。已有整项认领或在审 PR 覆盖的范围沿用其登记。在原 Issue 用下表的范围查重。同一大块内部的子区间、网格叶和系数表随证书重放，最后合成这一大块的 Lean 结论。
 
 #### 插值、中心导数和对称能量比较
 
@@ -122,23 +122,23 @@ G6-10 已用竞争区的坐标约束，将整项目标归到四条固定母树�
 
 | 任务 | 大块数 | 代表范围与覆盖 | 每块的 Lean 交付 |
 | --- | ---: | --- | --- |
-| `G2-2` | 4 | 按 `.g4`、`.g5Flat`、`.g6`、`.scaledG10Sharp` 各领取一个完整的中心二阶证书。每块覆盖整个 $7\times7$ 中心 Hessian 和所有非零方向。通过混合偏导交换由上三角补齐下三角，混合势复用基势矩阵，保留平坦五次势负项与高阶势的 $1/32$ 缩放。 [执行说明](执行说明/G2.md#g2-2-numerics) | 对每个固定势 $a$ 同时交付 `G2_2.exactEntries` 和 `G2_2.positiveMargin` 对 $a$ 的特化，前者给出 $A+B\sqrt3$ 的全部原坐标项，后者给出 $H_a-39I$ 正定。四块汇成 `Task_G2_2.proof : G2_2`。 [题面](FivePointEnergy/TaskStatements/G2.lean) |
-| `G4-4` | 2 | ① $[13,57/4]$。② $[57/4,59/4]$。两块的结论各覆盖完整宽方形 $Q_0=[43/64,1]^2$ 和闭指数端点；用已证的 `Task_G4_1.axisEnergy_symm` 从 $x\le y$ 的代表域传递到镜像域。跨对角线的证书盒须保留闭覆盖，顶点可共用交换后的幂界。已合并的上段 [59/4,15] 可直接调用 `UpperExponent.proof`，其对称覆盖及共享幂表可用于这两块。 [现行上段证明](FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent.lean) | `Task_G4_4.LowerExponent.proof : Numerics.G4.LowerExponent` 和 `Task_G4_4.MiddleExponent.proof : Numerics.G4.MiddleExponent`。两块以 `BoxResults` 为输入，同已验收上段用 `g4_4_of_slices` 汇为 `G4_4`。 [分片题面](FivePointEnergy/TaskStatements/Numerics/G4.lean) |
+| `G2-2` | 4 | 按 `.g4`、`.g5Flat`、`.g6`、`.scaledG10Sharp` 组织四份中心二阶证书。tu10ng 已在 [#86](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/86) 登记整项和有理 LDLᵀ 路线。每块覆盖整个 $7\times7$ 中心 Hessian 和所有非零方向。通过混合偏导交换由上三角补齐下三角，混合势复用基势矩阵，保留平坦五次势负项与高阶势的 $1/32$ 缩放。 [执行说明](执行说明/G2.md#g2-2-numerics) | 对每个固定势 $a$ 同时交付 `G2_2.exactEntries` 和 `G2_2.positiveMargin` 对 $a$ 的特化，前者给出 $A+B\sqrt3$ 的全部原坐标项，后者给出 $H_a-39I$ 正定。四块汇成 `Task_G2_2.proof : G2_2`。 [题面](FivePointEnergy/TaskStatements/G2.lean) |
+| `G4-4` | 2 | ① $[13,57/4]$。② $[57/4,59/4]$。在 [#28](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/28) 已分别由 txia36079-bot、cmdpig 登记。两位直接调用 [CentralExponent.positive](FivePointEnergy/Tasks/G4/Task_G4_4/CentralExponent.lean) 覆盖两段内的临界小方形，含边界。其他单调区的试验及接入方法见[执行说明](执行说明/G4.md#g4-4-指数端面归约)。两块的结论各覆盖完整宽方形 $Q_0=[43/64,1]^2$ 和闭指数端点；用已证的 `Task_G4_1.axisEnergy_symm` 从 $x\le y$ 的代表域传递到镜像域。跨对角线的证书盒须保留闭覆盖，顶点可共用交换后的幂界。已合并的上段 [59/4,15] 可直接调用 `UpperExponent.proof`，其对称覆盖及共享幂表可用于这两块。 [现行上段证明](FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent.lean) | `Task_G4_4.LowerExponent.proof : Numerics.G4.LowerExponent` 和 `Task_G4_4.MiddleExponent.proof : Numerics.G4.MiddleExponent`。两块以 `BoxResults` 为输入，同已验收上段用 `g4_4_of_slices` 汇为 `G4_4`。 [分片题面](FivePointEnergy/TaskStatements/Numerics/G4.lean) |
 
 #### G6 的闭域计算
 
 记 $x_0=p_{00}$、$y_j=p_{j1}$。对普通目标域及三次势的扩展域，使用 `omega`、`omegaStar` 已有的约束 $y_1\le y_2\le y_3$、$0\le y_2$ 和 $\|p_j\|\le x_0$（$j=1,2,3$）。当 $x_0\le1$，后三个点可用坐标在 $[-1,1]$ 的闭单位方形覆盖。其余分支只保留纵区间下端非递减的路径。具体取 $y_1\le0$ 时的闭高度带 $[-2,-1],[-1,0]$，及非负高度的闭带 $[0,1],[1,2]$。在整数分界处按同一单调规则选闭带，$y_1=0$ 的下侧分支取 $[-1,0]$、上侧分支取 $[0,1]$，故共享面仍被覆盖。各点的横坐标均按固定母树闭区间选择。 [普通与扩展域](FivePointEnergy/Geometry/ExtendedRegion.lean) · [固定母树](FivePointEnergy/G6/Partition.lean)
 
-按 Lean 导出的保留清单统计，六势共保留 **4,564 个固定候选叶盒**，其中 G6-10 用已证覆盖保留四盒。各块内部仍先试已证 C1、C2、适用的 C3，再为其余闭子树生成能量证书。已验收的 `ReducedCoverage.Region.covers` 将每个实际目标点映入保留闭盒。`retained_on_both_roots` 核对三次势在 $x_0=2$ 的共有面。`strictOnBlock_of_retained` 汇合每块的 `RetainedComparisons`，`fullDomain_of_blocks` 或 `fullDomain_of_retained` 汇成整势比较，G6-5 用 `calculation_of_retained` 接入五势总结果。 [已证覆盖与汇总](FivePointEnergy/Tasks/G6/ReducedCoverage.lean)
+按 Lean 导出的保留清单统计，固定母树共含 **4564 个保留根盒**。三次势的扩展母根由一个解析定理覆盖 1280 盒，其余 **3284 盒**采用数值交付（含已经提交的盒），其中 G6-10 用已证覆盖保留四盒。五势先对首坐标使用[已证截断](执行说明/G6.md#五个势的首坐标截断)，双锐势从[竞争区的计算盒](执行说明/G6.md#竞争区的计算盒)起算。剩余节点使用适用的 C1、C2、C3 与数值能量叶。已验收的 `ReducedCoverage.Region.covers` 将每个实际目标点映入保留闭盒。`retained_on_both_roots` 核对三次势在 $x_0=2$ 的共有面。`strictOnBlock_of_retained` 汇合每块的 `RetainedComparisons`，`fullDomain_of_blocks` 或 `fullDomain_of_retained` 汇成整势比较，G6-5 用 `calculation_of_retained` 接入五势总结果。 [已证覆盖与汇总](FivePointEnergy/Tasks/G6/ReducedCoverage.lean)
 
 轻量叶盒成批交付，每批的 `BatchComparison` 给出所列路径的解码等式和 `StrictOnBlock`。独立重计算沿用单片的 `leaf_decoded`、`replayed` 和 `proof`。 [叶盒与整势题面](FivePointEnergy/TaskStatements/G6.lean) · [单片验收](#保留分片清单)
 
-新证书一律从 `retained` 输出选择，按原 Issue 的精确叶盒 ID 查重。整势汇总只接入保留路径的严格比较。下列命令分别核对裁剪覆盖的传递公理及全部保留路径，和列出指定范围的新证书候选。
+新证书一律从 `retained` 输出选择，按原 Issue 的精确叶盒 ID 查重。整势汇总接入解析覆盖和其余保留路径的严格比较。下列命令分别核对裁剪覆盖的传递公理及全部保留路径，和列出指定范围的新证书候选。
 
 ~~~sh
 python -B scripts/g6/shard_manifest.py check-retained
 python -B scripts/g6/shard_manifest.py retained g4 root0 --region A
-python -B scripts/g6/shard_manifest.py retained g3 root1 --region C+
+python -B scripts/g6/shard_manifest.py retained g3 root0 --region B+
 python -B scripts/g6/shard_manifest.py retained g10SharpSharp root0
 ~~~
 
@@ -149,8 +149,8 @@ python -B scripts/g6/shard_manifest.py retained g10SharpSharp root0
 | A | `root0`，$0\le x_0\le1$，交该势的实际目标域 | 首位 `0`；后三个分量用 $[-1,1]^2$ 内的单位方形且 $y_2,y_3$ 用 $[0,1]$，16 盒 | `StrictOnBlock p (xChild initial false)` |
 | B− | `root0`，$1\le x_0\le2$、$y_1\le0$，交实际目标域 | 首位 `1`；第一个方形分量用负侧闭带，后两个用非负闭带，纵带按次序选，384 盒 | `StrictOnBlock p (replace (xChild initial true) 1 (rect 1 (-2) 2 (-2) 0))` |
 | B+ | `root0`，$1\le x_0\le2$、$0\le y_1$，交实际目标域 | 首位 `1`；三个方形分量均用非负闭带且纵带按次序选，256 盒 | `StrictOnBlock p (replace (xChild initial true) 1 (rect 1 (-2) 2 0 2))` |
-| C− | `root1`，$2\le x_0\le4$、$y_1\le0$，交三次势的实际目标域 | 首位 `0` 或 `1`，选带同 B−，768 盒 | `StrictOnBlock .g3 (replace extendedInitial 1 (rect 1 (-2) 2 (-2) 0))` |
-| C+ | `root1`，$2\le x_0\le4$、$0\le y_1$，交三次势的实际目标域 | 首位 `0` 或 `1`，选带同 B+，512 盒 | `StrictOnBlock .g3 (replace extendedInitial 1 (rect 1 (-2) 2 0 2))` |
+| C− | `root1`，$2\le x_0\le4$、$y_1\le0$，交三次势的实际目标域 | 首位 `0` 或 `1`，选带同 B−，768 盒，整根解析已覆盖 | `StrictOnBlock .g3 (replace extendedInitial 1 (rect 1 (-2) 2 (-2) 0))` |
+| C+ | `root1`，$2\le x_0\le4$、$0\le y_1$，交三次势的实际目标域 | 首位 `0` 或 `1`，选带同 B+，512 盒，整根解析已覆盖 | `StrictOnBlock .g3 (replace extendedInitial 1 (rect 1 (-2) 2 0 2))` |
 
 | 任务 | 大块数 | 实际目标域与认领区 | 整势 Lean 交付 |
 | --- | ---: | --- | --- |
@@ -159,7 +159,7 @@ python -B scripts/g6/shard_manifest.py retained g10SharpSharp root0
 | `G6-8` | 3 | A、B−、B+，在 $\Omega\setminus\Omega_0$ 内，标识 `g6 root0`。 | 三条 `StrictOnBlock .g6` 汇成 `Task_G6_8.proof : FullDomainComparison .g6`。 |
 | `G6-9` | 3 | A、B−、B+，在 $\Omega\setminus(\Omega_0\cup\Upsilon)$ 内，标识 `g10Sharp root0`。对竞争区用已证的 C3 包含判定。 | 三条 `StrictOnBlock .g10Sharp` 汇成 `Task_G6_9.proof : FullDomainComparison .g10Sharp`。 |
 | `G6-10` | 4 | `root0` 的 `0023120`、`0023131`、`0133120`、`0133131` 各一块，分别是 $x_1$、$x_3$ 的非正与非负、双非正、双非负、非负与非正闭半域与 $\Upsilon$ 的交。沿用已合并的 `upsilon_covered`，公共面由闭盒承接。 | 每块一条 `StrictOnBlock .g10SharpSharp (Coverage.shardRoot east₁ east₃)`，用 `Coverage.fullDomain_of_four_shards` 汇成 `Task_G6_10.proof : FullDomainComparison .g10SharpSharp`。 [覆盖及汇总](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean) |
-| `G6-N` | 5 | `g3 root0` 的 A、B−、B+ 和 `g3 root1` 的 C−、C+，目标为 $\Omega^*\setminus\Omega_0$。两根在 $x_0=2$ 的公共面都使用闭区间。 | 五条 `StrictOnBlock .g3` 汇成 `Task_G6_N.proof : FullDomainComparison .g3`，供 G0-N-A 调用。 |
+| `G6-N` | 3 | 只登记 `g3 root0` 的 A、B−、B+。C−、C+ 连同公共面均由扩展根定理覆盖。普通盒内可直接对首坐标下端至少为 19/10 的闭子盒引用解析定理。 | 三个普通区域的 `RetainedComparisons` 经 `CubicTail.fullDomain_g3_of_ordinary_retained` 得到 `FullDomainComparison .g3`。 [证明](FivePointEnergy/Tasks/G6/CubicTail.lean) · [登记](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116) |
 
 G1-2、G1-7、G2-3、G2-6、G2-N、G4-3、G4-5、G4-7、G4-8、G4-10 的证书已经合并，G3 原数值片已由解析证明承接。G1-N 的数值证书、根数和逐弦下界已经合并，`G1_N` 的条件组装只等待 `TumanovMinimum`。G2-5 的整项条件证明等待 G2-2 和 `TumanovMinimum`。G4-6 的严格凸性与临界指数已闭合。G4-9 的两侧证书已合并，整项汇总等待 G4-4。能量叶直接调用已闭合的 `Task_G5_3.proof` 作为公共实数下界。G6-4 已闭合的重放正确性和 G6-5 的 `calculation_of_comparisons` 供上述计算块复用。 [策略及完成记录](docs/Schwartz五点能量相变_数值证明策略调整.md) · [G5 汇总](FivePointEnergy/TaskStatements/G5Aggregation.lean)
 
@@ -192,7 +192,7 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 | `G6-8 · <shard_id>` | 同一验收形式，势为 `.g6`。 | `g6 root0` |
 | `G6-9 · <shard_id>` | 同一验收形式，势为 `.g10Sharp`，比较域为 $\Omega\setminus(\Omega_0\cup\Upsilon)$。 | `g10Sharp root0` |
 | `G6-10 · <shard_id>` | 登记四个目标叶盒路径 `0023120`、`0023131`、`0133120`、`0133131`，使用相同验收形式，势为 `.g10SharpSharp`，比较域为 $\Upsilon$。 | `g10SharpSharp root0` |
-| `G6-N · <shard_id>` | 同一验收形式，势为 `.g3`，比较域为 $\Omega^*\setminus\Omega_0$，两个母根分别登记与汇总。 | `g3 root0` 或 `g3 root1` |
+| `G6-N · <shard_id>` | 普通母根中尚待交付的闭盒，结论为本盒与扩展目标域交集上的严格比较。扩展母根采用整根解析定理。 | `g3 root0` |
 
 [G4 具名分片](执行说明/G4.md#数值优化与交付) · [G6 固定叶盒](执行说明/G6.md#分片优化与交付) · [按势选择策略](执行说明/G6.md#各势的执行策略)
 
@@ -228,7 +228,7 @@ GitHub Actions 的 `G6 batch size` 按势和母根读取 PR 新增或修改的�
 
 ### 保留分片清单
 
-[保留清单](scripts/g6/retained-shards-v1.json.gz)直接从 Lean 的 `Region.retains` 与 G6-10 的四盒路径导出，并用 `Partition.leafBlock` 计算精确端点。认领、外部生成程序、本地验收和 CI 共用这份清单。清单以外的旧初筛证书见 Git 历史，采用新版保留范围登记和计算。
+[保留清单](scripts/g6/retained-shards-v1.json.gz)直接从 Lean 的 `Region.retains` 与 G6-10 的四盒路径导出，并用 `Partition.leafBlock` 计算精确端点。清单中的 `analytic_roots` 对应整根解析定理，`analytic_cutoffs` 对应五种势的首坐标截断，`competition_boxes` 给出四个双锐势计算盒的精确端点。认领命令和生成器据此选择数值范围，历史批次仍可单独重放。清单以外的旧初筛证书见 Git 历史，采用新版保留范围登记和计算。
 
 ~~~sh
 python -B scripts/g6/shard_manifest.py retained g10Sharp root0 --region A
@@ -236,7 +236,7 @@ python -B scripts/g6/shard_manifest.py retained g10Sharp root0 --region A --json
 python -B scripts/g6/shard_manifest.py show g10Sharp root0 0022020
 ~~~
 
-保留路径使用完整数字串和前导零。JSON 输出携带精确有理端点、域版本、母树哈希、交付声明和单片命令，可直接作为外部搜索程序的根盒输入。外部程序只为认领清单中的根盒输出候选；Lean 重新解码并验证证书。
+保留路径使用完整数字串和前导零。JSON 的 `bounds` 是路径解码得到的原根，`replay_bounds` 是批次生成器实际使用的盒，`analytic_cutoff` 给出适用的首坐标阈值。查询输出还携带域版本、母树哈希、交付声明和单片命令，可直接作为外部搜索程序的根盒输入。外部程序只为认领清单中的根盒输出候选；Lean 重新解码并验证证书。
 
 #### 批次文件与声明
 

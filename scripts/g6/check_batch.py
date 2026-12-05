@@ -13,7 +13,7 @@ import sys
 from .batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, read_batch
 from .shard_manifest import (
     LEAF_DIRECTORY, POTENTIALS, PROJECT, REGIONS, SHARD_ID, read_manifest,
-    retained_paths, retained_path_set,
+    require_numerical_root, retained_paths, retained_path_set,
 )
 
 LIGHTWEIGHT_BATCH_SIZE = 256
@@ -148,9 +148,15 @@ def pull_request_body() -> str:
 
 def main() -> None:
     paths = sys.stdin.buffer.read().decode("utf-8", errors="surrogateescape").split("\0")
-    if count_lightweight_leaves(PROJECT, paths):
-        sys.exit("单条区域指令请用共用检查器和批次清单交付。见 TASKS.md 的 G6 批次规则。")
     try:
+        for path in paths:
+            directory = next((d for d in (LEAF_DIRECTORY, BATCH_DIRECTORY) if path.startswith(d)), None)
+            if directory:
+                component = path[len(directory):].split("/", 1)[0].split(".", 1)[0]
+                if match := SHARD_ID.fullmatch(component.replace("_", "-")):
+                    require_numerical_root(*match.groups()[:2])
+        if count_lightweight_leaves(PROJECT, paths):
+            sys.exit("单条区域指令请用共用检查器和批次清单交付。见 TASKS.md 的 G6 批次规则。")
         batches = collect_batches(PROJECT, paths)
     except (OSError, ValueError) as error:
         sys.exit(str(error))

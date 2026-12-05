@@ -1,6 +1,10 @@
 import FivePointEnergy
 import FivePointEnergy.TaskStatements.G5Aggregation
 import FivePointEnergy.G6.EnergyLeafSamples
+import FivePointEnergy.Tasks.G6.CubicTail
+import FivePointEnergy.Tasks.G6.AnalyticBatch
+import FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox
+import FivePointEnergy.Tasks.G4.Task_G4_4.CentralExponent
 import Verification.AxiomAudit
 
 /-! Audit the project's public proofs, checked samples, and conditional assembly results. -/
@@ -61,3 +65,17 @@ import Verification.AxiomAudit
   FivePointEnergy.TaskStatements.G6.reference_supplementaryEnergyCushions
   FivePointEnergy.TaskStatements.G6.reference_supplementaryEnergyLeaves
   FivePointEnergy.TaskStatements.G6.sampleG5FlatNegativePair
+
+  FivePointEnergy.Tasks.G6.CubicTail.energy_G3_gt_tbp_of_x
+  FivePointEnergy.Tasks.G6.CubicTail.strictOnBlock_g3_of_x
+  FivePointEnergy.Tasks.G6.CubicTail.strictOnBlock_g3_extendedInitial
+  FivePointEnergy.Tasks.G6.CubicTail.fullDomain_g3_of_ordinary_retained
+  FivePointEnergy.Tasks.G6.PairTangent.strictOnBlock_g4_of_x
+  FivePointEnergy.Tasks.G6.PairTangent.strictOnBlock_g5Flat_of_x
+  FivePointEnergy.Tasks.G6.PairTangent.strictOnBlock_g6_of_x
+  FivePointEnergy.Tasks.G6.PairTangent.strictOnBlock_g10Sharp_of_x
+  FivePointEnergy.Tasks.G6.PairTangent.strictOnBlock_of_below
+  FivePointEnergy.Tasks.G6.AnalyticBatch.comparison_of_packed
+  FivePointEnergy.Tasks.G6.AnalyticBatch.checkPacked_sound
+  FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox.comparison_of_packed
+  FivePointEnergy.Tasks.G4.Task_G4_4.CentralExponent.positive

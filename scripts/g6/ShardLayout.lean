@@ -1,6 +1,7 @@
 import Lean.Data.Json
-import FivePointEnergy.Tasks.G6.ReducedCoverage
-import FivePointEnergy.Tasks.G6.Task_G6_10.Coverage
+import FivePointEnergy.Tasks.G6.AnalyticBatch
+import FivePointEnergy.Tasks.G6.CubicTail
+import FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox
 import Verification.AxiomAudit
 
 open Lean FivePointEnergy.G6
@@ -8,6 +9,10 @@ open FivePointEnergy.Tasks.G6.ReducedCoverage
 open FivePointEnergy.Tasks.G6.Task_G6_10.Coverage (shardPath)
 
 #audit_axioms
+  FivePointEnergy.Tasks.G6.AnalyticBatch.comparison_of_packed
+  FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox.comparison_of_packed
+  FivePointEnergy.Tasks.G6.CubicTail.strictOnBlock_g3_extendedInitial
+  FivePointEnergy.Tasks.G6.CubicTail.fullDomain_g3_of_ordinary_retained
   FivePointEnergy.Tasks.G6.ReducedCoverage.Region.covers
   FivePointEnergy.Tasks.G6.ReducedCoverage.retained_on_both_roots
   FivePointEnergy.Tasks.G6.ReducedCoverage.strictOnBlock_of_retained
@@ -17,6 +22,14 @@ open FivePointEnergy.Tasks.G6.Task_G6_10.Coverage (shardPath)
   FivePointEnergy.Tasks.G6.Task_G6_10.Coverage.fullDomain_of_four_shards
 
 namespace ShardLayout
+
+open FivePointEnergy.TaskStatements.G6 (PotentialId)
+
+def analyticCutoffs : Json := Json.mkObj <|
+  ([("g3", .g3), ("g4", .g4), ("g5Flat", .g5Flat), ("g6", .g6),
+    ("g10Sharp", .g10Sharp), ("g10SharpSharp", .g10SharpSharp)] : List (String × PotentialId)).filterMap
+    fun (name, p) => (FivePointEnergy.Tasks.G6.AnalyticBatch.cutoff? p).map fun q =>
+      (name, toJson (toString q))
 
 def leafPaths : Partition → List (List (Fin 4))
   | .leaf => [[]]
@@ -32,6 +45,15 @@ def endpoints (box : Block) : List (List String) :=
 
 def pathKey (path : List (Fin 4)) : String :=
   String.ofList (path.map (fun k => Char.ofNat ('0'.toNat + k.val)))
+
+def competitionBoxes : Json := Id.run do
+  let mut boxes := []
+  for a in [false, true] do
+    for b in [false, true] do
+      let root := FivePointEnergy.Tasks.G6.Task_G6_10.Coverage.shardRoot a b
+      let tight := FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox.box root
+      boxes := (pathKey (shardPath a b), toJson (endpoints tight)) :: boxes
+  return Json.mkObj boxes
 
 def rootLayout (box : Block) (paths : List (List (Fin 4))) : IO Json := do
   let mut leaves := #[]
@@ -58,4 +80,7 @@ def main (args : List String) : IO Unit := do
   let root1 ← ShardLayout.rootLayout extendedInitial paths
   IO.println (Json.mkObj [
     ("roots", Json.mkObj [("root0", root0), ("root1", root1)]),
+    ("analytic_cutoffs", ShardLayout.analyticCutoffs),
+    ("competition_boxes", ShardLayout.competitionBoxes),
+    ("analytic_roots", Json.mkObj [("g3", toJson ["root1"])]),
     ("retained_regions", ShardLayout.retainedLayout paths)]).compress

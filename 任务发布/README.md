@@ -93,7 +93,7 @@
 | [G6-8 六次势的全域严格比较](G6-8.md) | 保留根盒已验收 16/656，部分已合并 · [#153](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/153) · [#158](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/158) · [旧初筛 1501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/137) |
 | [G6-9 锐势在竞争区外的全域严格比较](G6-9.md) | 保留根盒已验收 16/656，部分已合并 · [#154](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/154) · [#159](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/159) · [旧初筛 1001 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/140) |
 | [G6-10 双锐势在竞争区的全域严格比较](G6-10.md) | 四盒覆盖定理已合并，待四个目标叶盒 · [#81](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/81) · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) |
-| [G6-N 三次势在扩展域的全域严格比较](G6-N.md) | 保留根盒已验收 64/1936，部分已合并 · [#155](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/155) · [#160](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/160) · [#161](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/161) · [#162](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/162) · [旧初筛 501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) |
+| [G6-N 三次势在扩展域的全域严格比较](G6-N.md) | 扩展根 1280 盒由整根定理覆盖，普通根已交付 32/656，部分已合并 · [#155](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/155) · [#160](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/160) · [#161](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/161) · [#162](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/162) · [旧初筛 501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) |
 
 ## C 共用证明
 

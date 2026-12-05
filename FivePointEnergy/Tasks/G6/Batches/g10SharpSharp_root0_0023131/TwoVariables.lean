@@ -96,9 +96,9 @@ private theorem linear_bound {l u t c s k : ℝ} (hl : l ≤ t) (hu : t ≤ u)
 
 private theorem corners {a b c d p q x y : ℝ}
     (ha : a ≤ p) (hb : p ≤ b) (hc : c ≤ q) (hd : q ≤ d)
-    (h₀ : 14361 < estimate x y a c) (h₁ : 14361 < estimate x y b c)
-    (h₂ : 14361 < estimate x y a d) (h₃ : 14361 < estimate x y b d) :
-    14361 < estimate x y p q := by
+    (h₀ : 14363 < estimate x y a c) (h₁ : 14363 < estimate x y b c)
+    (h₂ : 14363 < estimate x y a d) (h₃ : 14363 < estimate x y b d) :
+    14363 < estimate x y p q := by
   have hp (s t : ℝ) : estimate x y s t = estimate x y 0 t +
       (estimate x y 1 t - estimate x y 0 t) * s := by
     unfold estimate
@@ -107,12 +107,12 @@ private theorem corners {a b c d p q x y : ℝ}
       (estimate x y s 1 - estimate x y s 0) * t := by
     unfold estimate
     ring
-  have h₄ : 14361 < estimate x y p c := by
+  have h₄ : 14363 < estimate x y p c := by
     rw [hp a c] at h₀
     rw [hp b c] at h₁
     rw [hp p c]
     exact linear_bound ha hb h₀ h₁
-  have h₅ : 14361 < estimate x y p d := by
+  have h₅ : 14363 < estimate x y p d := by
     rw [hp a d] at h₂
     rw [hp b d] at h₃
     rw [hp p d]
@@ -130,8 +130,8 @@ private def check (a b c d : ℚ) : Tree → Bool
   | .leaf =>
     let x := (a + b) / 2
     let y := (c + d) / 2
-    decide ((14361 : ℚ) < estimate x y a c) && decide ((14361 : ℚ) < estimate x y b c) &&
-      decide ((14361 : ℚ) < estimate x y a d) && decide ((14361 : ℚ) < estimate x y b d)
+    decide ((14363 : ℚ) < estimate x y a c) && decide ((14363 : ℚ) < estimate x y b c) &&
+      decide ((14363 : ℚ) < estimate x y a d) && decide ((14363 : ℚ) < estimate x y b d)
   | .split bl br tl tr =>
     let x := (a + b) / 2
     let y := (c + d) / 2
@@ -146,7 +146,7 @@ private theorem check_sound (t : Tree) {a b c d : ℚ}
     (ha : 0 ≤ a) (hb : b ≤ 2) (hc : 0 ≤ c) (hd : d ≤ 2)
     (hcheck : check a b c d t = true) {p q : ℝ}
     (hap : (a : ℝ) ≤ p) (hpb : p ≤ (b : ℝ)) (hcq : (c : ℝ) ≤ q) (hqd : q ≤ (d : ℝ)) :
-    14361 < heightModel p q := by
+    14363 < heightModel p q := by
   induction t generalizing a b c d with
   | leaf =>
     have ha' : (0 : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha
@@ -157,8 +157,8 @@ private theorem check_sound (t : Tree) {a b c d : ℚ}
     rcases hcheck with ⟨⟨⟨h₀, h₁⟩, h₂⟩, h₃⟩
     let x := (a + b) / 2
     let y := (c + d) / 2
-    have step {m n : ℚ} (h : 14361 < estimate x y m n) :
-        (14361 : ℝ) < estimate (x : ℝ) (y : ℝ) (m : ℝ) (n : ℝ) := by
+    have step {m n : ℚ} (h : 14363 < estimate x y m n) :
+        (14363 : ℝ) < estimate (x : ℝ) (y : ℝ) (m : ℝ) (n : ℝ) := by
       rw [← cast_estimate]
       exact_mod_cast h
     have hx : (0 : ℝ) ≤ (x : ℝ) := by push_cast [x]; linarith
@@ -224,9 +224,14 @@ set_option maxHeartbeats 1000000 in
 private theorem certificate_ok : check 0 (5 / 12) 0 (3 / 4) certificate = true := by
   decide +kernel
 
-theorem heightModel_gt {p q : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 5 / 12)
-    (hq : 0 ≤ q) (hq' : q ≤ 3 / 4) : 14361 < heightModel p q := by
+/-- The stronger threshold from the independent competition certificate in PR #177. -/
+theorem heightModel_gt_14363 {p q : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 5 / 12)
+    (hq : 0 ≤ q) (hq' : q ≤ 3 / 4) : 14363 < heightModel p q := by
   apply check_sound certificate (by norm_num) (by norm_num) (by norm_num) (by norm_num) certificate_ok
   all_goals norm_num; assumption
+
+theorem heightModel_gt {p q : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 5 / 12)
+    (hq : 0 ≤ q) (hq' : q ≤ 3 / 4) : 14361 < heightModel p q :=
+  lt_trans (by norm_num : (14361 : ℝ) < 14363) (heightModel_gt_14363 hp hp' hq hq')
 
 end FivePointEnergy.Tasks.G6.Batches.g10SharpSharp_root0_0023131

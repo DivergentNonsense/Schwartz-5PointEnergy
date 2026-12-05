@@ -8,7 +8,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! The retained competition box with nonpositive x-coordinates for both lateral points. -/
+/-! Energy comparison on the full competition region, with the original registered batch as a corollary. -/
 
 namespace FivePointEnergy.Tasks.G6.Batches.g10SharpSharp_root0_0023131
 
@@ -66,16 +66,21 @@ private theorem side_axis (x y : ℝ) (hx : 2 / 3 ≤ x) (hx' : x ≤ 1) (hy : y
   have hsq := sq_mono (sub_nonneg.mpr hx') (show 1 - x ≤ 1 / 3 by linarith only [hx])
   nlinarith only [hsq, hy, hx]
 
-private theorem small_component (x y c : ℝ) (hx : 0 ≤ x) (hc : 0 ≤ c) (h : 2 * x ≤ c) :
-    0 ≤ 2 * x / (1 + (x ^ 2 + y ^ 2)) ∧ 2 * x / (1 + (x ^ 2 + y ^ 2)) ≤ c := by
-  refine ⟨by positivity, (div_le_iff₀ (by positivity : 0 < 1 + (x ^ 2 + y ^ 2))).mpr ?_⟩
-  have hm := mul_nonneg hc (add_nonneg (sq_nonneg x) (sq_nonneg y))
-  nlinarith only [h, hm]
+private theorem signed_component (p : Plane) (hl : -(1 / 32) ≤ p 0) (hu : p 0 ≤ 1 / 32) :
+    -(1 / 16) ≤ -(inverseStereo p : E3) 0 ∧ -(inverseStereo p : E3) 0 ≤ 1 / 16 := by
+  rw [inverseStereo_coord_zero]
+  have hd : 0 < 1 + ‖p‖^2 := by positivity
+  have hlo : -(1/16) ≤ 2*p 0 / (1 + ‖p‖^2) := by
+    apply (le_div_iff₀ hd).mpr
+    linarith only [hl, sq_nonneg ‖p‖]
+  have hhi : 2*p 0 / (1 + ‖p‖^2) ≤ 1/16 := by
+    apply (div_le_iff₀ hd).mpr
+    linarith only [hu, sq_nonneg ‖p‖]
+  constructor <;> linarith only [hlo,hhi]
 
-private theorem bounds {q : Parameters} (hq : q ∈ upsilon)
-    (hx₁ : q 1 0 ≤ 0) (hx₃ : q 3 0 ≤ 0) : Bounds (points q) := by
-  rcases hq with ⟨hn, h0l, h0u, h0y, h1xl, _, h1yl, h1yu, h2xl, h2xu, h2yl, h2yu,
-    h3xl, _, h3yl, h3yu⟩
+private theorem bounds {q : Parameters} (hq : q ∈ upsilon) : Bounds (points q) := by
+  rcases hq with ⟨hn, h0l, h0u, h0y, h1xl, h1xu, h1yl, h1yu, h2xl, h2xu, h2yl, h2yu,
+    h3xl, h3xu, h3yl, h3yu⟩
   have hn₀ : ‖q 0‖ = q 0 0 := by
     apply (sq_eq_sq₀ (norm_nonneg _) (show 0 ≤ q 0 0 by linarith only [h0l])).mp
     rw [plane_norm_sq, h0y]
@@ -105,15 +110,15 @@ private theorem bounds {q : Parameters} (hq : q ∈ upsilon)
       (show 349 / 512 ≤ q 3 1 by linarith only [h3yl])
     nlinarith only [hs, sq_nonneg (q 3 0)]
   have hx₁sq : q 1 0 ^ 2 ≤ (1 / 1024 : ℝ) := by
-    have hs := sq_mono (neg_nonneg.mpr hx₁) (show -(q 1 0) ≤ 1 / 32 by linarith only [h1xl])
-    nlinarith only [hs]
+    nlinarith only [mul_nonneg (show 0 ≤ 1 / 32 - q 1 0 by linarith only [h1xu])
+      (show 0 ≤ q 1 0 + 1 / 32 by linarith only [h1xl])]
   have hy₂sq : q 2 1 ^ 2 ≤ (1 / 256 : ℝ) := by
     have hs := sq_mono (show 0 ≤ q 2 1 by linarith only [h2yl])
       (show q 2 1 ≤ 3 / 64 by linarith only [h2yu])
     linarith only [hs]
   have hx₃sq : q 3 0 ^ 2 ≤ (1 / 1024 : ℝ) := by
-    have hs := sq_mono (neg_nonneg.mpr hx₃) (show -(q 3 0) ≤ 1 / 32 by linarith only [h3xl])
-    nlinarith only [hs]
+    nlinarith only [mul_nonneg (show 0 ≤ 1 / 32 - q 3 0 by linarith only [h3xu])
+      (show 0 ≤ q 3 0 + 1 / 32 by linarith only [h3xl])]
   have hy : coord q 0 1 = 0 := by simp [coord, inverseStereo_coord_one, h0y]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · change 19 / 20 ≤ (inverseStereo (q 0) : E3) 0
@@ -122,19 +127,19 @@ private theorem bounds {q : Parameters} (hq : q ∈ upsilon)
   · change 19 / 20 ≤ -(inverseStereo (q 2) : E3) 0
     rw [inverseStereo_coord_zero, plane_norm_sq, ← neg_div, ← mul_neg, ← neg_sq (q 2 0)]
     exact near_axis (-(q 2 0)) (q 2 1) (by linarith only [h2xu]) (by linarith only [h2xl]) hy₂sq
-  · change 0 ≤ -(inverseStereo (q 1) : E3) 0 ∧ -(inverseStereo (q 1) : E3) 0 ≤ 1 / 16
-    rw [inverseStereo_coord_zero, plane_norm_sq, ← neg_div, ← mul_neg, ← neg_sq (q 1 0)]
-    exact small_component (-(q 1 0)) (q 1 1) (1 / 16) (neg_nonneg.mpr hx₁) (by norm_num) (by linarith only [h1xl])
-  · change 0 ≤ -(inverseStereo (q 3) : E3) 0 ∧ -(inverseStereo (q 3) : E3) 0 ≤ 1 / 16
-    rw [inverseStereo_coord_zero, plane_norm_sq, ← neg_div, ← mul_neg, ← neg_sq (q 3 0)]
-    exact small_component (-(q 3 0)) (q 3 1) (1 / 16) (neg_nonneg.mpr hx₃) (by norm_num) (by linarith only [h3xl])
+  · exact signed_component (q 1) (by linarith only [h1xl]) (by linarith only [h1xu])
+  · exact signed_component (q 3) (by linarith only [h3xl]) (by linarith only [h3xu])
   · change 9 / 10 ≤ -(inverseStereo (q 1) : E3) 1
     rw [inverseStereo_coord_one, plane_norm_sq, add_comm (q 1 0 ^ 2),
       ← neg_div, ← mul_neg, ← neg_sq (q 1 1)]
     exact side_axis (-(q 1 1)) (q 1 0) (by linarith only [h1yu]) (by linarith only [h1yl]) hx₁sq
-  · change 0 ≤ (inverseStereo (q 2) : E3) 1 ∧ (inverseStereo (q 2) : E3) 1 ≤ 1 / 8
-    rw [inverseStereo_coord_one, plane_norm_sq, add_comm (q 2 0 ^ 2)]
-    exact small_component (q 2 1) (q 2 0) (1 / 8) (by linarith only [h2yl]) (by norm_num) (by linarith only [h2yu])
+  · change 0 ≤ (inverseStereo (q 2) : E3) 1 ∧ (inverseStereo (q 2) : E3) 1 ≤ 1 / 16
+    rw [inverseStereo_coord_one]
+    have hn : 0 < 1 + ‖q 2‖^2 := by positivity
+    constructor
+    · exact div_nonneg (by linarith only [h2yl]) hn.le
+    · apply (div_le_iff₀ hn).mpr
+      linarith only [hx₂sq, h2yu]
   · change 9 / 10 ≤ (inverseStereo (q 3) : E3) 1
     rw [inverseStereo_coord_one, plane_norm_sq, add_comm (q 3 0 ^ 2)]
     exact side_axis (q 3 1) (q 3 0) (by linarith only [h3yl]) (by linarith only [h3yu]) hx₃sq
@@ -177,13 +182,13 @@ private theorem energy_as_ten (f : Fin 5 → Fin 5 → ℝ) :
   norm_num [Fin.lt_def]
   ring
 
-private theorem compares {q : Parameters} (hq : q ∈ upsilon)
-    (hx₁ : q 1 0 ≤ 0) (hx₃ : q 3 0 ≤ 0) :
-    (14361 : ℝ) < Contracts.avatarEnergy PotentialId.g10SharpSharp.potential q := by
+/-- The horizontal comparison preserves the certified margin throughout the competition domain. -/
+public theorem energy_gt_14363 {q : Parameters} (hq : q ∈ upsilon) :
+    (14363 : ℝ) < Contracts.avatarEnergy PotentialId.g10SharpSharp.potential q := by
   have hy₀ : q 0 1 = 0 := hq.2.2.2.1
   have hy : coord q 0 1 = 0 := by simp [coord, inverseStereo_coord_one, hy₀]
   let f (i j : Fin 5) := pairPolynomial (4 - chordSq (avatar q i) (avatar q j))
-  change 14361 < ∑ i : Fin 5, ∑ j : Fin 5, if i < j then f i j else 0
+  change 14363 < ∑ i : Fin 5, ∑ j : Fin 5, if i < j then f i j else 0
   rw [energy_as_ten f]
   have h₀₁ : f 0 1 = pairPolynomial (2 + 2 * (points q).dot01) := by
     change f (0 : Fin 4).castSucc (1 : Fin 4).castSucc = _
@@ -219,16 +224,17 @@ private theorem compares {q : Parameters} (hq : q ∈ upsilon)
   have hn₂ : f 2 4 = _ := hn 2
   have hn₃ : f 3 4 = _ := hn 3
   rw [h₀₁, h₀₃, h₁₂, h₂₃, hn₀, hn₂, hn₁, hn₃]
-  exact (partialEnergy_gt (points q) (bounds hq hx₁ hx₃)).trans_le
+  exact (partialEnergy_gt_14363 (points q) (bounds hq)).trans_le
     (le_add_of_nonneg_right (add_nonneg (hnonneg 0 2) (hnonneg 1 3)))
 
-private theorem rootComparison : StrictOnBlock .g10SharpSharp (Coverage.shardRoot false false) := by
-  intro x hx hq
-  have h₁ := (hx 1).2.1
-  have h₃ := (hx 3).2.1
-  norm_num [Coverage.shardRoot, rect] at h₁ h₃
+/-- The same two-height certificate covers the entire real competition domain. -/
+public theorem fullDomain : FullDomainComparison .g10SharpSharp := by
+  intro q hq
   rw [PotentialId.tbpEnergy_eq]
-  exact compares hq h₁ h₃
+  exact lt_trans (by norm_num : (14361 : ℝ) < 14363) (energy_gt_14363 hq)
+
+private theorem rootComparison : StrictOnBlock .g10SharpSharp (Coverage.shardRoot false false) :=
+  fun _ _ hq => fullDomain _ hq
 
 /-- Strict comparison on the registered negative/negative competition root. -/
 public theorem proof : BatchComparison .g10SharpSharp initial [[0, 0, 2, 3, 1, 3, 1]] := by

@@ -40,6 +40,7 @@ def canonical_json(value):
 def lean_manifest():
     subprocess.run(
         ["lake", "build", "+FivePointEnergy.Tasks.G6.AnalyticBatch",
+         "+FivePointEnergy.Tasks.G6.Task_G6_10",
          "+FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox", "+Verification.AxiomAudit"],
         cwd=PROJECT, check=True,
     )
@@ -72,6 +73,7 @@ def manifest_from_layout(layout):
         "roots": roots,
         "retained_regions": regions,
         "analytic_roots": layout["analytic_roots"],
+        "certified_roots": layout.get("certified_roots", {}),
         "analytic_paths": layout["analytic_paths"],
         "analytic_cutoffs": layout["analytic_cutoffs"],
         "competition_boxes": layout["competition_boxes"],
@@ -111,8 +113,15 @@ def covered_analytically(manifest, potential, root, path=None):
             or path in manifest.get("analytic_paths", {}).get(potential, {}).get(root, ()))
 
 
+def covered_by_certificate(manifest, potential, root):
+    return root in manifest.get("certified_roots", {}).get(potential, ())
+
+
 def numerical_paths(manifest, potential, root, region=None):
-    return [path for path in retained_paths(manifest, potential, root, region)
+    paths = retained_paths(manifest, potential, root, region)
+    if covered_by_certificate(manifest, potential, root):
+        return []
+    return [path for path in paths
             if not covered_analytically(manifest, potential, root, path)]
 
 
@@ -125,14 +134,22 @@ def require_numerical_paths(potential, root, paths):
 
 
 def require_numerical_root(potential, root):
+    if covered_by_certificate(read_manifest(), potential, root):
+        raise ValueError(f"{potential}/{root} 的全部登记路径已由整势共用证书覆盖。")
     if covered_analytically(read_manifest(), potential, root):
         raise ValueError(f"{potential}/{root} 已有整根解析证明。G6-N 数值认领使用 g3/root0。")
 
 
-def retained_ids(potential, root, region=None):
+def retained_ids(potential, root, region=None, *, project=PROJECT):
+    if __package__:
+        from .batch_manifest import local_adopted_paths
+    else:
+        from batch_manifest import local_adopted_paths
+
     manifest = read_manifest()
     paths = numerical_paths(manifest, potential, root, region)
-    return [f"{potential}-{root}-{path}" for path in paths]
+    adopted = local_adopted_paths(project, manifest, potential, root) if paths else set()
+    return [f"{potential}-{root}-{path}" for path in paths if path not in adopted]
 
 
 @cache
@@ -174,6 +191,7 @@ def shard_details(potential, root_id, path):
                           else root["leaves"][path]),
         "analytic_cutoff": manifest["analytic_cutoffs"].get(potential),
         "covered_analytically": covered_analytically(manifest, potential, root_id, path),
+        "covered_by_certificate": covered_by_certificate(manifest, potential, root_id),
         "candidate_nodes": None,
         "estimated_seconds": None,
         "delivery_file": module.replace(".", "/") + ".lean",
@@ -203,7 +221,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("generate", help="regenerate the portable data from Lean")
     commands.add_parser("check-retained", help="audit the covered domains and compare retained paths with Lean")
-    retained = commands.add_parser("retained", help="list numerical candidate IDs, excluding analytically covered boxes")
+    retained = commands.add_parser("retained", help="list numerical paths still open after analytic and adopted proofs")
     retained.add_argument("potential", choices=POTENTIALS)
     retained.add_argument("root", choices=ROOT_NAMES)
     retained.add_argument("--region", choices=("A", "B-", "B+", "C-", "C+", "competition"))

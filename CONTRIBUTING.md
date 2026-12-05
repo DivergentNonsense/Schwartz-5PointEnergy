@@ -20,7 +20,7 @@
 
 ## 公开进度页更新
 
-每次众包跟进结束后，维护者同步更新公开进度页。在最新的 `main` 检出运行 `python -B scripts/refresh_progress.py --repo . --output "<网页工作树>/progress-data.js" --require-fresh`，将快照写到 `gh-pages` 的检出目录。提交并推送新快照及新增头像，再核对公开网页页首的快照时间。「Lean行数」统计该快照仍保留的 `.lean` 文件行。合并提交按 PR 作者计入，直接提交按 GitHub 关联作者计入。维护者在原贡献者的 PR 中补验收数据或合批时，最终采用的 Lean 行随该 PR 归原贡献者。主持人委托 Codex 的维护提交按已核实的提交记录计入主持人。 [众包进度页](https://phat-137.github.io/Schwartz-5PointEnergy/)
+每次众包跟进结束后，维护者同步更新公开进度页。在最新的 `main` 检出运行 `python -B scripts/refresh_progress.py --repo . --output "<网页工作树>/progress-data.js" --require-fresh`，将快照写到 `gh-pages` 的检出目录。提交并推送新快照及新增头像，再核对公开网页页首的快照时间。「Lean行数」统计该快照仍保留的 `.lean` 文件行。合并提交按 PR 作者计入，直接提交按 GitHub 关联作者计入。维护者在原贡献者的 PR 中补验收数据或合批时，最终采用的 Lean 行随该 PR 归原贡献者。跨 PR 推广沿用同一口径。例如 [#178](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/178) 采用 [#174](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/174) 和 [#177](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/177) 的双高度方法，五份证书与证明文件中由此引入、在快照中仍保留的 Lean 行计入 txia36079-bot。主持人委托 Codex 的维护提交按已核实的提交记录计入主持人。 [众包进度页](https://phat-137.github.io/Schwartz-5PointEnergy/)
 
 ## 本地构建与交付
 

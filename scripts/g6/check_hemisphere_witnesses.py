@@ -13,7 +13,7 @@ from fractions import Fraction
 from itertools import combinations
 from pathlib import Path
 
-from shard_manifest import numerical_paths, read_manifest
+from shard_manifest import numerical_paths, read_manifest, retained_paths
 
 
 def require(condition, message):
@@ -74,7 +74,7 @@ def main():
         check_points(path, manifest["roots"]["root0"]["leaves"][path], q, 16, False)
 
     boxes = manifest["competition_boxes"]
-    require(len(boxes) == 4 and set(numerical_paths(manifest, "g10SharpSharp", "root0")) <= set(boxes),
+    require(len(boxes) == 4 and set(retained_paths(manifest, "g10SharpSharp", "root0")) == set(boxes),
             "Competition witness roster")
     for path, box in boxes.items():
         x1, x3 = (8 if Fraction(box[j][0]) == 0 else -8 for j in (1, 3))

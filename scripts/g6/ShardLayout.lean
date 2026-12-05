@@ -1,6 +1,7 @@
 import Lean.Data.Json
 import FivePointEnergy.Tasks.G6.AnalyticBatch
 import FivePointEnergy.Tasks.G6.CubicTail
+import FivePointEnergy.Tasks.G6.Task_G6_10
 import FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox
 import Verification.AxiomAudit
 
@@ -9,6 +10,8 @@ open FivePointEnergy.Tasks.G6.ReducedCoverage
 open FivePointEnergy.Tasks.G6.Task_G6_10.Coverage (shardPath)
 
 #audit_axioms
+  FivePointEnergy.Tasks.G6.Task_G6_10.proof
+  FivePointEnergy.Tasks.G6.Task_G6_10.energy_gt_14363
   FivePointEnergy.Tasks.G6.Regional.retained_of_remaining
   FivePointEnergy.Tasks.G6.Regional.sound
   FivePointEnergy.Tasks.G6.Regional.ordinaryUpper
@@ -28,6 +31,10 @@ open FivePointEnergy.Tasks.G6.Task_G6_10.Coverage (shardPath)
 namespace ShardLayout
 
 open FivePointEnergy.TaskStatements.G6 (PotentialId)
+
+/-- The shared height certificate proves the comparison on every competition root. -/
+example : FivePointEnergy.TaskStatements.G6.FullDomainComparison .g10SharpSharp :=
+  FivePointEnergy.Tasks.G6.Task_G6_10.proof
 
 def analyticCutoffs : Json := Json.mkObj <|
   ([("g3", .g3), ("g4", .g4), ("g5Flat", .g5Flat), ("g6", .g6),
@@ -100,4 +107,5 @@ def main (args : List String) : IO Unit := do
     ("analytic_paths", ShardLayout.analyticPaths paths),
     ("competition_boxes", ShardLayout.competitionBoxes),
     ("analytic_roots", Json.mkObj [("g3", toJson ["root1"])]),
+    ("certified_roots", Json.mkObj [("g10SharpSharp", toJson ["root0"])]),
     ("retained_regions", ShardLayout.retainedLayout paths)]).compress

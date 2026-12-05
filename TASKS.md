@@ -1,8 +1,8 @@
 # Schwartz 五点能量相变认领清单
 
-**共 59 项任务。** G0 至 G6 依次为 4、10、6、6、10、4、10 项，负指数与其余辅助势有 6 项。这 56 项同批发布，其中 G0-1、G0-2、G0-3、G0-N、G0-P、G1-1、G1-2、G1-3、G1-5、G1-6、G1-7、G1-8、G1-9、G2-1、G2-2、G2-3、G2-4、G2-6、G2-N、G3-1 至 G3-6、G4-1、G4-3、G4-5、G4-6、G4-7、G4-8、G4-10、G5-1、G5-2、G5-3、G5-4、G6-1、G6-2、G6-3、G6-4 共 40 项已通过验收并合并。G0-4、G0-N-A、G1-4、G1-N、G2-5、G6-5 共 6 项已交付整项条件证明，另有 10 项待完成交付。C-1、C-2、C-3 为已完成的共享证明。[59 份任务卡](任务发布/README.md)均有固定的 Lean 题面和交付入口。[入门任务](入门任务.md)收录较短的证明实例，参与者可从任意组选择待交付的任务。
+**共 59 项任务。** G0 至 G6 依次为 4、10、6、6、10、4、10 项，负指数与其余辅助势有 6 项。这 56 项同批发布，其中 G0-1、G0-2、G0-3、G0-N、G0-P、G1-1、G1-2、G1-3、G1-5、G1-6、G1-7、G1-8、G1-9、G2-1、G2-2、G2-3、G2-4、G2-6、G2-N、G3-1 至 G3-6、G4-1、G4-3、G4-5、G4-6、G4-7、G4-8、G4-10、G5-1、G5-2、G5-3、G5-4、G6-1、G6-2、G6-3、G6-4、G6-10 共 41 项已通过验收并合并。G0-4、G0-N-A、G1-4、G1-N、G2-5、G6-5 共 6 项已交付整项条件证明，另有 9 项待完成交付。C-1、C-2、C-3 为已完成的共享证明。[59 份任务卡](任务发布/README.md)均有固定的 Lean 题面和交付入口。[入门任务](入门任务.md)收录较短的证明实例，参与者可从任意组选择待交付的任务。
 
-每行对应一个编号、一份交付及一组直接依赖。贡献者可按输出声明的类型把上游结论列为显式参数，先推进数据、辅助引理及相应证明。合并时接入实际证明。G6-6 至 G6-10 各负责一项势的全域覆盖，G6-5 将五项结果汇成工程的统一声明。各势可按闭子树分片并行。
+每行对应一个编号、一份交付及一组直接依赖。贡献者可按输出声明的类型把上游结论列为显式参数，先推进数据、辅助引理及相应证明。合并时接入实际证明。G6-6 至 G6-10 各负责一项势的全域覆盖，G6-5 将五项结果汇成工程的统一声明。G6-10 已覆盖整个竞争区。其余四种普通势和三次势 G6-N 的剩余闭子树按原编号并行交付。
 
 工程固定 Lean 与 Mathlib 4.36.0。表中 `Contracts` 指命名空间 `FivePointEnergy.Contracts`。各组使用平方弦长势及同一套标号。`Valid` 表示互异，`Congruent` 表示正交等距与重编号。[SevenGroups.lean](FivePointEnergy/Contracts/SevenGroups.lean) · [Block.lean](FivePointEnergy/Contracts/Block.lean) · [Assembly.lean](FivePointEnergy/Contracts/Assembly.lean) · [EndgameBridge.lean](FivePointEnergy/Contracts/EndgameBridge.lean)
 
@@ -75,7 +75,7 @@ python scripts/verify_task.py G5-3
 | G6-7 | 交付 `.g5Flat` 的全域严格比较，域为 $\Omega\setminus\Omega_0$，基准能量为 $-180$。 | G6-4 | 作者分区 $`56\,673\,218`$ 块。核对 $G_5^\flat=G_5-25G_1$ 的有符号基准和有向误差中 $25(-G_1)$ 的系数。[v4 §§8.2、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) 解析覆盖 593/656（含已交付的 16 个数值根盒），全域比较待汇总。 [#152](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/152) · [#157](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/157) · 旧初筛共验收 1501 盒，见历史批次 [#130](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/130)。 | [FullDomainComparison .g5Flat](FivePointEnergy/TaskStatements/G6.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G6","types":["FivePointEnergy.TaskStatements.G6.FullDomainComparison .g5Flat"]} --> |
 | G6-8 | 交付 `.g6` 的全域严格比较，域为 $\Omega\setminus\Omega_0$，基准能量为 $387$。 | G6-4 | 作者分区 $`47\,269\,653`$ 块。核对六次势的算术、余量和三类普通叶的整域覆盖。[v4 §§10.2、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) 解析覆盖 593/656（含已交付的 16 个数值根盒），全域比较待汇总。 [#153](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/153) · [#158](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/158) · 旧初筛共验收 1501 盒，见历史批次 [#137](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/137)。 | [FullDomainComparison .g6](FivePointEnergy/TaskStatements/G6.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G6","types":["FivePointEnergy.TaskStatements.G6.FullDomainComparison .g6"]} --> |
 | G6-9 | 交付 `.g10Sharp` 的全域严格比较，域为 $\Omega\setminus(\Omega_0\cup\Upsilon)$，基准能量为 $10518$。 | G6-4、G0-1 的星号区域等式 | 作者分区 $`193\,528\,137`$ 块，为五势中分片量最大的一项。复用已完成的深层样本，核证 $G_{10}+13G_5+68G_2$ 和 $\Upsilon^*$ 包含叶的边界。[v4 §§10.2、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) 解析覆盖 593/656（含已交付的 16 个数值根盒），全域比较待汇总。 [#154](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/154) · [#159](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/159) · 旧初筛共验收 1001 盒，见历史批次 [#140](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/140)。 | [FullDomainComparison .g10Sharp](FivePointEnergy/TaskStatements/G6.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G6","types":["FivePointEnergy.TaskStatements.G6.FullDomainComparison .g10Sharp"]} --> |
-| G6-10 | 交付 `.g10SharpSharp` 的全域严格比较，域为 $\Upsilon$，基准能量为 $14361$。 | G6-4、G0-1 的竞争区桥接 | 四个固定闭叶盒覆盖真实竞争区的定理已合并。路径为 `0023120`、`0023131`、`0133120`、`0133131`，整势结论待接入这四条 `StrictOnBlock`。竞争区外的区域叶为历史样本。 [#81](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/81) · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) · [v4 §§10.2、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) | [FullDomainComparison .g10SharpSharp](FivePointEnergy/TaskStatements/G6.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G6","types":["FivePointEnergy.TaskStatements.G6.FullDomainComparison .g10SharpSharp"]} --> |
+| G6-10 | 交付 `.g10SharpSharp` 的全域严格比较，域为 $\Upsilon$，基准能量为 $14361$。 | G6-4、G0-1 的竞争区桥接 | 整项已验收并合并。txia36079-bot 在 [#174](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/174) 用 58 个二维闭矩形证明双非正根。[#177](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/177) 提高了同一证书的下界。结合横向误差界，整个竞争区的实际能量严格大于 14363，含四种符号组合及公共面。 [全域定理](FivePointEnergy/Tasks/G6/Task_G6_10.lean) · [#81](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/81) · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) · [v4 §§10.2、10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) | [FullDomainComparison .g10SharpSharp](FivePointEnergy/TaskStatements/G6.lean) <!-- verify-task: {"type_module":"FivePointEnergy.TaskStatements.G6","types":["FivePointEnergy.TaskStatements.G6.FullDomainComparison .g10SharpSharp"]} --> |
 | C-1 | **已完成。** 有限稀疏多项式的正支配、弱正支配与仿射子盒验证。 | Mathlib 的多项式与有限和 | 核心定理、闭子盒覆盖和可执行稀疏证书已实现。全偏序部分和为正得到闭单位盒严格正。部分和全非负得到闭盒非负，另有全系数和严格正时得到 $(0,1]^n$ 严格正。各调用组核对实际分子的重建、仿射代换及分母正性。[Lean 正支配](FivePointEnergy/Shared/PositiveDominance.lean) · [稀疏有理证书](FivePointEnergy/Shared/PositiveDominanceCertificate.lean) · [v4 §§2.6.1–2.6.3](https://arxiv.org/html/2301.05090v4#S2.SS6.SSS1) | [已有证明](FivePointEnergy/Shared/PositiveDominanceCertificate.lean) <!-- verify-task: {"checks":[{"module":"FivePointEnergy.Shared.PositiveDominanceCertificate","declaration":"FivePointEnergy.PositiveDominance.checkNonneg_sound"},{"module":"FivePointEnergy.Shared.PositiveDominanceCertificate","declaration":"FivePointEnergy.PositiveDominance.checkPos_sound"},{"module":"FivePointEnergy.Shared.PositiveDominanceCertificate","declaration":"FivePointEnergy.PositiveDominance.checkPosOnPositiveCube_sound"},{"module":"FivePointEnergy.Shared.PositiveDominanceCertificate","declaration":"FivePointEnergy.PositiveDominance.halfCubeMap_cover"}]} --> |
 | C-2 | **已完成。** 正底数实幂及对数在有理端点区间上的包围。 | Mathlib 的实幂、对数和 Taylor 工具 | 共享判定及正确性已实现，包含指数跨零及底数跨一的矩形、对数部分和及余项。各调用点提交本题数值数据和覆盖。[Lean 实幂与对数](FivePointEnergy/Shared/PowerLogBounds.lean) · [封闭实例](FivePointEnergy/Shared/PowerLogExamples.lean) · [v4 §§4.4、4.7](https://arxiv.org/html/2301.05090v4#S4.SS4) · [v4 §§7.2–7.3](https://arxiv.org/html/2301.05090v4#S7.SS2) | [已有证明](FivePointEnergy/Shared/PowerLogBounds.lean) <!-- verify-task: {"checks":[{"module":"FivePointEnergy.Shared.PowerLogBounds","declaration":"FivePointEnergy.rpowPointCheck_sound"},{"module":"FivePointEnergy.Shared.PowerLogBounds","declaration":"FivePointEnergy.rpowRectangleCheck_sound"},{"module":"FivePointEnergy.Shared.PowerLogBounds","declaration":"FivePointEnergy.logCheck_sound"},{"module":"FivePointEnergy.Shared.PowerLogBounds","declaration":"FivePointEnergy.logRectangleCheck_sound"}]} --> |
 | C-3 | **已完成。** 指数和 $\sum_i c_i b_i^s$ 的变号次数上界，供 G4-2 使用。 | Mathlib 的连续性与多项式 Descartes 法则 | 公共定理已实现，输入非递减正底数和非零系数，允许底数相等。有序样点上的严格变号经公共底数近似转成多项式正根，再应用 Descartes 法则。[Lean 指数和变号](FivePointEnergy/Shared/ExponentialSignChanges.lean) · [v4 Lemma 2.5](https://arxiv.org/html/2301.05090v4#S2.SS6.SSS4) | [已有证明](FivePointEnergy/Shared/ExponentialSignChanges.lean) <!-- verify-task: {"checks":[{"module":"FivePointEnergy.Shared.ExponentialSignChanges","declaration":"FivePointEnergy.exponentialSum_signChanges_le"}]} --> |
@@ -101,7 +101,7 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 | 可领取的范围 | 登记方式 | 验收 |
 | --- | --- | --- |
 | G4-4 待完成的下段和中段 | 按[具名模块](#可单独认领的模块)的编号和范围登记 | `python scripts/verify_task.py 编号 --slice 模块尾名` |
-| G6-6 至 G6-10、G6-N 的闭域大块 | 按[G6 闭域计算表](#g6-的闭域计算)确定范围，在原 Issue 登记所覆盖的精确保留路径 | `python scripts/verify_task.py 编号 --slice 批次ID` |
+| G6-6 至 G6-9、G6-N 的闭域大块 | 按[G6 闭域计算表](#g6-的闭域计算)确定范围，在原 Issue 登记所覆盖的精确保留路径 | `python scripts/verify_task.py 编号 --slice 批次ID` |
 | G1-N 剩余组装、G2-2 等 | 按原任务登记，优先依[整项内的分批计算](#整项内的分批计算)组织 | `python scripts/verify_task.py 编号` 验收整项，部分交付按贡献指南对照类型并审计 |
 
 ### 归约后的认领范围
@@ -110,11 +110,11 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 2. **一次认领一个完整范围。** 在原 Issue 写明任务编号、实际计算的代表范围、由它覆盖的原范围、所用定理或化简依据，以及最终交付的 Lean 声明。优先领取同一规则可处理且尚未认领的一整块。盒树使用一个祖先闭盒或一组有同一判定依据的闭盒，其他任务使用完整区间、同类情形或可独立证明的一组界。共用父节点仍过重时，沿有自然数学边界的子树或参数区段划分。
 3. **在认领范围内分批计算和重放。** 后代叶盒、单次点值和单个系数作为实现或验收数据，统一由登记范围的覆盖和结论汇总。一次认领可根据实际重放时间、峰值内存和覆盖范围分批交付。同类轻量结果随所属批次提交，同一认领的各批沿用原 Issue。G6 仍使用固定母树的精确叶盒 ID 查重和验收。 [G6 登记办法](#g6-计算批次的认领与提交) · [原文策略调整表](docs/Schwartz五点能量相变_数值证明策略调整.md)
 
-G6-10 已用竞争区的坐标约束，将整项目标归到四条固定母树路径。后续认领以归约后尚待完成的范围为准，生成的后代子树证书汇回这四个根盒。 [竞争区覆盖定理](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean)
+G6-10 的四条竞争区路径均由 `Task_G6_10.proof` 覆盖，认领已结束。 [全域定理](FivePointEnergy/Tasks/G6/Task_G6_10.lean) · [原始双高度证书](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/174)
 
 ### 剩余大型数值任务的认领大块
 
-本表按 `main` 的已合并证明划分 **7 项、16 个待闭合的大块**，其中 G6 为 6 项、14 块。这里按证明的交付单位计数，包含已经登记且正在实现的范围。已有整项认领或在审 PR 覆盖的范围沿用其登记。在原 Issue 用下表的范围查重。同一大块内部的子区间、网格叶和系数表随证书重放，最后合成这一大块的 Lean 结论。
+本表按 `main` 的已合并证明划分 **6 项、12 个待闭合的大块**，其中 G6 为 5 项、10 块。这里按证明的交付单位计数，包含已经登记且正在实现的范围。已有整项认领或在审 PR 覆盖的范围沿用其登记。在原 Issue 用下表的范围查重。同一大块内部的子区间、网格叶和系数表随证书重放，最后合成这一大块的 Lean 结论。
 
 [G2、G4 与其他 G6 数值任务的复核](docs/其余大型数值任务的闭域复核.md)列出已采用的指数端面、四势中心正定证书和竞争区起算盒的同域对照。
 
@@ -130,11 +130,11 @@ G4-4 直接使用已有的具名 `Statement` 和 `--slice` 验收。 [部分交�
 
 记 $x_0=p_{00}$、$y_j=p_{j1}$。对普通目标域及三次势的扩展域，使用 `omega`、`omegaStar` 已有的约束 $y_1\le y_2\le y_3$、$0\le y_2$ 和 $\|p_j\|\le x_0$（$j=1,2,3$）。当 $x_0\le1$，后三个点可用坐标在 $[-1,1]$ 的闭单位方形覆盖。其余分支只保留纵区间下端非递减的路径。具体取 $y_1\le0$ 时的闭高度带 $[-2,-1],[-1,0]$，及非负高度的闭带 $[0,1],[1,2]$。在整数分界处按同一单调规则选闭带，$y_1=0$ 的下侧分支取 $[-1,0]$、上侧分支取 $[0,1]$，故共享面仍被覆盖。各点的横坐标均按固定母树闭区间选择。 [普通与扩展域](FivePointEnergy/Geometry/ExtendedRegion.lean) · [固定母树](FivePointEnergy/G6/Partition.lean)
 
-按 Lean 导出的保留清单统计，固定母树共含 **4564 个保留根盒**。三次势的扩展母根解析覆盖 1280 盒。普通母根上，G6-6 至 G6-9、G6-N 各有 593/656 盒由解析定理直接覆盖，包含此前采用的全部 104 个普通根盒证书。五势剩余的路径及其几何端点完全相同，每势在 A 区剩 7 盒，在 B− 区剩 56 盒。B+ 整块及其公共面直接引用 `Regional.ordinaryUpper`。五势分别交付其势能比较，共 315 个「势、路径」组合。加上 G6-10 竞争区的四份比较，当前共 **319 份根盒比较**。
+按 Lean 导出的保留清单统计，固定母树共含 **4564 个保留根盒**。三次势的扩展母根解析覆盖 1280 盒。普通母根上，G6-6 至 G6-9、G6-N 各有 593/656 盒由解析定理直接覆盖，包含此前采用的全部 104 个普通根盒证书。五势剩余的路径及其几何端点完全相同，每势在 A 区剩 7 盒，在 B− 区剩 56 盒。B+ 整块及其公共面直接引用 `Regional.ordinaryUpper`。五势分别交付其势能比较，当前共 **315 份根盒比较**。G6-10 的四个竞争区根盒已全部覆盖。
 
 在原任务 Issue 将新清单与已登记路径取交集，交集由原认领人继续交付。新认领者只登记余下的空闲路径。
 
-在 A 和 B− 分别调用 `Regional.retained_of_remaining` 与 `strictOnBlock_of_retained`，将两块的结论传给 `Regional.fullDomain_of_two_blocks`，即可得到该势的 `FullDomainComparison`。剩余子树继续采用[整盒判据](执行说明/G6.md#普通母根的整盒解析证明)和[首坐标截断](执行说明/G6.md#五个势的首坐标截断)。双锐势从[竞争区的计算盒](执行说明/G6.md#竞争区的计算盒)起算。剩余节点使用适用的 C1、C2、C3 与数值能量叶。已验收的 `ReducedCoverage.Region.covers` 将每个实际目标点映入保留闭盒。`retained_on_both_roots` 核对三次势在 $x_0=2$ 的共有面。`strictOnBlock_of_retained` 汇合每块的 `RetainedComparisons`，`fullDomain_of_blocks` 或 `fullDomain_of_retained` 汇成整势比较，G6-5 用 `calculation_of_retained` 接入五势总结果。 [已证覆盖与汇总](FivePointEnergy/Tasks/G6/ReducedCoverage.lean)
+在 A 和 B− 分别调用 `Regional.retained_of_remaining` 与 `strictOnBlock_of_retained`，将两块的结论传给 `Regional.fullDomain_of_two_blocks`，即可得到该势的 `FullDomainComparison`。剩余子树继续采用[整盒判据](执行说明/G6.md#普通母根的整盒解析证明)和[首坐标截断](执行说明/G6.md#五个势的首坐标截断)。双锐势直接调用[竞争区全域定理](FivePointEnergy/Tasks/G6/Task_G6_10.lean)。剩余节点使用适用的 C1、C2、C3 与数值能量叶。已验收的 `ReducedCoverage.Region.covers` 将每个实际目标点映入保留闭盒。`retained_on_both_roots` 核对三次势在 $x_0=2$ 的共有面。`strictOnBlock_of_retained` 汇合每块的 `RetainedComparisons`，`fullDomain_of_blocks` 或 `fullDomain_of_retained` 汇成整势比较，G6-5 用 `calculation_of_retained` 接入五势总结果。 [已证覆盖与汇总](FivePointEnergy/Tasks/G6/ReducedCoverage.lean)
 
 轻量叶盒成批交付，每批的 `BatchComparison` 给出所列路径的解码等式和 `StrictOnBlock`。独立重计算沿用单片的 `leaf_decoded`、`replayed` 和 `proof`。 [叶盒与整势题面](FivePointEnergy/TaskStatements/G6.lean) · [单片验收](#保留分片清单)
 
@@ -144,7 +144,6 @@ G4-4 直接使用已有的具名 `Statement` 和 `--slice` 验收。 [部分交�
 python -B scripts/g6/shard_manifest.py check-retained
 python -B scripts/g6/shard_manifest.py retained g4 root0 --region A
 python -B scripts/g6/shard_manifest.py retained g3 root0 --region B-
-python -B scripts/g6/shard_manifest.py retained g10SharpSharp root0
 ~~~
 
 批次和独立重计算都用 `python scripts/verify_task.py 任务编号 --slice 交付ID`，整势证明写入原任务登记的 `proof` 后使用 `python scripts/verify_task.py 任务编号`。
@@ -163,7 +162,6 @@ python -B scripts/g6/shard_manifest.py retained g10SharpSharp root0
 | `G6-7` | 2 | A、B−，在 $\Omega\setminus\Omega_0$ 内，标识 `g5Flat root0`。能量核验保留负线性项，复用各块的几何数据。 | A、B− 的证明连同 `Regional.ordinaryUpper .g5Flat` 汇成 `Task_G6_7.proof : FullDomainComparison .g5Flat`。 |
 | `G6-8` | 2 | A、B−，在 $\Omega\setminus\Omega_0$ 内，标识 `g6 root0`。 | A、B− 的证明连同 `Regional.ordinaryUpper .g6` 汇成 `Task_G6_8.proof : FullDomainComparison .g6`。 |
 | `G6-9` | 2 | A、B−，在 $\Omega\setminus(\Omega_0\cup\Upsilon)$ 内，标识 `g10Sharp root0`。对竞争区用已证的 C3 包含判定。 | A、B− 的证明连同 `Regional.ordinaryUpper .g10Sharp` 汇成 `Task_G6_9.proof : FullDomainComparison .g10Sharp`。 |
-| `G6-10` | 4 | `root0` 的 `0023120`、`0023131`、`0133120`、`0133131` 各一块，分别是 $x_1$、$x_3$ 的非正与非负、双非正、双非负、非负与非正闭半域与 $\Upsilon$ 的交。沿用已合并的 `upsilon_covered`，公共面由闭盒承接。 | 每块一条 `StrictOnBlock .g10SharpSharp (Coverage.shardRoot east₁ east₃)`，用 `Coverage.fullDomain_of_four_shards` 汇成 `Task_G6_10.proof : FullDomainComparison .g10SharpSharp`。 [覆盖及汇总](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean) |
 | `G6-N` | 2 | 登记 `g3 root0` 的 A、B−。B+ 由 `Regional.ordinaryUpper .g3` 覆盖。C−、C+ 连同公共面均由扩展根定理覆盖。普通盒内可直接对首坐标下端至少为 19/10 的闭子盒引用解析定理。 | A、B− 的两条块级证明传入 `Regional.fullDomain_of_two_blocks .g3`，得到 `FullDomainComparison .g3`。 [证明](FivePointEnergy/Tasks/G6/CubicTail.lean) · [登记](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116) |
 
 G1-2、G1-7、G2-2、G2-3、G2-6、G2-N、G4-3、G4-5、G4-7、G4-8、G4-10 的证书已经合并，G3 原数值片已由解析证明承接。G1-N 的数值证书、根数和逐弦下界已经合并，`G1_N` 的条件组装只等待 `TumanovMinimum`。G2-5 的整项条件证明可直接接入 G2-2 和 G2-3，余下输入为 `TumanovMinimum`。G4-6 的严格凸性与临界指数已闭合。G4-9 的两侧证书已合并，整项汇总等待 G4-4。能量叶直接调用已闭合的 `Task_G5_3.proof` 作为公共实数下界。G6-4 已闭合的重放正确性和 G6-5 的 `calculation_of_comparisons` 供上述计算块复用。 [策略及完成记录](docs/Schwartz五点能量相变_数值证明策略调整.md) · [G5 汇总](FivePointEnergy/TaskStatements/G5Aggregation.lean)
@@ -196,7 +194,6 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 | `G6-7 · <shard_id>` | 同一验收形式，势为 `.g5Flat`。 | `g5Flat root0` |
 | `G6-8 · <shard_id>` | 同一验收形式，势为 `.g6`。 | `g6 root0` |
 | `G6-9 · <shard_id>` | 同一验收形式，势为 `.g10Sharp`，比较域为 $\Omega\setminus(\Omega_0\cup\Upsilon)$。 | `g10Sharp root0` |
-| `G6-10 · <shard_id>` | 登记四个目标叶盒路径 `0023120`、`0023131`、`0133120`、`0133131`，使用相同验收形式，势为 `.g10SharpSharp`，比较域为 $\Upsilon$。 | `g10SharpSharp root0` |
 | `G6-N · <shard_id>` | 普通母根中尚待交付的闭盒，结论为本盒与扩展目标域交集上的严格比较。扩展母根采用整根解析定理。 | `g3 root0` |
 
 [G4 具名分片](执行说明/G4.md#数值优化与交付) · [G6 固定叶盒](执行说明/G6.md#分片优化与交付) · [按势选择策略](执行说明/G6.md#各势的执行策略)
@@ -217,9 +214,9 @@ Q_0 = [43/64,1]^2, \qquad I = [55/64,56/64].
 
 ### G6 计算批次的认领与提交
 
-1. **按目标域和已有定理选范围。** 先查各势的目标域、已合并证明和认领记录。已有覆盖定理给出更小的目标范围时，以该范围为准。G6-10 的 `Coverage.fullDomain_of_four_shards` 已把竞争区归到四个登记路径，只在其中的待完成范围生成证书。对其余各势，优先用已证区域规则处理整批候选。共同祖先盒满足同一排除条件时，证明中复用该整盒结论。其余候选按可接受性继续分割，再为仍需能量下界的盒生成证书。 [G6 各势的执行策略](执行说明/G6.md#各势的执行策略) · [G6-10 覆盖定理](FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean)
+1. **按目标域和已有定理选范围。** 先查各势的目标域、已合并证明和认领记录。已有覆盖定理给出更小的目标范围时，以该范围为准。G6-6 至 G6-9 及 G6-N 各在 A、B− 中领取待完成的路径。优先用已证区域规则处理整批候选。共同祖先盒满足同一排除条件时，证明中复用该整盒结论。其余候选按可接受性继续分割，再为仍需能量下界的盒生成证书。 [G6 各势的执行策略](执行说明/G6.md#各势的执行策略) · [G6-10 全域定理](FivePointEnergy/Tasks/G6/Task_G6_10.lean)
 2. **按判定方法和重放成本组批。** 对 C2-B、C2-D 等单条区域判定或同类可批量生成的轻量证书，从同一势、同一母根下选择适用同一规则的叶盒，依母树路径集中处理。同一个完整登记闭域优先一次交付。同类轻量结果确需分开投稿时，采用 256 叶标准，最终合回原来的闭域定理。使用已有耗时与峰值内存记录估计整批重放，按现行 CI 预算划分批次。旧初筛阶段曾在一个 PR 核验 G6-6 的 62 个 C2-B 叶盒，GitHub 作业用时 3 分 46 秒。实际提交大小由该批的重放开销决定。 [62 盒批次](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/105) · [GitHub 作业记录](https://github.com/Phat-137/Schwartz-5PointEnergy/actions/runs/47504762665/job/145626428137) · [PR 重放预算](Schwartz五点能量相变_Lean数值验证实现指南.md#pr-与发布的重放范围)
-   - **完整闭域按实际叶数交付。** G6 的 A 块完整覆盖 16 个保留根盒时可直接交付，G6-10 的每条竞争区路径也各自作为一个完整范围。
+   - **完整闭域按实际叶数交付。** G6 普通根 A 区的 7 个剩余根盒可合为一次完整交付。
    - **重计算或独立证明**按数学交付范围安排。单盒含有实质性能量计算、独立证明，或补齐整势覆盖最后缺口时，可单独投稿。较重的叶盒沿真实子树分批重放，再合回固定根盒。
 3. **一次登记完整范围，按批验收。** 在原 Issue 用一条 `claim 任务编号` 留言登记归约依据、代表范围、覆盖范围、域版本、母根、母树哈希和完整叶盒 ID 清单，长清单随留言附上。共同祖先路径或类别用于概述，以展开后的精确清单判重。认领新批次前按 ID 与现有认领、PR 和已合并范围核对。每批使用一个 PR 和一个 `Refs #编号`，附证书、Lean 声明和复现命令。更新批次时同步修改原登记及 PR。成批证书统一提交一条 `BatchComparison`，Actions 按改动选择本批，实质性单盒可用同一 `--slice` 入口。整势汇总核对目标域的最终覆盖。后续认领的候选叶盒按[闭域计算表](#g6-的闭域计算)选取。
 
@@ -254,7 +251,7 @@ python -B scripts/verify_task.py G6-9 --slice batch-g10Sharp-root0-0022020 --sho
 python -B scripts/verify_task.py G6-9 --slice batch-g10Sharp-root0-0022020
 ~~~
 
-实质性单盒沿用 `Leaves/<势>_<母根>_<路径>.lean` 和 `python -B scripts/verify_task.py 任务编号 --slice 叶盒ID`，提交解码等式、`PackedShardReplay` 及 `StrictOnBlock`。整势汇总只接入保留路径，用 `ReducedCoverage.fullDomain_of_retained` 或 G6-10 的四盒覆盖，再按原任务编号验收。维护者用 `python -B scripts/g6/shard_manifest.py generate` 导出清单，用 `check-retained` 对照 Lean、精确端点、母树哈希和覆盖定理的传递公理。
+实质性单盒沿用 `Leaves/<势>_<母根>_<路径>.lean` 和 `python -B scripts/verify_task.py 任务编号 --slice 叶盒ID`，提交解码等式、`PackedShardReplay` 及 `StrictOnBlock`。整势汇总只接入保留路径，用 `ReducedCoverage.fullDomain_of_retained`，G6-10 直接引用已验收的竞争区全域定理，再按原任务编号验收。维护者用 `python -B scripts/g6/shard_manifest.py generate` 导出清单，用 `check-retained` 对照 Lean、精确端点、母树哈希和覆盖定理的传递公理。
 
 
 ### 已验收和已结束认领的具名模块

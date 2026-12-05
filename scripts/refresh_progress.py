@@ -14,8 +14,8 @@ import sys
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from g6.batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, parse_batch
-from g6.shard_manifest import LEAF_DIRECTORY, MANIFEST, covered_analytically, retained_paths
+from g6.batch_manifest import BATCH_DIRECTORY, adopted_shards
+from g6.shard_manifest import LEAF_DIRECTORY, MANIFEST, covered_analytically, covered_by_certificate, retained_paths
 
 REPO = "Phat-137/Schwartz-5PointEnergy"
 HOST_LOGIN = REPO.split("/", 1)[0]
@@ -47,7 +47,6 @@ NAMED_SLICE_ROW = re.compile(
 )
 SHARED_SLICE_SUPPORT = {("G4-4", "BoxSoundness")}
 SHARD_MANIFEST = f"scripts/g6/{MANIFEST.name}"
-LEAF_FILE = re.compile(r"(?P<potential>[A-Za-z][A-Za-z0-9]*)_(?P<root>root[01])_(?P<path>[0-3]+)\.lean")
 BLAME_SPAN = re.compile(rb"(?m)^([0-9a-f]{40}) [0-9]+ [0-9]+ ([0-9]+)$")
 
 
@@ -143,20 +142,12 @@ def leaf_slice_progress(repo, revision):
         else get_bytes(f"{RAW}/{revision}/{SHARD_MANIFEST}")
     )
     manifest = json.loads(gzip.decompress(compressed))
-    accepted = {}
-    for file in committed_files(repo, revision, LEAF_DIRECTORY):
-        if match := LEAF_FILE.fullmatch(file):
-            accepted.setdefault(match["potential"], set()).add((match["root"], match["path"]))
-
-    batches = committed_files(repo, revision, BATCH_DIRECTORY)
-    for file in batches:
-        if "/" in file or not file.endswith(".json") or file.removesuffix(".json") + ".lean" not in batches:
-            continue
+    def roster_source(file):
         path = BATCH_DIRECTORY + file
-        source = git(repo, "show", f"{revision}:{path}") if repo else get(f"{RAW}/{revision}/{quote(path)}")
-        key = BATCH_PREFIX + file.removesuffix(".json").replace("_", "-")
-        potential, root, _, paths, _ = parse_batch(manifest, key, source)
-        accepted.setdefault(potential, set()).update((root, path) for path in paths)
+        return git(repo, "show", f"{revision}:{path}") if repo else get(f"{RAW}/{revision}/{quote(path)}")
+
+    accepted = adopted_shards(manifest, committed_files(repo, revision, LEAF_DIRECTORY),
+                              committed_files(repo, revision, BATCH_DIRECTORY), roster_source)
 
     counts = {}
     for potential, entry in manifest["potentials"].items():
@@ -164,10 +155,14 @@ def leaf_slice_progress(repo, revision):
         required = {(root, path) for root in entry["root_ids"] for path in retained_paths(manifest, potential, root)}
         if required:
             analytic = {(root, path) for root, path in required if covered_analytically(manifest, potential, root, path)}
+            certified = {(root, path) for root, path in required if covered_by_certificate(manifest, potential, root)}
+            label = f"根盒覆盖（含解析 {len(analytic)} 盒）" if analytic else "保留叶盒已验收"
+            if certified:
+                label = "整势共用证书覆盖的根盒" if certified == required else f"根盒覆盖（共用证书 {len(certified)} 盒）"
             counts[task] = {
-                "kind": "leaf", "done": len(required & (accepted.get(potential, set()) | analytic)),
+                "kind": "leaf", "done": len(required & (accepted.get(potential, set()) | analytic | certified)),
                 "total": len(required),
-                "label": f"根盒覆盖（含解析 {len(analytic)} 盒）" if analytic else "保留叶盒已验收",
+                "label": label,
             }
     return counts
 
@@ -324,8 +319,20 @@ def read_activity(known_tasks, pulls):
     return datetime.now(timezone.utc).isoformat(timespec="seconds"), pull_requests, recent
 
 
-def retained_lean_lines(repo, revision):
+# #178 adopts the original contributor's height certificate and its proof of comparison.
+COMPETITION_BATCH = "FivePointEnergy/Tasks/G6/Batches/g10SharpSharp_root0_0023131"
+COMPETITION_ADAPTED_FILES = {
+    f"{COMPETITION_BATCH}.lean",
+    f"{COMPETITION_BATCH}/Horizontal.lean",
+    f"{COMPETITION_BATCH}/PairCompression.lean",
+    f"{COMPETITION_BATCH}/TwoVariables.lean",
+    "FivePointEnergy/Tasks/G6/Task_G6_10.lean",
+}
+
+
+def retained_lean_lines(repo, revision, adopted_changes=None):
     """Attribute each tracked Lean line to its adoption commit on the main branch."""
+    adopted_changes = adopted_changes or {}
     paths = git(repo, "ls-tree", "-r", "--name-only", "-z", revision).split("\0")
     lean_paths = [path for path in paths if path.endswith(".lean")]
 
@@ -333,8 +340,10 @@ def retained_lean_lines(repo, revision):
         blame = git_bytes(repo, "blame", "--incremental", "--first-parent", "-w", "-M",
                           revision, "--", path)
         counts = Counter()
+        owners = adopted_changes.get(path, {})
         for sha, line_count in BLAME_SPAN.findall(blame):
-            counts[sha.decode("ascii")] += int(line_count)
+            commit = sha.decode("ascii")
+            counts[owners.get(commit, commit)] += int(line_count)
         return counts
 
     totals = Counter()
@@ -392,7 +401,13 @@ def read_contributors(pulls, output, repo, revision):
         if pull["merged_at"] and pull["base"]["ref"] == "main":
             merged[pull["merge_commit_sha"]] = user
 
-    counts = retained_lean_lines(repo, revision)
+    adopted_changes = {}
+    by_number = {pull["number"]: pull["merge_commit_sha"] for pull in pulls
+                 if pull["merged_at"] and pull["base"]["ref"] == "main"}
+    if 178 in by_number and 174 in by_number:
+        adopted_changes = {path: {by_number[178]: by_number[174]}
+                           for path in COMPETITION_ADAPTED_FILES}
+    counts = retained_lean_lines(repo, revision, adopted_changes)
     direct = counts.keys() - merged.keys()
     delegated = direct & HOST_DELEGATED_COMMITS
     direct_authors = dict(commit_authors(revision, direct - delegated))

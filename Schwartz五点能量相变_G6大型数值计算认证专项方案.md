@@ -33,7 +33,7 @@ G6 交付每个势在指定计算域上的逐点严格能量比较。记三角�
 | 算术与有限数据 | 二进有理坐标、定点精度、短的编码字组 | 加减乘除、整数幂和向外舍入。运算输出包含相应实数结果的定理，按区间的符号和分母条件证明。 |
 | 可执行检查器 | G6-3 能量叶函数、势、根盒、指令数和前序编码字 | `checkPacked` 给出布尔结果。同一函数检查六种势的证书。 |
 | 正确性证明 | G6-2 的 `RegionLeafRules`、G5-3 的 `Contracts.EnergyBlockLowerBound` 和 G6-3 的 `EnergyLeafImplementation` | G6-4 已证明 `PackedReplayImplementation.sound`，在给出区域规则和几何能量下界后，把通过的布尔检查转换成 `StrictOnBlock`。 |
-| 各势覆盖与总装配 | 独立分片定理和固定母树 | G6-6 至 G6-10 各自合成 `FullDomainComparison`，G6-N 以普通根的数值覆盖和扩展根的解析定理合成。G6-5 从五条正指数阶段的全域比较导出 `Contracts.Calculation`。 |
+| 各势覆盖与总装配 | 独立分片定理和固定母树 | G6-10 的 58 个高度矩形已覆盖整个竞争域，G6-6 至 G6-9 各自合成 `FullDomainComparison`，G6-N 以普通根的数值覆盖和扩展根的解析定理合成。G6-5 从五条正指数阶段的全域比较导出 `Contracts.Calculation`。 |
 
 分片用 `by decide +kernel` 核对 `checkPacked leaf.check p b n words = true`。G6-4 的通用正确性定理已交付。对使用能量叶的分片，接入 G6-2 和闭合的 G5-3 后得到同一势和根盒的 `StrictOnBlock p b`。只用区域判定的分片可直接用对应的 G6-2 定理和闭覆盖引理闭合。分片同时提交 `Partition.leafBlock` 的路径解码等式。[现行 Lean 题面与检查器](FivePointEnergy/TaskStatements/G6.lean) · [闭子树登记](TASKS.md#大型数值任务认领)
 
@@ -103,7 +103,7 @@ G5 几何估计、共用检查器和各势候选证书可以并行推进。各�
 | --- | --- | --- |
 | G5 几何能量估计 | 公共闭盒和球极距离，Schwartz §8–9 的凸包、弦长及误差公式 | `EnergyBlockLowerBound` 与可接受性所需几何引理，交共用检查器负责人证明 C4。 |
 | G6-1 至 G6-4 | G0 的域定义、G5 的通用误差结论、Schwartz 的叶规则与已有样本 | 分盒、区域判断、定点算术及前序检查器的正确性，供各势提交封闭判定与实数分片定理。 |
-| G6-6 至 G6-10、G6-N | 本势目标域、基准能量、根路径和共用证书接口 | 各自提交可复现分片和全域严格比较。G6-N 的数值认领限于普通根。 |
+| G6-6 至 G6-10、G6-N | 本势目标域、基准能量、根路径和共用证书接口 | G6-10 直接使用 `Task_G6_10.proof`。其余五势提交普通母根 A、B− 的剩余比较。G6-N 的数值认领限于普通根。 |
 | G6-5 | G6-6 至 G6-10 的五条全域比较 | 通过 `calculation_of_comparisons` 导出 `Contracts.Calculation`，供 G0-4 调用。 |
 
 G6-N 的全域比较交 G0-N-A。六势的公式、严格比较和验收见[分势执行说明](执行说明/G6.md)，分片登记字段见[任务清单](TASKS.md#大型数值任务认领)。

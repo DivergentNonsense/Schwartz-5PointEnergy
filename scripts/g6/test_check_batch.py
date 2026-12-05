@@ -1,7 +1,7 @@
 from collections import Counter
 import os
 from pathlib import Path
-from subprocess import CompletedProcess
+from subprocess import CompletedProcess, run
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -20,12 +20,43 @@ class BatchSizeTests(unittest.TestCase):
         paths = retained_paths(manifest, "g3", "root1")
         self.assertEqual(len(paths), 1280)
         self.assertEqual(retained_ids("g3", "root1"), [])
-        self.assertEqual(len(retained_ids("g3", "root0")), 63)
+        self.assertEqual(len(numerical_paths(manifest, "g3", "root0")), 63)
         with self.assertRaisesRegex(ValueError, "整根解析"):
             require_numerical_root("g3", "root1")
         roster = parse_batch(manifest, f"batch-g3-root1-{paths[0]}",
                             '{"kind":"region","paths":["' + paths[0] + '"]}')
         self.assertEqual(roster.paths, [paths[0]])
+
+    def test_claims_exclude_adopted_proofs_and_keep_historical_acceptance(self):
+        manifest = {"potentials": {"g4": {"root_ids": ["root0"]}},
+                    "retained_regions": {"A": ["00", "01", "02", "03"], "B-": ["10"], "B+": []},
+                    "analytic_paths": {"g4": {"root0": ["00"]}}}
+        with TemporaryDirectory() as tmp, patch("scripts.g6.shard_manifest.read_manifest", return_value=manifest):
+            project = Path(tmp)
+            leaves = project / LEAF_DIRECTORY
+            batches = project / BATCH_DIRECTORY
+            leaves.mkdir(parents=True)
+            batches.mkdir(parents=True)
+            (leaves / "g4_root0_01.lean").touch()
+            (batches / "g4_root0_01.json").write_text('{"kind":"region","paths":["01","02"]}')
+            (batches / "g4_root0_01.lean").touch()
+            (batches / "g4_root0_03.json").write_text('{"kind":"region","paths":["03"]}')
+            (leaves / "g6_root0_03.lean").touch()
+
+            def open_in_a():
+                return retained_ids("g4", "root0", "A", project=project)
+
+            self.assertEqual(open_in_a(), ["g4-root0-03"])
+            self.assertEqual(retained_ids("g4", "root0", project=project), ["g4-root0-03", "g4-root0-10"])
+            self.assertEqual(numerical_paths(manifest, "g4", "root0", "A"), ["01", "02", "03"])
+            require_numerical_paths("g4", "root0", ["01", "02"])
+            run(["git", "init", "-q"], cwd=project, check=True)
+            run(["git", "add", "."], cwd=project, check=True)
+            run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Adopt proofs"], cwd=project, check=True)
+            (batches / "g4_root0_03.lean").touch()
+            (leaves / "g4_root0_01.lean").unlink()
+            self.assertEqual(open_in_a(), ["g4-root0-03"])
 
     def test_regional_proofs_and_generator_match_for_each_registered_root(self):
         from fractions import Fraction
@@ -47,9 +78,14 @@ class BatchSizeTests(unittest.TestCase):
 
     def test_competition_roots_keep_decoded_bounds_and_supply_smaller_replay_boxes(self):
         manifest = read_manifest()
+        self.assertEqual(retained_ids("g10SharpSharp", "root0"), [])
+        with self.assertRaisesRegex(ValueError, "整势共用证书"):
+            require_numerical_paths("g10SharpSharp", "root0", ["0023131"])
         self.assertEqual(set(manifest["competition_boxes"]), set(retained_paths(manifest, "g10SharpSharp", "root0")))
         for path, bounds in manifest["competition_boxes"].items():
             shard = shard_details("g10SharpSharp", "root0", path)
+            self.assertTrue(shard["covered_by_certificate"])
+            self.assertFalse(shard["covered_analytically"])
             self.assertNotEqual(bounds, shard["bounds"])
             self.assertEqual(shard["replay_bounds"], bounds)
             self.assertEqual(bounds[0], ["433/512", "249/256", "0", "0"])
@@ -154,7 +190,7 @@ theorem certificate_checked :
         self.assertIn("1 个终端叶", messages[1][0])
 
     def test_competition_root_is_an_independent_closed_scope(self):
-        paths = {min(self.region("g10SharpSharp", "root0", "competition"))}
+        paths = {min(retained_paths(read_manifest(), "g10SharpSharp", "root0", "competition"))}
         messages = batch_messages({("g10SharpSharp", "root0"): BatchPaths(paths, dict.fromkeys(paths, 1))}, "")
         self.assertEqual(len(messages), 1)
         self.assertIn(min(paths), messages[0][0])

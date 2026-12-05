@@ -6,7 +6,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! The energy on this sign branch is bounded below by the two sums of opposite-pair heights. -/
+/-! The energy throughout the competition region is bounded below by the two sums of opposite-pair heights. -/
 
 @[expose] public section
 
@@ -30,10 +30,10 @@ structure Points where
 structure Bounds (x : Points) : Prop where
   ha₀ : 19 / 20 ≤ x.a₀
   ha₂ : 19 / 20 ≤ x.a₂
-  hb₁ : 0 ≤ x.b₁ ∧ x.b₁ ≤ 1 / 16
-  hb₃ : 0 ≤ x.b₃ ∧ x.b₃ ≤ 1 / 16
+  hb₁ : -(1 / 16) ≤ x.b₁ ∧ x.b₁ ≤ 1 / 16
+  hb₃ : -(1 / 16) ≤ x.b₃ ∧ x.b₃ ≤ 1 / 16
   hc₁ : 9 / 10 ≤ x.c₁
-  hc₂ : 0 ≤ x.c₂ ∧ x.c₂ ≤ 1 / 8
+  hc₂ : 0 ≤ x.c₂ ∧ x.c₂ ≤ 1 / 16
   hc₃ : 9 / 10 ≤ x.c₃
   hz₀ : -(1 / 6) ≤ x.z₀ ∧ x.z₀ ≤ 0
   hz₁ : -(3 / 8) ≤ x.z₁ ∧ x.z₁ ≤ 0
@@ -58,7 +58,7 @@ def Points.partialEnergy (x : Points) :=
   pairPolynomial (2 + 2 * x.z₀) + pairPolynomial (2 + 2 * x.z₂) +
   pairPolynomial (2 + 2 * x.z₁) + pairPolynomial (2 + 2 * x.z₃)
 
-theorem partialEnergy_gt (x : Points) (h : Bounds x) : 14361 < x.partialEnergy := by
+theorem partialEnergy_gt_14363 (x : Points) (h : Bounds x) : 14363 < x.partialEnergy := by
   let p := -(x.z₀ + x.z₂)
   let q := -(x.z₁ + x.z₃)
   let d := x.z₀ - x.z₂
@@ -83,9 +83,14 @@ theorem partialEnergy_gt (x : Points) (h : Bounds x) : 14361 < x.partialEnergy :
   have he₀ : -(3 / 8) ≤ e := by dsimp [e]; linarith only [h.hz₁.2, h.hz₃.1]
   have ha : 19 / 10 ≤ a := by dsimp [a]; linarith only [h.ha₀, h.ha₂]
   have hc : 9 / 5 ≤ c := by dsimp [c]; linarith only [h.hc₁, h.hc₃]
-  have hr₀ : 0 ≤ r := by dsimp [r]; linarith only [h.hb₁.1, h.hb₃.1]
-  have hr₁ : r ≤ 1 / 8 := by dsimp [r]; linarith only [h.hb₁.2, h.hb₃.2]
-  have hs₀ : -r ≤ s := by dsimp [r, s]; linarith only [h.hb₁.1]
+  have hr : |r| ≤ 1 / 8 := by
+    rw [abs_le]
+    dsimp [r]
+    constructor <;> linarith only [h.hb₁.1, h.hb₁.2, h.hb₃.1, h.hb₃.2]
+  have hs : |s| ≤ 1 / 8 := by
+    rw [abs_le]
+    dsimp [s]
+    constructor <;> linarith only [h.hb₁.1, h.hb₁.2, h.hb₃.1, h.hb₃.2]
   have hu : u * a = p * d + v ^ 2 := by
     dsimp [u, a, p, d, v]
     nlinarith only [h.unit₀, h.unit₂]
@@ -105,36 +110,44 @@ theorem partialEnergy_gt (x : Points) (h : Bounds x) : 14361 < x.partialEnergy :
   have hα₁ : 2 * pairSlope μ ≤ 28000 := calc
     _ ≤ 2 * pairSlope (69 / 32 : ℝ) := by unfold pairSlope; gcongr
     _ ≤ _ := by norm_num [pairSlope]
-  have budget := horizontal_budget ha hc h.hc₂.1 h.hc₂.2 hr₀ hr₁ hs₀
-    hp₀ hp₁ hq₀ hq₁ hd₀ hd₁ he₀ hα₀ hα₁ hu hw (show I = _ from rfl) (show J = _ from rfl)
-  have hax : x.a₀ ≤ 1 := by
-    by_contra! hn
-    nlinarith only [h.unit₀, sq_nonneg x.z₀, mul_pos (show 0 < x.a₀ - 1 by linarith only [hn])
-      (show 0 < x.a₀ + 1 by linarith only [hn])]
+  have hax : x.a₀ ≤ 1 := by nlinarith only [h.unit₀, sq_nonneg x.z₀, sq_nonneg (x.a₀-1)]
+  have hax₂ : x.a₂ ≤ 1 := by
+    nlinarith only [h.unit₂, sq_nonneg x.c₂, sq_nonneg x.z₂, sq_nonneg (x.a₂-1)]
   have hcy : x.c₁ ≤ 1 := by
-    by_contra! hn
-    nlinarith only [h.unit₁, sq_nonneg x.b₁, sq_nonneg x.z₁,
-      mul_pos (show 0 < x.c₁ - 1 by linarith only [hn]) (show 0 < x.c₁ + 1 by linarith only [hn])]
+    nlinarith only [h.unit₁, sq_nonneg x.b₁, sq_nonneg x.z₁, sq_nonneg (x.c₁-1)]
+  have hcy₃ : x.c₃ ≤ 1 := by
+    nlinarith only [h.unit₃, sq_nonneg x.b₃, sq_nonneg x.z₃, sq_nonneg (x.c₃-1)]
+  have hwsmall : |w| ≤ 1 / 10 := by
+    rw [abs_le]
+    dsimp [w]
+    constructor <;> linarith only [hcy,hcy₃,h.hc₁,h.hc₃]
+  have budget := horizontal_budget ha hc h.hc₂.1 (show v ≤ 1 / 8 by dsimp [v]; linarith only [h.hc₂.2])
+    hr hs hwsmall hp₀ hp₁ hq₀ hq₁ hd₀ hd₁ he₀ hα₀ hα₁ hu hw (show I = _ from rfl) (show J = _ from rfl)
+  have hproduct {a b : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1)
+      (hb : -(1 / 16) ≤ b ∧ b ≤ 1 / 16) : -(1 / 16) ≤ a*b ∧ a*b ≤ 1 / 16 := by
+    have hlo := mul_le_mul_of_nonneg_left hb.1 ha
+    have hhi := mul_le_mul_of_nonneg_left hb.2 ha
+    constructor <;> linarith only [ha', hlo, hhi]
   let u₁ := 2 + 2 * x.dot01
   let u₂ := 2 + 2 * x.dot03
   let u₃ := 2 + 2 * x.dot21
   let u₄ := 2 + 2 * x.dot23
   have hu₁ : 7 / 4 ≤ u₁ := by
     dsimp [u₁, Points.dot01]
-    nlinarith only [mul_le_mul hax h.hb₁.2 h.hb₁.1 (by norm_num),
+    nlinarith only [(hproduct (by linarith only [h.ha₀]) hax h.hb₁).2,
       mul_nonneg_of_nonpos_of_nonpos h.hz₀.2 h.hz₁.2]
   have hu₂ : 7 / 4 ≤ u₂ := by
     dsimp [u₂, Points.dot03]
-    nlinarith only [mul_le_mul hax h.hb₃.2 h.hb₃.1 (by norm_num),
+    nlinarith only [(hproduct (by linarith only [h.ha₀]) hax h.hb₃).2,
       mul_nonneg_of_nonpos_of_nonpos h.hz₀.2 h.hz₃.2]
   have hu₃ : 7 / 4 ≤ u₃ := by
     dsimp [u₃, Points.dot21]
     nlinarith only [mul_le_mul hcy h.hc₂.2 h.hc₂.1 (by norm_num),
-      mul_nonneg (show 0 ≤ x.a₂ by linarith only [h.ha₂]) h.hb₁.1,
+      (hproduct (by linarith only [h.ha₂]) hax₂ h.hb₁).1,
       mul_nonneg_of_nonpos_of_nonpos hz₂ h.hz₁.2]
   have hu₄ : 7 / 4 ≤ u₄ := by
     dsimp [u₄, Points.dot23]
-    nlinarith only [mul_nonneg (show 0 ≤ x.a₂ by linarith only [h.ha₂]) h.hb₃.1,
+    nlinarith only [(hproduct (by linarith only [h.ha₂]) hax₂ h.hb₃).1,
       mul_nonneg h.hc₂.1 (show 0 ≤ x.c₃ by linarith only [h.hc₃]),
       mul_nonneg_of_nonpos_of_nonpos hz₂ h.hz₃.2]
   have hlin : pairSlope μ * (u₁ - μ) + pairSlope μ * (u₂ - μ) +
@@ -178,6 +191,9 @@ theorem partialEnergy_gt (x : Points) (h : Bounds x) : 14361 < x.partialEnergy :
         pairPolynomial (2 + 2 * x.z₀) + pairPolynomial (2 + 2 * x.z₂) +
         pairPolynomial (2 + 2 * x.z₁) + pairPolynomial (2 + 2 * x.z₃)
     linarith only [hadj, hnx, hny, budget]
-  exact (heightModel_gt hp₀ hp₁ hq₀ hq₁).trans_le lower
+  exact (heightModel_gt_14363 hp₀ hp₁ hq₀ hq₁).trans_le lower
+
+theorem partialEnergy_gt (x : Points) (h : Bounds x) : 14361 < x.partialEnergy :=
+  lt_trans (by norm_num : (14361 : ℝ) < 14363) (partialEnergy_gt_14363 x h)
 
 end FivePointEnergy.Tasks.G6.Batches.g10SharpSharp_root0_0023131

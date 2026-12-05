@@ -3,106 +3,87 @@ module
 public import FivePointEnergy.Tasks.G6.Batches.g10SharpSharp_root0_0023131.TwoVariables
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
 
-/-! Opposite-pair compression for the branch where both lateral x-coordinates are nonpositive.
-Strong convexity at the adjacent and north-pole pairs pays for the horizontal correction. -/
+/-! The horizontal correction for both signs of each lateral coordinate. -/
 
 public section
 
 namespace FivePointEnergy.Tasks.G6.Batches.g10SharpSharp_root0_0023131
 
-/-- The horizontal corrections after taking the vertical opposite-pair averages. Here `A` and `C`
-are sums of positive coordinates, `u` and `w` are their differences, `v` and `r` are the transverse
-sums, and `s` is the difference of the two nonpositive x-coordinates. -/
+private theorem loss {x y z a b c : ℝ} (hx : |x| ≤ a) (hy : |y| ≤ b)
+    (hz : |z| ≤ c) : -(a*b*c) ≤ x*y*z := by
+  have ha := (abs_nonneg x).trans hx
+  have hb := (abs_nonneg y).trans hy
+  apply (neg_le_neg _).trans (neg_abs_le _)
+  rw [abs_mul, abs_mul]
+  gcongr
+
+/-- The same two-height model applies throughout the competition region. The two sums
+of transverse horizontal coordinates enter only through their absolute bounds. -/
 theorem horizontal_budget {A C u w v r s p q d e α I J : ℝ}
     (hA : 19 / 10 ≤ A) (hC : 9 / 5 ≤ C)
-    (hv₀ : 0 ≤ v) (hv₁ : v ≤ 1 / 8) (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1 / 8)
-    (hs₀ : -r ≤ s)
+    (hv₀ : 0 ≤ v) (hv₁ : v ≤ 1 / 8)
+    (hr : |r| ≤ 1 / 8) (hs : |s| ≤ 1 / 8) (hwsmall : |w| ≤ 1/10)
     (hp₀ : 0 ≤ p) (hp₁ : p ≤ 5 / 12) (hq₀ : 0 ≤ q) (hq₁ : q ≤ 3 / 4)
-    (hd₀ : 0 ≤ d) (hd₁ : d ≤ 1 / 4) (he₀ : -(3 / 8) ≤ e)
+    (hd₀ : 0 ≤ d) (_hd₁ : d ≤ 1 / 4) (_he₀ : -(3 / 8) ≤ e)
     (hα₀ : 0 ≤ α) (hα₁ : α ≤ 28000)
     (hu : u * A = p * d + v ^ 2) (hw : w * C = q * e + r * s)
     (hI : I = A * r + v * w + d * q) (hJ : J = u * s + v * C - p * e) :
     α * (u * r - v * w) ≤ 4000 * d ^ 2 + 1800 * e ^ 2 + 10000 * (I ^ 2 + J ^ 2) := by
   have ha : 0 < A := by linarith only [hA]
   have hc : 0 < C := by linarith only [hC]
-  have hu₀ : 0 ≤ u := by
-    apply nonneg_of_mul_nonneg_left _ ha
-    rw [hu]
-    positivity
-  have hu₁ : u ≤ d / 4 + v / 14 := by
+  have ua : 0 ≤ u := by apply nonneg_of_mul_nonneg_left _ ha; rw [hu]; positivity
+  have ub : u ≤ d/4 + v/14 := by
     apply le_of_mul_le_mul_right _ ha
-    nlinarith only [hu, mul_nonneg hd₀ (show 0 ≤ A / 4 - p by linarith only [hA, hp₁]),
-      mul_nonneg hv₀ (show 0 ≤ A / 14 - v by linarith only [hA, hv₁])]
-  have hu₂ : u ≤ 1 / 10 := by linarith only [hu₁, hd₁, hv₁]
-  have hI_aux (z : ℝ) (hw₁ : z - r / 14 ≤ w) : (9 / 5) * r + v * z ≤ I := by
-    have hneg : 0 ≤ A - v / 14 - 9 / 5 := by linarith only [hA, hv₁]
-    nlinarith only [hI, mul_nonneg hr₀ hneg, mul_nonneg hd₀ hq₀,
-      mul_nonneg hv₀ (sub_nonneg.mpr hw₁)]
-  have hJ_aux : (9 / 5) * v - r / 10 - p * e ≤ J := by
-    have hs : -r - s ≤ 0 := by linarith only [hs₀]
-    nlinarith only [hJ, mul_nonneg hv₀ (show 0 ≤ C - 9 / 5 by linarith only [hC]),
-      mul_nonneg hu₀ (neg_nonneg.mpr hs), mul_nonneg hr₀ (show 0 ≤ 1 / 10 - u by linarith only [hu₂])]
-  have hw_aux : -(r / 14 * C) ≤ r * s := by
-    nlinarith only [mul_nonneg hr₀ (show 0 ≤ C / 14 - r by linarith only [hC, hr₁]),
-      mul_nonneg hr₀ (show 0 ≤ s + r by linarith only [hs₀])]
-  have hbase (z : ℝ) (hw₁ : z - r / 14 ≤ w) : u * r - v * w ≤ d * r / 4 + v * r / 7 - v * z := by
-    nlinarith only [mul_le_mul_of_nonneg_right hu₁ hr₀, mul_le_mul_of_nonneg_left hw₁ hv₀]
-  by_cases he : 0 ≤ e
-  · have hs : 0 - r / 14 ≤ w := by
-      apply le_of_mul_le_mul_right _ hc
-      rw [hw]
-      linarith only [hw_aux, mul_nonneg hq₀ he]
-    have hi : (9 / 5) * r ≤ I := by linarith only [hI_aux 0 hs]
-    have hj : (9 / 5) * v - r / 10 - (5 / 12) * e ≤ J := by
-      have h := mul_le_mul_of_nonneg_right hp₁ he
-      linarith only [hJ_aux, h]
-    have hdot : 7 / 4 * (r ^ 2 + v ^ 2) ≤ I * r + J * v + (5 / 12) * e * v := by
-      nlinarith only [mul_le_mul_of_nonneg_right hi hr₀, mul_le_mul_of_nonneg_right hj hv₀,
-        sq_nonneg (r - v)]
-    have hang : 15000 * (r ^ 2 + v ^ 2) ≤ 10000 * (I ^ 2 + J ^ 2) + 1800 * e ^ 2 := by
-      nlinarith only [hdot, sq_nonneg (I - r), sq_nonneg (J - v), sq_nonneg (e - (7 / 3) * v),
-        mul_nonneg he hv₀, sq_nonneg r, sq_nonneg v]
-    have hl : α * (u * r - v * w) ≤ 7000 * d * r + 4000 * v * r := calc
-      _ ≤ α * (d * r / 4 + v * r / 7) := by
-        apply mul_le_mul_of_nonneg_left _ hα₀
-        simpa using hbase 0 hs
-      _ ≤ 28000 * (d * r / 4 + v * r / 7) := by
-        exact mul_le_mul_of_nonneg_right hα₁ (by positivity)
-      _ = _ := by ring
-    nlinarith only [hl, hang, sq_nonneg (d - r), sq_nonneg (v - r),
-      mul_nonneg hd₀ hr₀, sq_nonneg r, sq_nonneg v]
-  · have he' : e ≤ 0 := le_of_not_ge he
-    have hs : (5 / 12) * e - r / 14 ≤ w := by
-      apply le_of_mul_le_mul_right _ hc
-      rw [hw]
-      have h : q ≤ (5 / 12) * C := by linarith only [hC, hq₁]
-      have hg := mul_le_mul_of_nonpos_right h he'
-      nlinarith only [hw_aux, hg]
-    have hi : (9 / 5) * r - v / 5 ≤ I := by
-      nlinarith only [hI_aux ((5 / 12) * e) hs,
-        mul_le_mul_of_nonneg_left he₀ hv₀, hv₀]
-    have hj : (9 / 5) * v - r / 10 ≤ J := by
-      have h := mul_nonpos_of_nonneg_of_nonpos hp₀ he'
-      linarith only [hJ_aux, h]
-    have hdot : 33 / 20 * (r ^ 2 + v ^ 2) ≤ I * r + J * v := by
-      nlinarith only [mul_le_mul_of_nonneg_right hi hr₀, mul_le_mul_of_nonneg_right hj hv₀,
-        sq_nonneg (r - v)]
-    have hang : 25000 * (r ^ 2 + v ^ 2) ≤ 10000 * (I ^ 2 + J ^ 2) := by
-      nlinarith only [hdot, sq_nonneg (I - 8 / 5 * r), sq_nonneg (J - 8 / 5 * v),
-        sq_nonneg r, sq_nonneg v]
-    have hl : α * (u * r - v * w) ≤ 7000 * d * r + 4000 * v * r - (35000 / 3) * v * e := calc
-      _ ≤ α * (d * r / 4 + v * r / 7 - v * ((5 / 12) * e)) :=
-        mul_le_mul_of_nonneg_left (hbase ((5 / 12) * e) hs) hα₀
-      _ ≤ 28000 * (d * r / 4 + v * r / 7 - v * ((5 / 12) * e)) := by
-        apply mul_le_mul_of_nonneg_right hα₁
-        have hslope : (0 : ℝ) ≤ 5 / 12 := by norm_num
-        have h := mul_nonpos_of_nonneg_of_nonpos hv₀ (mul_nonpos_of_nonneg_of_nonpos hslope he')
-        have h₀ : 0 ≤ d * r / 4 + v * r / 7 := by positivity
-        linarith only [h, h₀]
-      _ = _ := by ring
-    nlinarith only [hl, hang, sq_nonneg (d - r), sq_nonneg (v - r), sq_nonneg (e + (10 / 3) * v),
-      mul_nonneg hd₀ hr₀, mul_nonpos_of_nonneg_of_nonpos hv₀ he', sq_nonneg r, sq_nonneg v]
+    nlinarith only [hu,mul_nonneg hd₀ (show 0 ≤ A/4-p by linarith only [hA, hp₁]),
+      mul_nonneg hv₀ (show 0 ≤ A/14-v by linarith only [hA,hv₁])]
+  let a := α/A
+  let c := α/C
+  have a₀ : 0 ≤ a := div_nonneg hα₀ ha.le
+  have c₀ : 0 ≤ c := div_nonneg hα₀ hc.le
+  have a₁ : a ≤ 15000 := (div_le_iff₀ ha).mpr (by linarith only [hα₁,hA])
+  have c₁ : c ≤ 16000 := (div_le_iff₀ hc).mpr (by linarith only [hα₁,hC])
+  have aA : a*A = α := div_mul_cancel₀ _ ha.ne'
+  have cC : c*C = α := div_mul_cancel₀ _ hc.ne'
+  have aU := congrArg (fun z : ℝ => a*z) hu
+  have cW := congrArg (fun z : ℝ => c*z) hw
+  have au : α*u = a*(p*d+v^2) := by calc
+    _ = a*(u*A) := by rw [← aA]; ring
+    _ = _ := aU
+  have cw : α*w = c*(q*e+r*s) := by calc
+    _ = c*(w*C) := by rw [← cC]; ring
+    _ = _ := cW
+  have k₁ : |20000*q-a*p| ≤ 15000 := by
+    rw [abs_le]
+    constructor <;> nlinarith only [mul_nonneg a₀ hp₀,
+      mul_le_mul a₁ hp₁ hp₀ (by norm_num : (0:ℝ) ≤ 15000),hq₀,hq₁]
+  have k₂ : |c*q-20000*p| ≤ 12000 := by
+    rw [abs_le]
+    constructor <;> nlinarith only [mul_nonneg c₀ hq₀,
+      mul_le_mul c₁ hq₁ hq₀ (by norm_num : (0:ℝ) ≤ 16000),hp₀,hp₁]
+  have term₁ := loss k₁ (abs_of_nonneg hd₀).le (le_refl |r|)
+  have term₂ := loss k₂ (abs_of_nonneg hv₀).le (le_refl |e|)
+  have term₃ := loss (le_refl |r|) (abs_of_nonneg hv₀).le hwsmall
+  have term₄ := loss (abs_of_nonneg hv₀).le ((abs_of_nonneg ua).le.trans ub) hs
+  have v₂ : 0 ≤ v^2 := sq_nonneg _
+  have term₅ := loss (show |-a| ≤ 15000 by rwa [abs_neg,abs_of_nonneg a₀]) (abs_of_nonneg v₂).le hr
+  have term₆ := loss (show |c| ≤ 16000 by rwa [abs_of_nonneg c₀]) (abs_of_nonneg hv₀).le
+    (show |r*s| ≤ |r| * (1/8) by rw [abs_mul]; gcongr)
+  have ident : 20000*(r*I + v*J) - α*(u*r-v*w) =
+      20000*A*r^2 + 20000*C*v^2 + (20000*q-a*p)*d*r + (c*q-20000*p)*v*e +
+      20000*(r*v*w) + 20000*(v*u*s) + -a*v^2*r + c*v*(r*s) := by
+    rw [hI,hJ,mul_sub α (u*r) (v*w), ← mul_assoc α u,au,show α*(v*w)=v*(α*w) by ring,cw]
+    ring
+  have main : 38000*r^2 + 36000*v^2 ≤ 20000*A*r^2 + 20000*C*v^2 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hA) (sq_nonneg r),
+      mul_nonneg (sub_nonneg.mpr hC) (sq_nonneg v)]
+  have remainder : α*(u*r-v*w) ≤ 20000*(r*I+v*J)-38000*r^2-36000*v^2+
+      15000*d * |r|+12000*v * |e|+4000 * |r| * v+625*d*v+2055*v^2 := by
+    linarith only [ident,main,term₁,term₂,term₃,term₄,term₅,term₆,v₂]
+  nlinarith only [remainder, sq_nonneg (I-r),sq_nonneg (J-v),
+    sq_nonneg (d-2 * |r|), sq_nonneg (d-(5/4)*v),sq_nonneg (|e|-(10/3)*v),
+    sq_nonneg (|r|-v), sq_abs r,sq_abs e,sq_nonneg r,v₂]
 
 end FivePointEnergy.Tasks.G6.Batches.g10SharpSharp_root0_0023131

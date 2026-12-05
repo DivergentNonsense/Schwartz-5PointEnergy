@@ -327,7 +327,8 @@ HEIGHT_BATCH = f"{G6_BATCHES}/g10SharpSharp_root0_0023131"
 PAIR_BATCH = f"{G6_BATCHES}/g4_root0_0022020"
 CUBIC_REUSE_COMMIT = "6db960f98356f6205a8cd3484caa8b5eff90da67"
 CUBIC_1133023_REUSE_COMMIT = "6af2568ea839b5647ba14b6d5ed501e2f79d3479"
-DIRECT_ADOPTION_COMMITS = (CUBIC_REUSE_COMMIT, CUBIC_1133023_REUSE_COMMIT)
+SAME_PATH_REUSE_COMMIT = "1e231cee56b8157a5acdfce4ff62f00bd1657ff2"
+DIRECT_ADOPTION_COMMITS = (CUBIC_REUSE_COMMIT, CUBIC_1133023_REUSE_COMMIT, SAME_PATH_REUSE_COMMIT)
 ADOPTED_PROOF_FILES = {
     (178, 174): {
         f"{HEIGHT_BATCH}.lean",
@@ -368,6 +369,23 @@ ADOPTED_PROOF_FILES = {
     (CUBIC_1133023_REUSE_COMMIT, 217): {
         f"{G6_BATCHES}/g3_root0_1133023.lean",
         f"{G6_BATCHES}/g3_root0_1133023/Root1133023.lean",
+    },
+    (SAME_PATH_REUSE_COMMIT, 215): {
+        f"{G6_BATCHES}/g3_root0_1012031.lean",
+        f"{G6_BATCHES}/g3_root0_1012031/Root1012031.lean",
+        f"{G6_BATCHES}/g3_root0_1012031/Root1012031/",
+        f"{G6_BATCHES}/g6_root0_1012031.lean",
+        f"{G6_BATCHES}/g6_root0_1012031/",
+        f"{G6_BATCHES}/g10Sharp_root0_1012031.lean",
+        f"{G6_BATCHES}/g10Sharp_root0_1012031/",
+    },
+    (SAME_PATH_REUSE_COMMIT, 212): {
+        f"{G6_BATCHES}/g3_root0_1012031/Root1023023.lean",
+        f"{G6_BATCHES}/g3_root0_1012031/Root1023032.lean",
+    },
+    (SAME_PATH_REUSE_COMMIT, 214): {
+        f"{G6_BATCHES}/g3_root0_1033131.lean",
+        f"{G6_BATCHES}/g3_root0_1033131/",
     },
 }
 
@@ -454,8 +472,14 @@ def read_contributors(pulls, output, repo, revision):
             by_reference[pull["head"]["ref"]] = pull["merge_commit_sha"]
     for (adaptation, original), paths in ADOPTED_PROOF_FILES.items():
         if adaptation in by_reference and original in by_reference:
-            for path in paths:
-                adopted_changes.setdefault(path, {})[by_reference[adaptation]] = by_reference[original]
+            for path in sorted(paths):
+                if path.endswith("/"):
+                    files = (path + filename for filename in committed_files(repo, revision, path)
+                             if filename.endswith(".lean"))
+                else:
+                    files = (path,)
+                for file in files:
+                    adopted_changes.setdefault(file, {})[by_reference[adaptation]] = by_reference[original]
     counts = retained_lean_lines(repo, revision, adopted_changes)
     direct = counts.keys() - merged.keys()
     delegated = direct & HOST_DELEGATED_COMMITS

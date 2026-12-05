@@ -15,7 +15,10 @@ CHUNK = re.compile(
 
 
 def load_source_tree(path: Path, *, coordinate_splits=False) -> Tree:
-    return load_source_text(path.read_text(encoding="utf-8-sig"), coordinate_splits=coordinate_splits)
+    folder = path if path.is_dir() else path.with_suffix("")
+    parts = sorted(folder.glob("Part[0-9]*.lean"))
+    text = "\n".join(part.read_text(encoding="utf-8-sig") for part in parts) if parts else path.read_text(encoding="utf-8-sig")
+    return load_source_text(text, coordinate_splits=coordinate_splits)
 
 
 def load_source_text(text: str, *, coordinate_splits=False) -> Tree:

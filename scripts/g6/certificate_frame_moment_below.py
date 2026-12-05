@@ -155,6 +155,60 @@ def prune_source(box, potential, clip_omega, source, *, clip_disk=False, bisect_
     return tree, counts, new_bisections
 
 
+def patch_source(box, potential, clip_omega, source, *, clip_disk=False):
+    """Reuse a partition, allowing depth three at up to fifteen unresolved source leaves."""
+    inspect = make_inspector(potential, clip_omega, clip_disk=clip_disk)
+    openings = {}
+
+    def terminal(b):
+        outcome, _ = inspect(b)
+        return Tree(outcome[0], 1) if outcome is not None else None
+
+    def cut(node, b, path=()):
+        leaf = terminal(b)
+        if leaf is not None:
+            return leaf
+        if not node.children:
+            openings[path] = b
+            return node
+        children = tuple(cut(child, subbox, path + (i,)) for i, (child, subbox) in
+                         enumerate(zip(node.children, bisect(b, node.opcode), strict=True)))
+        return Tree(node.opcode, sum(c.leaves for c in children), children)
+
+    def repair(b, depth):
+        leaf = terminal(b)
+        if leaf is not None or depth == 0:
+            return leaf
+        for axis, (xlo, xhi, ylo, yhi) in enumerate(b):
+            if axis and xhi - xlo != yhi - ylo:
+                continue
+            boxes = bisect(b, axis)
+            if b in boxes:
+                continue
+            children = tuple(repair(subbox, depth - 1) for subbox in boxes)
+            if all(child is not None for child in children):
+                return Tree(axis, sum(c.leaves for c in children), children)
+        return None
+
+    def replace(node, path=()):
+        if not node.children:
+            return repairs.get(path, node)
+        children = tuple(replace(child, path + (i,)) for i, child in enumerate(node.children))
+        return Tree(node.opcode, sum(c.leaves for c in children), children)
+
+    pruned = cut(source, box)
+    if len(openings) > 15:
+        raise ValueError(f"{len(openings)} unresolved source leaves exceed the local repair budget of 15")
+    repairs = {}
+    for path, b in openings.items():
+        repaired = repair(b, 1) or repair(b, 2) or repair(b, 3)
+        if repaired is None:
+            raise ValueError(f"Source leaf {path} is still open after local repair")
+        repairs[path] = repaired
+    result = replace(pruned)
+    return result, len(openings), result.leaves - pruned.leaves
+
+
 def partition(tree, proofs, potential, replay, path=(), *, part_leaves=20):
     if tree.leaves <= part_leaves:
         commands = list(preorder(tree))
@@ -253,7 +307,10 @@ def main():
     mode.add_argument("--width-weight", type=Q)
     mode.add_argument("--source-tree", type=Path, action="append",
                       help="one stored split tree per target root, in the same order; repeat for a batch")
-    parser.add_argument("--bisect-one-leaf", action="store_true",
+    patch = parser.add_mutually_exclusive_group()
+    patch.add_argument("--patch-local", action="store_true",
+                       help="repair up to 15 source leaves, with at most 3 levels per leaf")
+    patch.add_argument("--bisect-one-leaf", action="store_true",
                         help="allow one extra first-coordinate bisection per source tree")
     clips = parser.add_mutually_exclusive_group()
     clips.add_argument("--clip-disk", action="store_true", help="intersect the normalized coordinate box with the radial bounds")
@@ -268,8 +325,8 @@ def main():
         parser.error("provide distinct ascending paths")
     if args.source_tree and len(args.source_tree) != len(paths):
         parser.error("supply one --source-tree per target root, in order")
-    if args.bisect_one_leaf and not args.source_tree:
-        parser.error("--bisect-one-leaf requires --source-tree")
+    if (args.bisect_one_leaf or args.patch_local) and not args.source_tree:
+        parser.error("leaf repair requires --source-tree")
     require_numerical_paths(potential, "root0", paths)
     module = f"{potential}_root0_{paths[0]}"
     namespace = f"FivePointEnergy.Tasks.G6.Batches.{module}"
@@ -283,9 +340,15 @@ def main():
         box = ((first[0], min(first[1], cutoff), *first[2:]), *other)
         if args.source_tree:
             source = load_source_tree(args.source_tree[index])
-            tree, counts, extra = prune_source(box, potential, args.clip_omega, source,
-                                               clip_disk=args.clip_disk, bisect_one_leaf=args.bisect_one_leaf)
-            print(f"{path}: {source.leaves} source leaves; {extra} new bisections", flush=True)
+            if args.patch_local:
+                tree, patched, extra = patch_source(box, potential, args.clip_omega, source,
+                                                     clip_disk=args.clip_disk)
+                counts = {"source leaves repaired": patched, "new terminal leaves": extra}
+                print(f"{path}: {source.leaves} source leaves", flush=True)
+            else:
+                tree, counts, extra = prune_source(box, potential, args.clip_omega, source,
+                                                   clip_disk=args.clip_disk, bisect_one_leaf=args.bisect_one_leaf)
+                print(f"{path}: {source.leaves} source leaves; {extra} new bisections", flush=True)
         else:
             tree, counts = make_tree(box, potential, args.width_weight, args.clip_omega, clip_disk=args.clip_disk)
         sizes.append(tree.leaves)

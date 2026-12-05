@@ -180,6 +180,12 @@ python -B scripts/g6/certificate_binary_moment_below.py --scout --bisect-one-lea
 
 同一批三个三次势根盒的生成记录中，#231 的坐标二分用 739 叶，常规裁剪四分用 1113 叶，圆盘裁剪四分用 1115 叶。提交人采用坐标二分，包含 `1103020` 的 81 叶和 `1103031` 的 68 叶。复用分区适合快速拿到可验收的候选，已有较短的完整证书时沿用较短版本。 [同域比较和实际交付 #231](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/231)
 
+**原叶的少量补算。** 同路径候选先沿源树尝试闭合整个祖先盒。四分树可用 `--clip-disk --patch-local --source-tree` 把余量评估限制在至多 15 个原叶，每叶最多新增三层分裂。参数 `--scout` 只报告精确筛选结果。下例对应两份已验收的三次势交付。 [64 份逐根记录](docs/G6跨势证书逐根筛查.md)
+
+```sh
+python -B scripts/g6/certificate_frame_moment_below.py --clip-disk --patch-local --source-tree FivePointEnergy/Tasks/G6/Batches/g4_root0_1022020/Root1023023.lean --source-tree FivePointEnergy/Tasks/G6/Batches/g4_root0_1022020/Root1023032.lean --scout g3 1023023 1023032
+```
+
 **四次势的四棱锥分组下界。** 将四个有限点按两对对顶点分组。四条相邻边共用一条能量切线，两组北极边各用一条切线。分别包围两组对顶点的投影和及高度和，保留两组高度和的乘积，再取双线性式在有理矩形四角的最小值。 `SquarePyramidBound.sound` 将严格有理余量传回原闭盒，适合在已有点对与矩估计仍无法结束的四次势子树尝试。 [分组定理](FivePointEnergy/Tasks/G6/SquarePyramidBound.lean) · [首个交付 #230](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/230)
 
 同分区精确筛选显示，#223 的 `1013131` 在圆盘裁剪与矩估计后保留 1096 叶，再尝试分组判据为 1028 叶，把分组判据也施加到圆盘裁剪盒后保留 995 叶。#215 的旧树则只从 4141 叶降至 4138 叶。上述数值记录的是固定分区的候选比较，正式证书仍按闭域重放。 #230 的实际交付为 1139 叶，其中 177 叶使用四棱锥分组。四次势的待交根盒在整根直接筛选中均未通过这一判据。 [#223 源树](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/223) · [#215 源树](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/215)

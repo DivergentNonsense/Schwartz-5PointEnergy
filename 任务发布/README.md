@@ -81,7 +81,7 @@
 
 ## G6 区域排除与闭覆盖
 
-G6-6 至 G6-9 和 G6-N 各使用同一组 63 个根盒，在 A 区有 7 盒，在 B− 区有 56 盒。B+ 直接调用 `Regional.ordinaryUpper`。原任务 Issue 的既有登记与现行清单的交集归原认领人。
+整盒解析归约留下 A 区 7 盒和 B− 区 56 盒。G6-6 的 `0022020` 已交付，四次势待交 6 + 56 盒。G6-7、G6-8、G6-9 和 G6-N 各待交 7 + 56 盒。B+ 直接调用 `Regional.ordinaryUpper`。原任务 Issue 的既有登记与现行清单的交集归原认领人。
 
 | 任务 | 数学状态 |
 | --- | --- |
@@ -90,7 +90,7 @@ G6-6 至 G6-9 和 G6-N 各使用同一组 63 个根盒，在 A 区有 7 盒，�
 | [G6-3 定点能量叶及正确性](G6-3.md) | 已验收并合并 · [#73](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/73) |
 | [G6-4 前序证书重放与分片覆盖](G6-4.md) | 已验收并合并，前序重放和根盒严格比较已接入 G6-2 与 G5-3 · [#143](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/143) |
 | [G6-5 五势全域比较的汇总接入](G6-5.md) | 条件组装 |
-| [G6-6 四次势的全域严格比较](G6-6.md) | 解析覆盖 593/656（含已交付的 24 个数值根盒），部分已合并 · [#151](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/151) · [#156](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/156) · [#164](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/164) · [旧初筛 565 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/109) |
+| [G6-6 四次势的全域严格比较](G6-6.md) | 解析覆盖 593/656，另有 A 区 `0022020` 已验收，合计 594/656 · [#179](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/179) · [#151](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/151) · [#156](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/156) · [#164](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/164) · [旧初筛 565 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/109) |
 | [G6-7 平移五次势的全域严格比较](G6-7.md) | 解析覆盖 593/656（含已交付的 16 个数值根盒），部分已合并 · [#152](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/152) · [#157](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/157) · [旧初筛 1501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/130) |
 | [G6-8 六次势的全域严格比较](G6-8.md) | 解析覆盖 593/656（含已交付的 16 个数值根盒），部分已合并 · [#153](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/153) · [#158](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/158) · [旧初筛 1501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/137) |
 | [G6-9 锐势在竞争区外的全域严格比较](G6-9.md) | 解析覆盖 593/656（含已交付的 16 个数值根盒），部分已合并 · [#154](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/154) · [#159](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/159) · [旧初筛 1001 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/140) |

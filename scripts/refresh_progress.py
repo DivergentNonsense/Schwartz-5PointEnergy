@@ -14,6 +14,8 @@ import sys
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+from g6.shard_manifest import LEAF_DIRECTORY, classify_retained_regions, retained_paths
+
 
 REPO = "Phat-137/Schwartz-5PointEnergy"
 HOST_LOGIN = REPO.split("/", 1)[0]
@@ -42,10 +44,8 @@ NAMED_SLICE_ROW = re.compile(
     r"\s+(?P=task)\s+--slice\s+(?P=slice)`"
 )
 SHARED_SLICE_SUPPORT = {("G4-4", "BoxSoundness")}
-LEAF_DIRECTORY = "FivePointEnergy/Tasks/G6/Leaves/"
 SHARD_MANIFEST = "scripts/g6/preliminary-shards-v1.json.gz"
 LEAF_FILE = re.compile(r"(?P<potential>[A-Za-z][A-Za-z0-9]*)_(?P<root>root[01])_(?P<path>[0-3]+)\.lean")
-TARGET_LEAF_LIST = re.compile(r"路径为 (?P<paths>`[0-3]+`(?:、`[0-3]+`)+)")
 
 
 def get_bytes(url):
@@ -134,36 +134,29 @@ def committed_leaf_files(repo, revision):
     return {entry["path"] for entry in result["tree"] if entry["type"] == "blob"}
 
 
-def leaf_slice_progress(repo, revision, overview):
+def leaf_slice_progress(repo, revision):
     compressed = (
         git_bytes(repo, "show", f"{revision}:{SHARD_MANIFEST}") if repo
         else get_bytes(f"{RAW}/{revision}/{SHARD_MANIFEST}")
     )
     manifest = json.loads(gzip.decompress(compressed))
-    leaf_paths = {root_id: {path for path, _ in root["leaves"]} for root_id, root in manifest["roots"].items()}
+    ranges = classify_retained_regions(manifest)
     accepted = {}
     for file in committed_leaf_files(repo, revision):
         if match := LEAF_FILE.fullmatch(file):
             accepted.setdefault(match["potential"], set()).add((match["root"], match["path"]))
 
-    # When the merged G6-10 cover narrows the registered scope, only these leaves remain.
-    g6_10 = next((row for row in overview.splitlines() if row.startswith("| G6-10 |")), "")
-    target_scope = TARGET_LEAF_LIST.search(g6_10)
     counts = {}
     for potential, entry in manifest["potentials"].items():
-        task = entry["task_id"]
-        required = {(root, path) for root in entry["root_ids"] for path in leaf_paths[root]}
-        label = "登记叶盒已验收"
-        if task == "G6-10" and target_scope:
-            covering_leaves = {("root0", path) for path in re.findall(r"`([0-3]+)`", target_scope["paths"])}
-            if len(covering_leaves) != 4 or not covering_leaves <= required:
-                raise ValueError("G6-10 的目标域叶盒与母树清单不一致。")
-            required = covering_leaves
-            label = "目标域叶盒已验收"
+        required = {
+            (root, path)
+            for root in entry["root_ids"]
+            for path in retained_paths(potential, root, ranges)
+        }
         if required:
-            counts[task] = {
+            counts[entry["task_id"]] = {
                 "kind": "leaf", "done": len(required & accepted.get(potential, set())),
-                "total": len(required), "label": label,
+                "total": len(required), "label": "保留叶盒已验收",
             }
     return counts
 
@@ -489,7 +482,7 @@ def main():
     tasks = read_tasks(revision, overview, index)
     slices = named_slice_progress(overview)
     try:
-        slices.update(leaf_slice_progress(args.repo, revision, overview))
+        slices.update(leaf_slice_progress(args.repo, revision))
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         if args.require_fresh:
             raise

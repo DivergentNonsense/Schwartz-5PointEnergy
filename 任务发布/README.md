@@ -40,9 +40,9 @@
 | [G2-2 中心 Hessian 与正定余量](G2-2.md) | 待交付 |
 | [G2-3 中心三至六阶偏导界](G2-3.md) | 已验收并合并 · [#121](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/121) |
 | [G2-4 有理偏导递推与通用绝对值界](G2-4.md) | 已验收并合并 · [#23](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/23) |
-| [G2-5 Hessian 扰动与闭立方体严格比较](G2-5.md) | 待交付 |
+| [G2-5 Hessian 扰动与闭立方体严格比较](G2-5.md) | 整项条件证明已合并，待接入 G2-2 和 `TumanovMinimum` · [#136](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/136) |
 | [G2-6 七阶偏导证书与整能量余项](G2-6.md) | 已验收并合并 · [#54](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/54) |
-| [G2-N 三倍三次势的局部严格极小](G2-N.md) | 待交付 |
+| [G2-N 三次势的局部严格极小](G2-N.md) | 已验收并合并，闭合的三次势局部严格比较可供 G0-N-A 调用 · [#142](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/142) |
 
 ## G3 对称化
 
@@ -86,14 +86,14 @@
 | [G6-1 母根、闭子盒和范数界](G6-1.md) | 已验收并合并 · [#40](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/40) |
 | [G6-2 区域叶的精确判定](G6-2.md) | 已验收并合并 · [#36](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/36) |
 | [G6-3 定点能量叶及正确性](G6-3.md) | 已验收并合并 · [#73](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/73) |
-| [G6-4 前序证书重放与分片覆盖](G6-4.md) | 条件证明已合并，G5-3 下界已可接入 · [#42](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/42) · [#123](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/123) |
+| [G6-4 前序证书重放与分片覆盖](G6-4.md) | 已验收并合并，前序重放和根盒严格比较已接入 G6-2 与 G5-3 · [#143](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/143) |
 | [G6-5 五势全域比较的汇总接入](G6-5.md) | 条件组装 |
-| [G6-6 四次势的全域严格比较](G6-6.md) | 565 个固定叶盒已合并 · [#109](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/109) |
-| [G6-7 平移五次势的全域严格比较](G6-7.md) | 1501 个固定叶盒已合并 · [#120](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/120) · [#125](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/125) · [#130](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/130) |
-| [G6-8 六次势的全域严格比较](G6-8.md) | 1501 个固定叶盒已合并 · [#132](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/132) · [#135](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/135) · [#137](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/137) |
-| [G6-9 锐势在竞争区外的全域严格比较](G6-9.md) | 1001 个固定叶盒已合并 · [#138](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/138) · [#140](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/140) |
+| [G6-6 四次势的全域严格比较](G6-6.md) | 565 个区域排除证书已合并，目标域保留叶盒 0/656 · [#109](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/109) |
+| [G6-7 平移五次势的全域严格比较](G6-7.md) | 1501 个区域排除证书已合并，目标域保留叶盒 0/656 · [#120](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/120) · [#125](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/125) · [#130](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/130) |
+| [G6-8 六次势的全域严格比较](G6-8.md) | 1501 个区域排除证书已合并，目标域保留叶盒 0/656 · [#132](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/132) · [#135](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/135) · [#137](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/137) |
+| [G6-9 锐势在竞争区外的全域严格比较](G6-9.md) | 1001 个区域排除证书已合并，目标域保留叶盒 0/656 · [#138](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/138) · [#140](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/140) |
 | [G6-10 双锐势在竞争区的全域严格比较](G6-10.md) | 四盒覆盖定理和区域叶实例已合并，待四个目标叶盒 · [#81](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/81) · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) |
-| [G6-N 三次势在扩展域的全域严格比较](G6-N.md) | 501 个固定叶盒已合并 · [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) |
+| [G6-N 三次势在扩展域的全域严格比较](G6-N.md) | 501 个区域排除证书已合并，目标域保留叶盒 0/1936 · [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) |
 
 ## C 共用证明
 

@@ -73,11 +73,9 @@ def read_manifest():
         return json.load(source)
 
 
-@cache
-def retained_regions():
-    """Classify the manifest's exact endpoints using ReducedCoverage.Region.retainBox."""
+def classify_retained_regions(manifest):
+    """Classify the supplied manifest using ReducedCoverage.Region.retainBox."""
     ranges = {r: [] for names in REGIONS.values() for r in names}
-    manifest = read_manifest()
     root0_paths = {path for path, _ in manifest["roots"]["root0"]["leaves"]}
     if not root0_paths.issuperset(COMPETITION_PATHS):
         raise ValueError("A G6-10 competition path is absent from the fixed mother tree.")
@@ -100,7 +98,12 @@ def retained_regions():
     return ranges
 
 
-def retained_ids(potential, root, region=None):
+@cache
+def retained_regions():
+    return classify_retained_regions(read_manifest())
+
+
+def retained_paths(potential, root, ranges, region=None):
     if root not in POTENTIALS[potential][1]:
         raise ValueError(f"{root} is outside the selected potential's mother roots.")
     regions = ("competition",) if potential == "g10SharpSharp" else REGIONS[root]
@@ -108,7 +111,11 @@ def retained_ids(potential, root, region=None):
         if region not in regions:
             raise ValueError(f"Use one of these regions for {potential} {root}: {', '.join(regions)}.")
         regions = (region,)
-    return [f"{potential}-{root}-{path}" for r in regions for path in retained_regions()[r]]
+    return [path for r in regions for path in ranges[r]]
+
+
+def retained_ids(potential, root, region=None):
+    return [f"{potential}-{root}-{path}" for path in retained_paths(potential, root, retained_regions(), region)]
 
 
 def check_retained():

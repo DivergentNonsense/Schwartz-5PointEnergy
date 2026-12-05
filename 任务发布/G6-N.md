@@ -8,7 +8,7 @@ $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。两�
 
 **直接依赖**　现有的 $\Omega^*$ 定义（G0-N 共用）、G6-4 的参数化检查。
 
-**当前状态**　本轮合入 500 个 C2-B 区域排除叶盒，累计 501/16384。全域严格比较待汇总。 · [#99](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/99) · [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) · [Issue #116](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116)
+**当前状态**　已合并 501 个区域排除证书。归约后的目标域保留 1936 个叶盒，已交付 0 个。按[闭域计算表](../TASKS.md#g6-的闭域计算)选取保留叶盒。 · [#99](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/99) · [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) · [Issue #116](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116)
 
 **实现策略**　按两个母根分别选叶盒并复用三次势运算，最终核对公共边界。 [数学归约和实现步骤](../执行说明/G6.md#g6-各势的执行策略)
 

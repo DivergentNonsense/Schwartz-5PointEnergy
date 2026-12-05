@@ -61,7 +61,7 @@
 | --- | --- |
 | [G4-1 对称坐标、弦长与能量](G4-1.md) | 已验收并合并 |
 | [G4-2 Critical I 的严格对角比较](G4-2.md) | 待交付 |
-| [G4-3 空间二阶导数的绝对值界与严格正性](G4-3.md) | C31 的空间二阶导数严格正性已合并，待纯偏导绝对值上界 · [#75](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/75) |
+| [G4-3 空间二阶导数的绝对值界与严格正性](G4-3.md) | 已验收并合并 · [#75](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/75) · [#80](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/80) |
 | [G4-4 Critical II 第一段与顶点余项](G4-4.md) | 共用闭盒条件定理已合并 · [#30](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/30) |
 | [G4-5 闭临界矩形的参数导数严格负性](G4-5.md) | 已验收并合并 · [#24](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/24) |
 | [G4-6 唯一临界指数与对角线极小值](G4-6.md) | 条件证明已合并 · [#38](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/38) |
@@ -92,7 +92,7 @@
 | [G6-7 平移五次势的全域严格比较](G6-7.md) | 待交付 |
 | [G6-8 六次势的全域严格比较](G6-8.md) | 待交付 |
 | [G6-9 锐势在竞争区外的全域严格比较](G6-9.md) | 待交付 |
-| [G6-10 双锐势在竞争区的全域严格比较](G6-10.md) | 首个固定叶盒已合并，待整域覆盖 · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) |
+| [G6-10 双锐势在竞争区的全域严格比较](G6-10.md) | 四盒覆盖定理和区域叶实例已合并，待四盒证书 · [#81](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/81) · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) |
 | [G6-N 三次势在扩展域的全域严格比较](G6-N.md) | 待交付 |
 
 ## C 共用证明

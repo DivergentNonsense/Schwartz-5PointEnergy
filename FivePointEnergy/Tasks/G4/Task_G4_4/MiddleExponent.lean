@@ -1,16 +1,21 @@
 module
 
 public import FivePointEnergy.TaskStatements.Numerics.G4
+import FivePointEnergy.Tasks.G4.Task_G4_4.MiddleData
+import Mathlib.Tactic.NormNum
 
-/-! Certify the full broad square for exponents in [57/4, 59/4]. -/
+/-! Critical II on the whole middle exponent interval. -/
 
 namespace FivePointEnergy.Tasks.G4.Task_G4_4.MiddleExponent
 
+open FivePointEnergy.TaskStatements.Numerics.G4 (ClosedBox)
+
 public abbrev Statement : Prop := FivePointEnergy.TaskStatements.Numerics.G4.MiddleExponent
 
-/-
-Uncomment the declaration and supply the proof of the registered statement.
 public theorem proof : Statement := by
--/
+  intro boxes s hs x hx y hy
+  apply MiddleData.checked boxes s x y
+  convert And.intro hs (And.intro hx hy) using 1
+  norm_num [MiddleData.root, UpperExponent.Certificate.Box.real, ClosedBox.Contains, broadInterval]
 
 end FivePointEnergy.Tasks.G4.Task_G4_4.MiddleExponent

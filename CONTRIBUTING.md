@@ -65,7 +65,7 @@ python scripts/verify_task.py G3-2 --init
 | 模块合并 | `lake build` | 默认构建覆盖七组公共题面、公共证明、球面模块、检查器、小型数值回归和公理审计。任务交付模块按 PR 改动单独构建与验收。 |
 | 正式发布 | `lake comparator` | 在支持 bubblewrap 的 Linux 环境用维护者基线的可信题面核对目标，并按需用 `lake check` 独立重放默认成果的证明。 |
 
-任务实现可采用任务表登记的条件签名。验收脚本检查全部显式前提，并分别报告条件类型和闭合类型。可运行 `python scripts/verify_task.py G5-3` 核验已有的条件定理。允许的传递公理为 `propext`、`Classical.choice`、`Quot.sound`。维护者使用已审阅版本的任务表、数学规格和审计工具验收提交。
+任务实现可采用任务表登记的条件签名。验收脚本检查全部显式前提，并分别报告条件类型和闭合类型。可运行 `python scripts/verify_task.py G5-2` 核验已有的条件定理。允许的传递公理为 `propext`、`Classical.choice`、`Quot.sound`。维护者使用已审阅版本的任务表、数学规格和审计工具验收提交。
 
 当前 [Comparator 配置](comparator.json)独立核验四条已有结果。各编号日常使用任务验收脚本。主定理、正指数闭右端点、负指数极小化与辅助势结论在各自闭合后接入正式验收。维护者将实际导出这些声明的模块设为 `solution_module`。可信基线应包括题面及传递导入、依赖锁文件、工具链与构建配置。维护者可在该基线导出独立题面，再向提交版传入 `--challenge-from-export`。含证明占位的题面通过 `lake build ComparatorChallenge` 独立构建。独立验收使用无提交者凭据的隔离环境。 [项目公理审计](Verification/ExistingTargets.lean) · [Lean 4.36 Lake 手册](https://lean-lang.org/doc/reference/4.36.0/Build-Tools-and-Distribution/Lake/) · [Lean 验收手册](https://lean-lang.org/doc/reference/latest/ValidatingProofs/)
 

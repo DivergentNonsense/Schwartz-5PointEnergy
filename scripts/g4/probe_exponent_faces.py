@@ -151,9 +151,55 @@ def hybrid():
     print("s=13 face leaves:", face_count, "residual 3D leaves:", fallback_count)
 
 
+def regional():
+    """Count actual upper-slice leaves by reading their checked vertex tables once."""
+    from pathlib import Path
+    import re
+
+    source = Path(__file__).resolve().parents[2] / "FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent"
+    cells = [(54, 56), (55, 56), (54, 57), (53, 57), (55, 55)]
+    counts = Counter()
+    simple_lower = 0
+    total = 0
+    for path in sorted(source.glob("*.lean")):
+        text = path.read_text(encoding="utf-8")
+        # Only the direct trees have a local vertex array. Symmetry transfers have no leaf rows.
+        for batch in re.finditer(r"private def batch(\d+)Vertices : Array VertexRow := #\[(.*?)\n\]"
+                                 r"(.*?)private theorem batch\1\b", text, re.S):
+            vertices = []
+            for row in re.findall(r"⟨([^⟩]+)⟩", batch[2]):
+                vertex = tuple(Q(q.strip().replace(" ", "")) for q in row.split(",")[1:3])
+                vertices.append(sorted(vertex))
+            for leaf in re.findall(r"\.leaf #\[([^\]]+)\]", batch[3]):
+                points = [vertices[i] for i in map(int, leaf.split(","))]
+                total += 1
+                xlo, ylo = map(min, zip(*points))
+                xhi, yhi = map(max, zip(*points))
+                for i, j in cells:
+                    if i <= 64*xlo and 64*xhi <= i+1 and j <= 64*ylo and 64*yhi <= j+1:
+                        counts[i, j] += 1
+                crude = (4*cross(xhi, yhi)**6 + 2*pole(xlo)**8 + 2*pole(ylo)**8
+                         + opposite(xhi)**8 + opposite(yhi)**8 - 6 - 3*Q(2, 3)**6 - Q(1, 2)**6)
+                simple_lower += crude > 0
+
+    assert total == 2376 and [counts[c] for c in cells] == [214, 134, 72, 112, 159]
+    assert simple_lower == 21
+    print("Upper certificate leaves:", total, "closed cell counts:", [counts[c] for c in cells])
+    print("New off-diagonal cells:", sum(counts[c] for c in cells[:4]))
+    print("Leaves with positive integer-power lower bound:", simple_lower)
+    # Seed the same four physical rectangles in each pending exponent slice.
+    # This measures the direct alternative only on the regions the theorem closes.
+    spatial = [(Q(i, 64), Q(j, 64), Q(1, 64)) for i, j in cells[:4]]
+    for lo, hi, expected in [(T_MIN, Q(57, 8), [24, 18, 18, 24]),
+                             (Q(57, 8), T_UNFINISHED, [40, 37, 31, 40])]:
+        direct = [direct_count([(lo, hi, *cell)]) for cell in spatial]
+        assert direct == expected
+        print(f"s in [{2*lo}, {2*hi}]: direct 3D leaves {direct}, total {sum(direct)}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    modes = {"central": central, "baseline": baseline, "hybrid": hybrid}
+    modes = {"central": central, "baseline": baseline, "hybrid": hybrid, "regional": regional}
     parser.add_argument("mode", choices=modes)
     mode = parser.parse_args().mode
     start = perf_counter()

@@ -94,7 +94,7 @@ private theorem strip_sum (i : Fin 4) :
     4 * high i 0 + 4 * high i 1 + 2 * high i 2 - 3 * low i 3 - low i 4 < 0 := by
   fin_cases i <;> decide +kernel
 
-private theorem product_mem {p z l h a b : ℝ} (hp : 0 ≤ p)
+theorem product_mem {p z l h a b : ℝ} (hp : 0 ≤ p)
     (hpI : p ∈ Set.Icc l h) (hzI : z ∈ Set.Icc a b) :
     p*z ∈ Set.Icc (min (l*a) (h*a)) (max (l*b) (h*b)) := by
   constructor

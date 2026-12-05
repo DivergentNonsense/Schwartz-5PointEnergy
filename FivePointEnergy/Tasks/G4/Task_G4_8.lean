@@ -188,7 +188,7 @@ private theorem poleBase_le_half {x : ℝ} (hx : x ∈ broadInterval) :
     poleBase x ≤ 1 / 2 :=
   (poleBase_mono (broadInterval_pos hx) hx.2).trans (by norm_num [poleBase])
 
-private theorem crossBase_antitone_left {x z y : ℝ} (hx : 0 < x) (hxz : x ≤ z)
+theorem crossBase_antitone_left {x z y : ℝ} (hx : 0 < x) (hxz : x ≤ z)
     (hy : 0 ≤ y) (hy_one : y ≤ 1) :
     crossBase z y ≤ crossBase x y := by
   have hz := hx.trans_le hxz

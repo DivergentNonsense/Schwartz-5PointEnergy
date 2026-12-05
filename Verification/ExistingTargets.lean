@@ -4,7 +4,7 @@ import FivePointEnergy.G6.EnergyLeafSamples
 import FivePointEnergy.Tasks.G6.CubicTail
 import FivePointEnergy.Tasks.G6.AnalyticBatch
 import FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox
-import FivePointEnergy.Tasks.G4.Task_G4_4.CentralExponent
+import FivePointEnergy.Tasks.G4.Task_G4_4.RegionalExponent
 import Verification.AxiomAudit
 
 /-! Audit the project's public proofs, checked samples, and conditional assembly results. -/
@@ -79,3 +79,5 @@ import Verification.AxiomAudit
   FivePointEnergy.Tasks.G6.AnalyticBatch.checkPacked_sound
   FivePointEnergy.Tasks.G6.Task_G6_10.CompetitionBox.comparison_of_packed
   FivePointEnergy.Tasks.G4.Task_G4_4.CentralExponent.positive
+  FivePointEnergy.Tasks.G4.Task_G4_4.RegionalExponent.positive
+  FivePointEnergy.Tasks.G4.Task_G4_4.RegionalExponent.positive_swapped

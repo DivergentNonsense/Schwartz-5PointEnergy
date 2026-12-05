@@ -116,14 +116,16 @@ G6-10 已用竞争区的坐标约束，将整项目标归到四条固定母树�
 
 本表按 `main` 的已合并证明划分 **8 项、25 个待闭合的大块**，其中 G6 为 6 项、19 块。这里按证明的交付单位计数，包含已经登记且正在实现的范围。已有整项认领或在审 PR 覆盖的范围沿用其登记。在原 Issue 用下表的范围查重。同一大块内部的子区间、网格叶和系数表随证书重放，最后合成这一大块的 Lean 结论。
 
+[G2、G4 与其他 G6 数值任务的复核](docs/其余大型数值任务的闭域复核.md)列出已采用的指数端面、四势中心正定证书和竞争区起算盒的同域对照。
+
 #### 插值、中心导数和对称能量比较
 
 下表的 `G2_2` 是原任务的整项题面。按字段或势拆出的块交付相应字段在该区间或该势上的 Lean 定理，这些字段定理按贡献指南做类型与公理核验，最后汇入原任务登记的 `proof` 声明并运行整项验收。G4-4 直接使用已有的具名 `Statement` 和 `--slice` 验收。 [部分交付验收](CONTRIBUTING.md#数值证书)
 
 | 任务 | 大块数 | 代表范围与覆盖 | 每块的 Lean 交付 |
 | --- | ---: | --- | --- |
-| `G2-2` | 4 | 按 `.g4`、`.g5Flat`、`.g6`、`.scaledG10Sharp` 组织四份中心二阶证书。tu10ng 已在 [#86](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/86) 登记整项和有理 LDLᵀ 路线。每块覆盖整个 $7\times7$ 中心 Hessian 和所有非零方向。通过混合偏导交换由上三角补齐下三角，混合势复用基势矩阵，保留平坦五次势负项与高阶势的 $1/32$ 缩放。 [执行说明](执行说明/G2.md#g2-2-numerics) | 对每个固定势 $a$ 同时交付 `G2_2.exactEntries` 和 `G2_2.positiveMargin` 对 $a$ 的特化，前者给出 $A+B\sqrt3$ 的全部原坐标项，后者给出 $H_a-39I$ 正定。四块汇成 `Task_G2_2.proof : G2_2`。 [题面](FivePointEnergy/TaskStatements/G2.lean) |
-| `G4-4` | 2 | ① $[13,57/4]$。② $[57/4,59/4]$。在 [#28](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/28) 已分别由 txia36079-bot、cmdpig 登记。两位直接调用 [CentralExponent.positive](FivePointEnergy/Tasks/G4/Task_G4_4/CentralExponent.lean) 覆盖两段内的临界小方形，含边界。其他单调区的试验及接入方法见[执行说明](执行说明/G4.md#g4-4-指数端面归约)。两块的结论各覆盖完整宽方形 $Q_0=[43/64,1]^2$ 和闭指数端点；用已证的 `Task_G4_1.axisEnergy_symm` 从 $x\le y$ 的代表域传递到镜像域。跨对角线的证书盒须保留闭覆盖，顶点可共用交换后的幂界。已合并的上段 [59/4,15] 可直接调用 `UpperExponent.proof`，其对称覆盖及共享幂表可用于这两块。 [现行上段证明](FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent.lean) | `Task_G4_4.LowerExponent.proof : Numerics.G4.LowerExponent` 和 `Task_G4_4.MiddleExponent.proof : Numerics.G4.MiddleExponent`。两块以 `BoxResults` 为输入，同已验收上段用 `g4_4_of_slices` 汇为 `G4_4`。 [分片题面](FivePointEnergy/TaskStatements/Numerics/G4.lean) |
+| `G2-2` | 4 | 按 `.g4`、`.g5Flat`、`.g6`、`.scaledG10Sharp` 组织四份中心二阶证书。tu10ng 已在 [#86](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/86) 登记整项并提交 [四势的有理 LDLᵀ 证明](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/168)。每块覆盖整个 $7\times7$ 中心 Hessian 和所有非零方向。通过混合偏导交换由上三角补齐下三角，混合势复用基势矩阵，保留平坦五次势负项与高阶势的 $1/32$ 缩放。 [执行说明](执行说明/G2.md#g2-2-numerics) | 对每个固定势 $a$ 同时交付 `G2_2.exactEntries` 和 `G2_2.positiveMargin` 对 $a$ 的特化，前者给出 $A+B\sqrt3$ 的全部原坐标项，后者给出 $H_a-39I$ 正定。四块汇成 `Task_G2_2.proof : G2_2`。 [题面](FivePointEnergy/TaskStatements/G2.lean) |
+| `G4-4` | 2 | ① $[13,57/4]$。② $[57/4,59/4]$。在 [#28](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/28) 已分别由 txia36079-bot、cmdpig 登记。两位直接调用 [CentralExponent.positive](FivePointEnergy/Tasks/G4/Task_G4_4/CentralExponent.lean) 覆盖两段内的临界小方形，含边界。另外四个非对角方格及其镜像直接调用 [RegionalExponent.positive 与 positive_swapped](FivePointEnergy/Tasks/G4/Task_G4_4/RegionalExponent.lean)，共同使用现有上段的指数 15 端面。其余单调区的试验及接入方法见[执行说明](执行说明/G4.md#g4-4-指数端面归约)。两块的结论各覆盖完整宽方形 $Q_0=[43/64,1]^2$ 和闭指数端点；用已证的 `Task_G4_1.axisEnergy_symm` 从 $x\le y$ 的代表域传递到镜像域。跨对角线的证书盒须保留闭覆盖，顶点可共用交换后的幂界。已合并的上段 [59/4,15] 可直接调用 `UpperExponent.proof`，其对称覆盖及共享幂表可用于这两块。 [现行上段证明](FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent.lean) | `Task_G4_4.LowerExponent.proof : Numerics.G4.LowerExponent` 和 `Task_G4_4.MiddleExponent.proof : Numerics.G4.MiddleExponent`。两块以 `BoxResults` 为输入，同已验收上段用 `g4_4_of_slices` 汇为 `G4_4`。 [分片题面](FivePointEnergy/TaskStatements/Numerics/G4.lean) |
 
 #### G6 的闭域计算
 

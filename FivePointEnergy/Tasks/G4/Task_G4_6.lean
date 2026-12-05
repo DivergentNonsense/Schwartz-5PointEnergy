@@ -2,6 +2,11 @@ module
 
 public import FivePointEnergy.TaskStatements.G4
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
+import FivePointEnergy.Tasks.G4.Task_G4_3
+import FivePointEnergy.Tasks.G4.Task_G4_4.BoxSoundness
+import FivePointEnergy.Tasks.G4.Task_G4_4.UpperExponent
+import FivePointEnergy.Tasks.G4.Task_G4_8
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import FivePointEnergy.Tasks.G4.Task_G4_1
 import FivePointEnergy.Tasks.G4.Task_G4_5
@@ -148,5 +153,93 @@ public theorem proof : G4_6Conditional := by
     have hd : difference s (tMin sStar) < m sStar :=
       fixed_strictAnti (hmin hsStar).1 hsStar hsClosed hs.1
     simpa only [hz] using hd
+
+private theorem critical_subset_broad : criticalInterval ⊆ broadInterval := by
+  intro t ht
+  exact ⟨(by norm_num : (43 : ℝ) / 64 ≤ 55 / 64).trans ht.1,
+    ht.2.trans (by norm_num : (56 : ℝ) / 64 ≤ 1)⟩
+
+-- The diagonal bases have positive curvature directly: the opposite base
+-- is a positive multiple of the sum of a square, a constant and an inverse square.
+private theorem diagonal_strictConvex (s : ℝ) (hs : s ∈ exponentInterval) :
+    StrictConvexOn ℝ criticalInterval (difference s) := by
+  have hc : Convex ℝ criticalInterval := convex_Icc _ _
+  have hsquare : StrictConvexOn ℝ criticalInterval (fun t : ℝ => t ^ 2) :=
+    (strictConvexOn_pow (n := 2) le_rfl).subset (fun _ ht => (parameter_pos ht).le) hc
+  have hinv : ConvexOn ℝ criticalInterval (fun t : ℝ => t ^ (-2 : ℤ)) :=
+    ((strictConvexOn_zpow (m := -2) (by decide) (by decide)).subset
+      (fun _ ht => parameter_pos ht) hc).convexOn
+  have hopp : ConvexOn ℝ criticalInterval oppositeBase := by
+    refine (((hsquare.convexOn.add_const 2).add hinv).smul
+      (show (0 : ℝ) ≤ 1 / 16 by norm_num)).congr ?_
+    intro t ht
+    simp only [Pi.add_apply, smul_eq_mul, oppositeBase]
+    rw [show (-2 : ℤ) = -(2 : ℤ) by decide, zpow_neg]
+    field_simp [(parameter_pos ht).ne']
+    ring
+  have hcross : ConvexOn ℝ criticalInterval (fun t => crossBase t t) := by
+    refine (hopp.smul (show (0 : ℝ) ≤ 2 by norm_num)).congr ?_
+    intro t ht
+    simpa only [smul_eq_mul] using (Task_G4_1.proof.diagonal_base t (critical_subset_broad ht)).symm
+  have hpole : StrictConvexOn ℝ criticalInterval poleBase := by
+    refine ⟨hc, ?_⟩
+    intro x hx y hy hxy a b ha hb hab
+    have h := hsquare.2 hx hy hxy ha hb hab
+    simp only [smul_eq_mul, poleBase] at h ⊢
+    linarith
+  have he : 1 < s / 2 := by
+    have := hs.1
+    change (15 : ℝ) ≤ s at this
+    linarith
+  have hpower := convexOn_rpow he.le
+  have hmono := Real.strictMonoOn_rpow_Ici_of_exponent_pos (zero_lt_one.trans he)
+  have hpow (f : ℝ → ℝ) (hf : ∀ t ∈ criticalInterval, 0 ≤ f t)
+      (hconv : ConvexOn ℝ criticalInterval f) :
+      ConvexOn ℝ criticalInterval (fun t => f t ^ (s / 2)) := by
+    refine ⟨hc, ?_⟩
+    intro x hx y hy a b ha hb hab
+    have hx' : f x ∈ Ici 0 := hf x hx
+    have hy' : f y ∈ Ici 0 := hf y hy
+    exact (hmono.monotoneOn (hf _ (hc hx hy ha hb hab))
+      (convex_Ici _ hx' hy' ha hb hab) (hconv.2 hx hy ha hb hab)).trans
+      (hpower.2 hx' hy' ha hb hab)
+  have poleSub : poleBase '' criticalInterval ⊆ Ici 0 := by
+    rintro _ ⟨t, _, rfl⟩
+    change 0 ≤ poleBase t
+    unfold poleBase
+    positivity
+  -- Compose the strict pole bound using monotonicity on the entire nonnegative ray.
+  have polePower : StrictConvexOn ℝ criticalInterval (fun t => poleBase t ^ (s / 2)) := by
+    refine ⟨hc, ?_⟩
+    intro x hx y hy hxy a b ha hb hab
+    have hx' := poleSub (mem_image_of_mem poleBase hx)
+    have hy' := poleSub (mem_image_of_mem poleBase hy)
+    have hm := poleSub (mem_image_of_mem poleBase (hc hx hy ha.le hb.le hab))
+    exact (hmono hm (convex_Ici _ hx' hy' ha.le hb.le hab)
+      (hpole.2 hx hy hxy ha hb hab)).trans_le (hpower.2 hx' hy' ha.le hb.le hab)
+  have left := (hpow oppositeBase (fun t ht => (oppositeBase_pos (parameter_pos ht)).le)
+    hopp).smul (show (0 : ℝ) ≤ 2 by norm_num)
+  have right := (hpow (fun t => crossBase t t)
+    (fun t ht => (crossBase_pos (parameter_pos ht)).le) hcross).smul
+    (show (0 : ℝ) ≤ 4 by norm_num)
+  have middle : StrictConvexOn ℝ criticalInterval (fun t => 4 * poleBase t ^ (s / 2)) := by
+    refine ⟨hc, ?_⟩
+    intro x hx y hy hxy a b ha hb hab
+    have h := polePower.2 hx hy hxy ha hb hab
+    simp only [smul_eq_mul] at h ⊢
+    linarith
+  refine (((left.add_strictConvexOn middle).add_convexOn right).add_const
+    (-(6 * (1 / 2 : ℝ) ^ (s / 2) + 3 * (1 / 3 : ℝ) ^ (s / 2) + (1 / 4 : ℝ) ^ (s / 2)))).congr ?_
+  intro t ht
+  simp [formula_eq hs ht, formula, smul_eq_mul, sub_eq_add_neg]
+
+/-- Close Critical III using the verified upper-exponent certificate at `s = 15`. -/
+public theorem closedProof : G4_6 := by
+  apply proof diagonal_strictConvex
+  intro t ht
+  have hb := critical_subset_broad ht
+  have boxes := Task_G4_4.BoxSoundness.proof Task_G4_1.proof Task_G4_3.proof Task_G4_8.proof
+  exact Task_G4_4.UpperExponent.proof boxes 15 (by norm_num : (15 : ℝ) ∈ Icc (59 / 4) 15)
+    t hb t hb
 
 end FivePointEnergy.Tasks.G4.Task_G4_6

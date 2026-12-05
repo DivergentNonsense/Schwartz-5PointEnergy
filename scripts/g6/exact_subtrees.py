@@ -11,7 +11,14 @@ UPSILON = tuple(tuple(Q(v, 512) for v in b) for b in (
 OMEGA0 = tuple(tuple(Q(v, 2**30) for v in b) for b in (
     (2**30-8192, 2**30+8192, 0, 0), (-8192, 8192, -619933323, -619916940),
     (-2**30-8192, -2**30+8192, -8192, 8192), (-8192, 8192, 619916940, 619933323)))
-POTENTIALS = {"g4": ((4, 1),), "g10sharp": ((10, 1), (5, 13), (2, 68))}
+POTENTIALS = {
+    "g3": ((3, 1),),
+    "g4": ((4, 1),),
+    "g5flat": ((1, -25), (5, 1)),
+    "g6": ((6, 1),),
+    "g10sharp": ((10, 1), (5, 13), (2, 68)),
+    "g10sharpsharp": ((10, 1), (5, 28), (2, 102)),
+}
 
 
 def vertices(box):
@@ -91,13 +98,16 @@ def schwartz_bound(box, terms, reuse_pairs=True):
             if j < 4:
                 maximum += 2*(deltas[i] + deltas[j] + deltas[i]*deltas[j])
             for k, c in terms:
-                total += abs(c)*(Q(k*(k-1), 2)*diameters[i]*maximum**(k-2)
-                                 + 2*k*deltas[i]*maximum**(k-1))
+                if k == 1:
+                    total += 2 * abs(c) * deltas[i]
+                else:
+                    total += abs(c)*(Q(k*(k-1), 2)*diameters[i]*maximum**(k-2)
+                                     + 2*k*deltas[i]*maximum**(k-1))
         errors.append(total)
     return minimum - sum(errors) - target(terms) - CUSHION, errors
 
 
-def decision(box, name):
+def decision(box, name, rounding_guard=0):
     for index, (x0, x1, _, _) in enumerate(box):
         if x1-x0 > 1:
             return index
@@ -117,11 +127,15 @@ def decision(box, name):
         return "omega0"
     if name == "g10sharp" and contained(box, UPSILON):
         return "upsilon"
+    if name == "g10sharpsharp" and any(
+            b < x or y < a or d < z or t < c
+            for (a, b, c, d), (x, y, z, t) in zip(box, UPSILON, strict=True)):
+        return "outsideSpecial"
     for index in range(1, 4):
         if max(map(abs, box[index])) > Q(3, 2):
             return index
     margin, errors = schwartz_bound(box, POTENTIALS[name])
-    return "energy" if margin >= 0 else max(range(4), key=lambda i: (errors[i], i))
+    return "energy" if margin >= rounding_guard else max(range(4), key=lambda i: (errors[i], i))
 
 
 def inside(point, box):

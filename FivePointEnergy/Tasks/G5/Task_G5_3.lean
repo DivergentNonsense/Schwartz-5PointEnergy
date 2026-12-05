@@ -11,7 +11,6 @@ open FivePointEnergy.TaskStatements.G5
 
 /-- Theorem 8.1, with the hull and directed replacement bounds supplied. -/
 public theorem proof : G5_3 :=
-  energyBlockLowerBound_of_hull_and_replacement Task_G5_1.proof
-    (Task_G5_2.proof Task_G5_1.proof)
+  energyBlockLowerBound_of_hull_and_replacement Task_G5_1.proof Task_G5_2.closedProof
 
 end FivePointEnergy.Tasks.G5.Task_G5_3

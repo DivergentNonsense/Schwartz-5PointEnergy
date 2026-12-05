@@ -116,6 +116,58 @@ example : popCode 0xBA = (10, 11) := by decide +kernel
 - **分片模块。** 数值模块导出形如 `public theorem checked : checkPacked leaf.check p b n words = true` 的核验结果，证明模块将它接到 `StrictOnBlock p b`，并提供母树路径的解码等式。跨模块出现在类型里的数据定义按需公开。同一分片模块直接应用正确性定理时，`data` 和 `checked` 可为私有。各势的覆盖模块引用已证明的根盒比较。修改一片时复用其他已编译声明。若单个闭项峰值过高，沿内部真实子节点分开核验，再在原认领根盒汇合。同一认领叶盒内的相邻小子树可以共用一个核验模块，各认领叶盒分别导出登记声明。并行调度按单进程峰值内存估算，分别记录区域叶和能量叶的成本。[Lean4body 的证书装配](https://github.com/tejasvi/lean4body-uniqueness#regenerating-the-certificates)
 - **处理重算与内核缓存。** 若载入开销高，先缩小重放模块的导入范围。若峰值集中在内核判定，先缩小闭项规模、整数位宽和重复展开。同一文件内的重声明同时展开时，可用 `set_option Elab.async false`，独立文件继续分批并行。对仍然昂贵的单个检查，将共享子算式证明成命名等式，再在各调用处引用。PlasmaLean 通过减少特定大整数中间项和用平衡分解重新安排计算降低内存。本工程按实际声明的开销选择实现。[Lean4body 分片重放](https://www.mefyi.com/papers/lean4body-formal-verification/lean4body-formal-verification.pdf) · [PlasmaLean 内核检查](https://siddhartha-gadgil.github.io/PlasmaLean/verified-numerics.html)
 
+### G6 固定分区上的圆盘裁剪、矩估计与加权 Gram 判定
+
+认领时先运行任务表的 `retained` 命令，在原 Issue 登记目标势、母根和路径。在 `FivePointEnergy/Tasks/G6/Batches/` 查找同一路径已经交付的其他势。源证书提供分裂坐标和子盒顺序。目标势使用自己的轴坐标截断定理、目标区域及三角双锥能量，沿源树从根向下检查。祖先闭盒一旦满足目标势的严格比较，就以这一项取代其全部后代。其余分支沿原分区继续。认领单位仍是目标势的完整根盒。 [认领清单](TASKS.md#大型数值任务认领) · [固定分区读取器](scripts/g6/source_tree.py)
+
+**圆盘裁剪。** 对目标域中的三个非轴点，令 $R$ 为轴坐标上界与 $3/2$ 的较小值。归一化条件给出 $x^2+y^2\le R^2$。已知纵坐标区间上 $y^2$ 的下界，就用它缩小横坐标范围，再以横坐标平方下界缩小纵坐标范围。每个点的半径下界也能提高轴坐标的下界。实现先按坐标顺序裁剪矩形，再将平方根向外舍入到分母为 256 的网格。用 `DiskClip.strictOnBlock` 把裁剪后通过的点对比较或矩估计传回原闭盒，包含公共面。平坦五次的生成器使用 `--disk-clip`，矩证书生成器使用 `--clip-disk`。 [几何证明](FivePointEnergy/Tasks/G6/DiskClip.lean) · [有理端点计算](scripts/g6/disk_clip.py) · [点对重放](FivePointEnergy/Tasks/G6/PairBatches/DiskReplay.lean) · [矩估计重放](FivePointEnergy/Tasks/G6/PairBatches/DiskMomentReplay.lean)
+
+下表采用五棵已提交的平坦五次树，固定母根 `root0`、轴坐标上界 $3/2$、原分裂方向和原叶。两列裁剪均从内部节点开始，用同一组点对区间和一阶矩严格比较，遇到原叶即沿用原证书。叶数衡量该样本需要保留的终端比较数。圆盘条件在矩形裁剪之上共省去 830 叶，约 39.5%。 [第一批源树](FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1012023.json) · [第二批](FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1012032.json) · [第三批](FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1102030.json) · [第四批](FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1032032.json)
+
+| 平坦五次根路径 | 源树叶数 | 矩形裁剪后 | 圆盘裁剪后 |
+| --- | ---: | ---: | ---: |
+| `1012023` | 135 | 135 | 84 |
+| `1032020` | 462 | 342 | 272 |
+| `1013130` | 615 | 510 | 207 |
+| `1102030` | 502 | 382 | 256 |
+| `1033132` | 762 | 731 | 451 |
+| 合计 | 2476 | 2100 | 1270 |
+
+平坦五次势 `1013130` 做了整根 Lean 重放对照。原 615 叶用时 157.79 秒，圆盘裁剪后的 207 叶用时 69.93 秒。对应的进程树 CPU 时间为 149.16 秒和 67.33 秒，单进程峰值工作集为 1557.4 MiB 和 1520.4 MiB。两次均使用 Lean 4.36、同一根盒、已构建的依赖和单线程设置，计时含模块加载。以下命令读取原证书，核对登记的 615 叶，只沿原分裂检查祖先闭盒，输出 207 叶。生成完整 Lean 根盒证明时，在命令末尾加上 `--lean-out` 和输出文件名。
+
+```text
+python scripts/g6/disk_clip.py g5Flat 1013130 FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1012032/Root1013130.lean --leaves 615
+```
+
+**四次、六次势的困难分支。** 圆盘裁剪和一、二阶矩比较之后，优先在仍有多层分裂的四次势祖先盒试用 `WeightedGram.sound`，其次是六次势。给五个球面单位向量分别赋有理权重。其加权和的模平方非负，由此得到十个点对之间的共同约束。对每一对的能量多项式取支撑切线，用点对区间包住剩余线性项，再将十项相加。Python 用 NumPy 和 SciPy 搜索五个候选权数，舍入到分母 16 的网格后做精确有理比较。Lean 从权数计算各对的切点并核验严格余量，证书只需五个权数。 [加权不等式和检查器](FivePointEnergy/Tasks/G6/WeightedGram.lean) · [候选搜索](scripts/g6/weighted_gram.py)
+
+四棵既有树在圆盘裁剪和一、二阶矩估计后留下 405 叶，此时加权判定又省去 25 叶。四次势 `1103123` 从 203 降至 185，六次势同路径从 135 降至 128。六次势 `1102030`、`1103130` 分别保持 30、37 叶。三次势 `1032032`、`1033123`、`1033132` 另行试算，分别保持 91、76、133 叶。这三条路径直接采用圆盘及矩估计即可。 [四次源树](FivePointEnergy/Tasks/G6/Batches/g4_root0_1102030) · [六次源树](FivePointEnergy/Tasks/G6/Batches/g6_root0_1102030) · [三次源树](FivePointEnergy/Tasks/G6/Batches/g3_root0_1032032)
+
+以下两条命令使用 #187 的同一棵四次树。第一条只在原分区试用加权判定，原有的 924 叶降至 354 叶。第二条直接定位其中的一个 28 叶子树，打印能覆盖该闭盒的五权 Lean 调用。这里的轴上界取自源证书。复用其他源树时，须按其实际截断值填写。最后两行构建所用模块，随后核验同一闭子树的 Lean 证明和传递公理。两轮交替顺序的独立进程重放中，原 28 叶分别耗时 67.36 秒和 31.94 秒，单次加权判定分别耗时 33.22 秒和 25.01 秒，均含模块加载时间。整批性能按认领范围的实际重放记录。 [原 PR](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/187) · [单盒验收](scripts/g6/CheckWeightedGram.lean)
+
+```text
+python scripts/g6/weighted_gram.py g4 1103123 --axis-cap 13/8 --tree FivePointEnergy/Tasks/G6/Batches/g4_root0_1102030/Root1103123.lean
+python scripts/g6/weighted_gram.py g4 1103123 --axis-cap 13/8 --child 1:3 3:0 1:3 3:0 3:0 3:1 2:0 3:3 2:1 0:0 1:3
+lake build +FivePointEnergy.Tasks.G6.WeightedGram +FivePointEnergy.Tasks.G6.PairBatches.QuarticBelow +Verification.AxiomAudit
+lake env lean scripts/g6/CheckWeightedGram.lean
+```
+
+**跨势复用。** 以下四条 B− 路径均以三次势为目标。四次树 `1012030` 的 1686 叶经矩形裁剪和目标势矩估计缩为 729 叶，沿用全部分裂方向。其余三棵树先裁到圆盘再作矩估计，各只在一个旧终端沿轴坐标二分一次，原有 1874 叶合计缩为 671 叶。每个输出批次重放三次势本身，路径解码、根盒的严格比较和公理检查均按现行单批验收。 [单根三次证明](FivePointEnergy/Tasks/G6/Batches/g3_root0_1012030.lean) · [另三根的清单](FivePointEnergy/Tasks/G6/Batches/g3_root0_1013130.json)
+
+| 三次势目标路径 | 分区来源 | 源叶数 | 三次势交付叶数 |
+| --- | --- | ---: | ---: |
+| `1012030` | 四次势 | 1686 | 729 |
+| `1013130` | 平坦五次势 | 615 | 132 |
+| `1022023` | 平坦五次势 | 593 | 247 |
+| `1133032` | 四次势 | 666 | 292 |
+
+从仓库根目录运行以下两条复现命令。`--scout` 只打印目标比较的终端数和新增二分数。对新认领的闭域，先保留此选项核对结果。确认通过后去掉该选项，生成该批 Lean 文件及带 `leaf_counts` 的清单。批量调用按路径升序逐一给出对应的 `--source-tree`。筛选停在未闭合的原叶时，保留该叶的位置，集中处理这一分支。 [生成器](scripts/g6/certificate_frame_moment_below.py)
+
+```text
+python scripts/g6/certificate_frame_moment_below.py --scout --clip-omega --source-tree FivePointEnergy/Tasks/G6/Batches/g4_root0_1012030/Data.lean g3 1012030
+python scripts/g6/certificate_frame_moment_below.py --scout --clip-disk --bisect-one-leaf --source-tree FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1012032/Root1013130.lean --source-tree FivePointEnergy/Tasks/G6/Batches/g5Flat_root0_1012023/Root1022023.lean --source-tree FivePointEnergy/Tasks/G6/Batches/g4_root0_1133023/Root1133032.lean g3 1013130 1022023 1133032
+```
+
 ## 4. G4 与 G1 实幂、对数和顶点复用
 
 - G4-4、G4-9 先在三维闭盒树上分类。解析区域叶用集合关系结束，剩余的能量叶查八个顶点的证书，并只进行一次余项比较。母域合并引用覆盖定理。G4-5 在二维导数界中用符号与单调性包围各类底数，G4-10 单独提交临界右端点的精确比较。

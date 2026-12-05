@@ -18,6 +18,10 @@
 
 工作包的初始状态和直接依赖见任务清单。交付记录沿用原编号，写明实际验证范围与仍需接入的依赖。依赖接入后按验收结果更新状态。 [任务清单](TASKS.md)
 
+## 公开进度页更新
+
+每次众包跟进结束后，维护者同步更新公开进度页。在最新的 `main` 检出运行 `python -B scripts/refresh_progress.py --repo . --output "<网页工作树>/progress-data.js" --require-fresh`，将快照写到 `gh-pages` 的检出目录。提交并推送新快照及新增头像，再核对公开网页页首的快照时间。 [众包进度页](https://phat-137.github.io/Schwartz-5PointEnergy/)
+
 ## 本地构建与交付
 
 在含 `lean-toolchain` 的项目根目录运行命令。首次构建可用 `lake exe cache get` 下载锁定的 Mathlib 缓存。以下命令以 G3-2 为例，执行时填写自己的任务编号。

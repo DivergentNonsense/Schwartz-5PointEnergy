@@ -1,6 +1,11 @@
 module
 
 public import FivePointEnergy.TaskStatements.G3
+public import FivePointEnergy.Tasks.G3.Task_G3_1
+public import FivePointEnergy.Tasks.G3.Task_G3_2
+public import FivePointEnergy.Tasks.G3.Task_G3_3
+public import FivePointEnergy.Tasks.G3.Task_G3_4
+public import FivePointEnergy.Tasks.G3.Task_G3_6
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -8,8 +13,9 @@ import Mathlib.Tactic.Ring
 /-! # G3-5: the first symmetrization and its equality case (Schwartz v4, Theorem 3.7, §6)
 
 Delivery for `FivePointEnergy.Tasks.G3.Task_G3_5.proof`, target path
-`FivePointEnergy/Tasks/G3/Task_G3_5.lean`, with the registered conditional signature
-`G3_1 → G3_2 → G3_3 → G3_4 → G3_6 → G3_5`.
+`FivePointEnergy/Tasks/G3/Task_G3_5.lean`. The assembly `proof_of_stages` keeps the registered
+conditional signature `G3_1 → G3_2 → G3_3 → G3_4 → G3_6 → G3_5`, and `proof` plugs in the
+deliveries of G3-1, G3-2, G3-3, G3-4 and G3-6.
 
 * Validity, the interval representative and the fixed points come from G3-1. The two radius
   intervals `[416/512, 498/512]` and `[348/512, 465/512]` lie in `broadInterval = [43/64, 1]`.
@@ -148,8 +154,8 @@ theorem crossSum_le (h1 : G3_1) (h3 : G3_3) (h4 : G3_4) (h6 : G3_6) {p : Paramet
 
 /-! ### The delivery -/
 
-/-- G3-5: Theorem 3.7 from the stages B1–B4 (registered conditional signature). -/
-theorem proof : G3_1 → G3_2 → G3_3 → G3_4 → G3_6 → G3_5 := by
+/-- Theorem 3.7 from the stages B1–B4 (registered conditional signature). -/
+theorem proof_of_stages : G3_1 → G3_2 → G3_3 → G3_4 → G3_6 → G3_5 := by
   intro h1 h2 h3 h4 h6 p hp
   obtain ⟨x, hx, y, hy, hxy⟩ := h1.parameter_bounds p hp
   simp only [Set.mem_Icc] at hx hy
@@ -162,5 +168,9 @@ theorem proof : G3_1 → G3_2 → G3_3 → G3_4 → G3_6 → G3_5 := by
   have hc := crossSum_le h1 h3 h4 h6 hp hs
   rw [avatarEnergy_split, avatarEnergy_split]
   refine ⟨by linarith, fun h => heq.mp ⟨by linarith, by linarith⟩, fun h => by rw [h]⟩
+
+/-- G3-5: Theorem 3.7, with the stages G3-1, G3-2, G3-3, G3-4 and G3-6 plugged in. -/
+theorem proof : G3_5 :=
+  proof_of_stages Task_G3_1.proof Task_G3_2.proof Task_G3_3.proof Task_G3_4.proof Task_G3_6.proof
 
 end FivePointEnergy.Tasks.G3.Task_G3_5

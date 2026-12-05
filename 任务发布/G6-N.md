@@ -8,7 +8,7 @@ $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。两�
 
 **直接依赖**　现有的 $\Omega^*$ 定义（G0-N 共用）、G6-4 的参数化检查。
 
-**当前状态**　全域比较待交付。按[闭域计算表](../TASKS.md#g6-的闭域计算)领取 1936 个保留根盒中的完整范围。旧初筛曾验收 501 盒，记录见 [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141)。 · [Issue #116](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116)
+**当前状态**　保留根盒已验收 64/1936，全域比较待汇总。 [#155](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/155) · [#160](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/160) · [#161](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/161) · [#162](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/162) · 按[闭域计算表](../TASKS.md#g6-的闭域计算)领取 1936 个保留根盒中的完整范围。旧初筛曾验收 501 盒，记录见 [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141)。 · [Issue #116](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116)
 
 **实现策略**　按两个母根分别选叶盒并复用三次势运算，最终核对公共边界。 [数学归约和实现步骤](../执行说明/G6.md#g6-各势的执行策略)
 

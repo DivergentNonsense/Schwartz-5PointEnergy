@@ -37,10 +37,10 @@
 | 任务 | 数学状态 |
 | --- | --- |
 | [G2-1 点对有理式、光滑性与中心驻点](G2-1.md) | 已验收并合并 · [#25](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/25) |
-| [G2-2 中心 Hessian 与正定余量](G2-2.md) | 待交付 |
+| [G2-2 中心 Hessian 与正定余量](G2-2.md) | 已验收并合并 · [#168](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/168) |
 | [G2-3 中心三至六阶偏导界](G2-3.md) | 已验收并合并 · [#121](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/121) |
 | [G2-4 有理偏导递推与通用绝对值界](G2-4.md) | 已验收并合并 · [#23](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/23) |
-| [G2-5 Hessian 扰动与闭立方体严格比较](G2-5.md) | 整项条件证明已合并，待接入 G2-2 和 `TumanovMinimum` · [#136](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/136) |
+| [G2-5 Hessian 扰动与闭立方体严格比较](G2-5.md) | 整项条件证明已合并，已有 G2-2、G2-3 两项输入，余下 `TumanovMinimum` · [#136](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/136) |
 | [G2-6 七阶偏导证书与整能量余项](G2-6.md) | 已验收并合并 · [#54](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/54) |
 | [G2-N 三次势的局部严格极小](G2-N.md) | 已验收并合并，闭合的三次势局部严格比较可供 G0-N-A 调用 · [#142](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/142) |
 

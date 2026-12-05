@@ -14,8 +14,8 @@ import sys
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from g6.shard_manifest import LEAF_DIRECTORY, classify_retained_regions, retained_paths
-
+from g6.batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, parse_batch
+from g6.shard_manifest import LEAF_DIRECTORY, MANIFEST, retained_paths
 
 REPO = "Phat-137/Schwartz-5PointEnergy"
 HOST_LOGIN = REPO.split("/", 1)[0]
@@ -44,7 +44,7 @@ NAMED_SLICE_ROW = re.compile(
     r"\s+(?P=task)\s+--slice\s+(?P=slice)`"
 )
 SHARED_SLICE_SUPPORT = {("G4-4", "BoxSoundness")}
-SHARD_MANIFEST = "scripts/g6/preliminary-shards-v1.json.gz"
+SHARD_MANIFEST = f"scripts/g6/{MANIFEST.name}"
 LEAF_FILE = re.compile(r"(?P<potential>[A-Za-z][A-Za-z0-9]*)_(?P<root>root[01])_(?P<path>[0-3]+)\.lean")
 
 
@@ -105,21 +105,21 @@ def named_slice_progress(overview):
     return counts
 
 
-def committed_leaf_files(repo, revision):
+def committed_files(repo, revision, directory):
     if repo:
-        paths = git(repo, "ls-tree", "-r", "--name-only", "-z", revision, "--", LEAF_DIRECTORY).split("\0")
-        return {path.removeprefix(LEAF_DIRECTORY) for path in paths if path.startswith(LEAF_DIRECTORY)}
+        paths = git(repo, "ls-tree", "-r", "--name-only", "-z", revision, "--", directory).split("\0")
+        return {path.removeprefix(directory) for path in paths if path.startswith(directory)}
 
     data = api(f"git/trees/{revision}?recursive=1")
     if not data.get("truncated"):
         return {
-            entry["path"].removeprefix(LEAF_DIRECTORY) for entry in data["tree"]
-            if entry["type"] == "blob" and entry["path"].startswith(LEAF_DIRECTORY)
+            entry["path"].removeprefix(directory) for entry in data["tree"]
+            if entry["type"] == "blob" and entry["path"].startswith(directory)
         }
 
     # A large global tree may be truncated. Descend to the leaf directory directly.
     tree_id = revision
-    for component in LEAF_DIRECTORY.rstrip("/").split("/"):
+    for component in directory.rstrip("/").split("/"):
         result = api(f"git/trees/{tree_id}")
         if result.get("truncated"):
             raise ValueError("GitHub 截断了叶盒目录记录。")
@@ -140,21 +140,27 @@ def leaf_slice_progress(repo, revision):
         else get_bytes(f"{RAW}/{revision}/{SHARD_MANIFEST}")
     )
     manifest = json.loads(gzip.decompress(compressed))
-    ranges = classify_retained_regions(manifest)
     accepted = {}
-    for file in committed_leaf_files(repo, revision):
+    for file in committed_files(repo, revision, LEAF_DIRECTORY):
         if match := LEAF_FILE.fullmatch(file):
             accepted.setdefault(match["potential"], set()).add((match["root"], match["path"]))
 
+    batches = committed_files(repo, revision, BATCH_DIRECTORY)
+    for file in batches:
+        if "/" in file or not file.endswith(".json") or file.removesuffix(".json") + ".lean" not in batches:
+            continue
+        path = BATCH_DIRECTORY + file
+        source = git(repo, "show", f"{revision}:{path}") if repo else get(f"{RAW}/{revision}/{quote(path)}")
+        key = BATCH_PREFIX + file.removesuffix(".json").replace("_", "-")
+        potential, root, _, paths = parse_batch(manifest, key, source)
+        accepted.setdefault(potential, set()).update((root, path) for path in paths)
+
     counts = {}
     for potential, entry in manifest["potentials"].items():
-        required = {
-            (root, path)
-            for root in entry["root_ids"]
-            for path in retained_paths(potential, root, ranges)
-        }
+        task = entry["task_id"]
+        required = {(root, path) for root in entry["root_ids"] for path in retained_paths(manifest, potential, root)}
         if required:
-            counts[entry["task_id"]] = {
+            counts[task] = {
                 "kind": "leaf", "done": len(required & accepted.get(potential, set())),
                 "total": len(required), "label": "保留叶盒已验收",
             }

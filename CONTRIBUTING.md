@@ -91,13 +91,13 @@ python scripts/verify_task.py G4-4 --slice MiddleExponent
 
 提交中记录任务编号、定理和论文位置、精确数据及目标域、证书生成方式、Lean 检查结果。外部程序生成候选数据，Lean 通过正确性定理连接有理计算、舍入和真实结论。闭域验证核对边界、严格余量与分片覆盖。[Lean 数值验证实现指南](Schwartz五点能量相变_Lean数值验证实现指南.md)
 
-G6 叶盒按[任务清单](TASKS.md#初始分片清单)登记势、域版本、母根、固定母树哈希、叶路径、精确端点、检查器版本和证书哈希。G6-3、G6-4 的交付包括固定检查器、正确性证明、真实样本通过及非法数据拒绝。
+G6 叶盒按[任务清单](TASKS.md#保留分片清单)登记势、域版本、母根、固定母树哈希、叶路径、精确端点、检查器版本和证书哈希。G6-3、G6-4 的交付包括固定检查器、正确性证明、真实样本通过及非法数据拒绝。
 
-以 `g10Sharp-root0-1000000` 为例，先用 `python scripts/verify_task.py G6-9 --slice g10Sharp-root0-1000000 --show` 查看交付模块与声明类型。在与模块同名的命名空间公开根盒 `shardRoot`，交付路径解码 `leaf_decoded`、证书重放 `replayed : PackedShardReplay .g10Sharp shardRoot` 与实数严格比较 `proof : StrictOnBlock .g10Sharp shardRoot`。证书数据放在交付文件或其同名目录下的 Lean 子模块中。
+同类轻量区域叶用一份批次清单和一个 `BatchComparison` 证明交付，共用路径解码和判定正确性。按 [G6 批次文件与声明](TASKS.md#批次文件与声明)编写。实质性单盒计算使用独立模块。以 `g10Sharp-root0-0022020` 为例，先用 `python scripts/verify_task.py G6-9 --slice g10Sharp-root0-0022020 --show` 查看交付模块与声明类型。在与模块同名的命名空间公开根盒 `shardRoot`，交付路径解码 `leaf_decoded`、证书重放 `replayed : PackedShardReplay .g10Sharp shardRoot` 与实数严格比较 `proof : StrictOnBlock .g10Sharp shardRoot`。证书数据放在交付文件或其同名目录下的 Lean 子模块中。
 
 用 `decide +kernel` 核验 `checkPacked accept p b n words = true`，再以 `PackedShardReplay.packed` 结合能量检查器的 `EnergyLeafArithmetic accept` 正确性证明。内部子盒分批核验时，用 `PackedShardReplay.bisect` 或 `PackedShardReplay.quarter` 汇合。阶段性布尔核验结果及复现命令记在原 Issue，三项声明齐备后提交叶盒 PR。 [Lean 题面](FivePointEnergy/TaskStatements/G6.lean)
 
-提交前运行 `python scripts/verify_task.py G6-9 --slice g10Sharp-root0-1000000`。Actions 按叶盒模块及其子模块的改动选片，核验路径、重放与实数结论的完整类型和传递公理。PR 用 `Refs #编号` 关联原 Issue，整势汇总 PR 按目标域覆盖验收。 [G6 执行说明](执行说明/G6.md) · [分级基准](G6分级基准.md)
+提交前运行 `python scripts/verify_task.py G6-9 --slice g10Sharp-root0-0022020`。Actions 按叶盒模块及其子模块的改动选片，核验路径、重放与实数结论的完整类型和传递公理。PR 用 `Refs #编号` 关联原 Issue，整势汇总 PR 按目标域覆盖验收。 [G6 执行说明](执行说明/G6.md) · [分级基准](G6分级基准.md)
 
 ## 公共接口审阅
 

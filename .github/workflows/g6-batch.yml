@@ -5,7 +5,11 @@ on:
     types: [opened, synchronize, reopened, edited]
     paths:
       - 'FivePointEnergy/Tasks/G6/Leaves/**'
+      - 'FivePointEnergy/Tasks/G6/Batches/**'
       - 'scripts/g6/check_batch.py'
+      - 'scripts/g6/batch_manifest.py'
+      - 'scripts/g6/shard_manifest.py'
+      - 'scripts/g6/retained-shards-v1.json.gz'
       - '.github/workflows/g6-batch.yml'
 
 permissions:
@@ -22,11 +26,13 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             FivePointEnergy/Tasks/G6/Leaves
+            FivePointEnergy/Tasks/G6/Batches
             scripts/g6
       - name: Check new G6 leaf batches
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --name-only -z --no-renames --diff-filter=A HEAD^1 HEAD -- FivePointEnergy/Tasks/G6/Leaves |
-            python3 -B scripts/g6/check_batch.py
+          git diff --name-only -z --no-renames --diff-filter=A HEAD^1 HEAD -- \
+            FivePointEnergy/Tasks/G6/Leaves FivePointEnergy/Tasks/G6/Batches |
+            python3 -B -m scripts.g6.check_batch

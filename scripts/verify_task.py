@@ -19,7 +19,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from g6.shard_manifest import LEAF_DIRECTORY, SHARD_TASKS, shard_by_id
+from g6.batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, batch_base, read_batch
+from g6.shard_manifest import LEAF_DIRECTORY, POTENTIALS, ROOT_NAMES, SHARD_TASKS, UnretainedShardError, shard_by_id
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK_ROW = re.compile(r"^\|\s*(?P<task>(?:G[0-6]|C)-[A-Z0-9-]+)\s*\|")
@@ -196,6 +197,28 @@ def g6_shard_checks(task: str, key: str) -> list[Check]:
     ]
 
 
+def g6_batch_checks(task: str, key: str) -> list[Check]:
+    try:
+        potential, root, _, paths = read_batch(ROOT, key)
+    except ValueError as error:
+        raise RegistryError(str(error)) from error
+    owner = POTENTIALS[potential][0]
+    if task != owner:
+        raise RegistryError(f"batch {key!r} belongs to {owner}, not {task}")
+    module = batch_base(ROOT, key).relative_to(ROOT).as_posix().replace("/", ".")
+    path_list = ", ".join("[" + ", ".join(path) + "]" for path in paths)
+    expected = (f"FivePointEnergy.Tasks.G6.BatchComparison .{potential} "
+                f"FivePointEnergy.G6.{ROOT_NAMES[root]} [{path_list}]")
+    return [decode_check(task, {
+        "module": module, "declaration": f"{module}.proof",
+        "type_module": "FivePointEnergy.Tasks.G6.Batch", "types": [expected],
+    })]
+
+
+def g6_slice_checks(task: str, key: str) -> list[Check]:
+    return g6_batch_checks(task, key) if key.startswith(BATCH_PREFIX) else g6_shard_checks(task, key)
+
+
 LEAN_CHECKER = """\
 open Lean Elab Command
 
@@ -299,12 +322,29 @@ def changed_deliveries(registry: Path, paths: list[str]) -> tuple[list[tuple[str
     selected: dict[tuple[str, str | None], None] = {}
     support: list[str] = []
     for path in sorted(set(paths)):
+        if path.startswith(BATCH_DIRECTORY) and path.endswith((".lean", ".json")):
+            relative = path.removeprefix(BATCH_DIRECTORY)
+            stem = relative.split("/", 1)[0]
+            key = BATCH_PREFIX + Path(stem).stem.replace("_", "-")
+            try:
+                potential, _, _, _ = read_batch(ROOT, key)
+            except ValueError as error:
+                raise RegistryError(str(error)) from error
+            selected[(POTENTIALS[potential][0], key)] = None
+            if "/" in relative and path.endswith(".lean") and (ROOT / path).is_file():
+                support.append(name(path.removesuffix(".lean").replace("/", "."), "changed Lean module"))
+            continue
         if not path.startswith("FivePointEnergy/Tasks/") or not path.endswith(".lean"):
             continue
         if path.startswith(LEAF_DIRECTORY):
             component = path.removeprefix(LEAF_DIRECTORY).split("/", 1)[0].removesuffix(".lean")
             key = component.replace("_", "-")
-            shard = read_g6_shard(key)
+            try:
+                shard = read_g6_shard(key)
+            except RegistryError as error:
+                if isinstance(error.__cause__, UnretainedShardError) and not (ROOT / path).is_file():
+                    continue
+                raise
             selected[(shard["task_id"], key)] = None
             if path != shard["delivery_file"] and (ROOT / path).is_file():
                 support.append(name(path.removesuffix(".lean").replace("/", "."), "changed Lean module"))
@@ -344,7 +384,7 @@ def verify_changes(registry: Path, paths: list[str]) -> None:
         if key is not None:
             print(f"Selected {task} --slice {key}", flush=True)
             if task in SHARD_TASKS:
-                checks.extend(g6_shard_checks(task, key))
+                checks.extend(g6_slice_checks(task, key))
             else:
                 checks.append(read_slice(registry, task, key).check)
         else:
@@ -515,8 +555,8 @@ def main() -> int:
             checks = read_checks(registry, task)
         elif task in SHARD_TASKS:
             if args.statement:
-                parser.error("use --show to see the three fixed G6 shard statements")
-            checks = g6_shard_checks(task, args.slice)
+                parser.error("use --show to see the fixed G6 delivery type")
+            checks = g6_slice_checks(task, args.slice)
         else:
             slice_record = read_slice(registry, task, args.slice)
             checks = [slice_record.check]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report undersized batches of new G6 single-instruction region certificates."""
+"""Check the submission shape and size of new lightweight G6 deliveries."""
 
 from collections import Counter
 import json
@@ -9,7 +9,8 @@ import re
 import subprocess
 import sys
 
-from shard_manifest import LEAF_DIRECTORY, POTENTIALS, PROJECT, SHARD_ID, read_manifest
+from .batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, read_batch
+from .shard_manifest import LEAF_DIRECTORY, POTENTIALS, PROJECT, SHARD_ID, retained_path_set
 
 MIN_BATCH = 500
 # Task_G6_4.lean assigns opcodes 4–10 to C1, C2 and C3. The energy opcode is 11.
@@ -31,10 +32,6 @@ EXCEPTION = re.compile(
 
 def count_lightweight_leaves(project: Path, added_paths: list[str]) -> Counter[str]:
     counts: Counter[str] = Counter()
-    known_paths = {
-        root: {path for path, _ in data["leaves"]}
-        for root, data in read_manifest()["roots"].items()
-    }
     for path in set(added_paths):
         if not (path.startswith(LEAF_DIRECTORY) and path.endswith(".lean")):
             continue
@@ -45,13 +42,31 @@ def count_lightweight_leaves(project: Path, added_paths: list[str]) -> Counter[s
         potential, root, leaf_path = match.groups()
         if potential not in POTENTIALS or root not in POTENTIALS[potential][1]:
             continue
-        if leaf_path not in known_paths[root]:
+        if leaf_path not in retained_path_set(potential, root):
             continue
         source = (project / path).read_text(encoding="utf-8")
         literals = set(REGION_WORD_DEF.findall(source))
         if any(p == potential and (word in literals or word.startswith("["))
                for p, word in ROOT_REPLAY.findall(source)):
             counts[f"{potential}/{root}"] += 1
+    return counts
+
+
+def count_region_batches(project: Path, added_paths: list[str]) -> Counter[str]:
+    counts: Counter[str] = Counter()
+    seen = set()
+    for path in sorted(set(added_paths)):
+        if path.startswith(BATCH_DIRECTORY) and path.endswith(".json"):
+            name = path.removeprefix(BATCH_DIRECTORY).removesuffix(".json")
+            if "/" in name:
+                continue
+            potential, root, kind, paths = read_batch(project, BATCH_PREFIX + name.replace("_", "-"))
+            leaves = {(potential, root, leaf) for leaf in paths}
+            if overlap := leaves & seen:
+                raise ValueError(f"本 PR 的批次重复登记了 {'-'.join(min(overlap))}。")
+            seen.update(leaves)
+            if kind == "region":
+                counts[f"{potential}/{root}"] += len(paths)
     return counts
 
 
@@ -100,7 +115,12 @@ def pull_request_body() -> str:
 
 def main() -> None:
     paths = sys.stdin.buffer.read().decode("utf-8", errors="surrogateescape").split("\0")
-    counts = count_lightweight_leaves(PROJECT, paths)
+    if count_lightweight_leaves(PROJECT, paths):
+        sys.exit("单条区域指令请用共用检查器和批次清单交付。见 TASKS.md 的 G6 批次规则。")
+    try:
+        counts = count_region_batches(PROJECT, paths)
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
     if not counts:
         return
     messages = batch_messages(counts, pull_request_body())

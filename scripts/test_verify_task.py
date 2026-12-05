@@ -49,37 +49,93 @@ class ChangedDeliveryTests(unittest.TestCase):
         )
 
     def test_g6_shard_and_its_certificate_data_select_one_leaf(self):
-        leaf = "FivePointEnergy/Tasks/G6/Leaves/g10Sharp_root0_1000000"
+        leaf = "FivePointEnergy/Tasks/G6/Leaves/g10Sharp_root0_0022020"
         data = leaf + "/Certificate.lean"
         with TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)):
             target = Path(folder) / data
             target.parent.mkdir(parents=True)
             target.touch()
             self.assertEqual(self.select(leaf + ".lean", data),
-                             ([("G6-9", "g10Sharp-root0-1000000")],
+                             ([("G6-9", "g10Sharp-root0-0022020")],
                               [data.removesuffix(".lean").replace("/", ".")]))
         self.assertEqual(self.select("FivePointEnergy/Tasks/G6/Task_G6_9.lean"), ([("G6-9", None)], []))
 
-    def test_g6_shard_rejects_wrong_task_and_nonleaf(self):
+    def test_g6_shard_rejects_wrong_task_and_root(self):
         with self.assertRaisesRegex(verify.RegistryError, "belongs to G6-9"):
-            verify.g6_shard_checks("G6-8", "g10Sharp-root0-1000000")
-        with self.assertRaisesRegex(verify.RegistryError, "not a leaf"):
-            self.select("FivePointEnergy/Tasks/G6/Leaves/g10Sharp_root0_100000.lean")
+            verify.g6_shard_checks("G6-8", "g10Sharp-root0-0022020")
         with self.assertRaisesRegex(verify.RegistryError, "outside the selected"):
-            verify.g6_shard_checks("G6-9", "g10Sharp-root1-1000000")
+            verify.g6_shard_checks("G6-9", "g10Sharp-root1-0022020")
+
+    def test_g6_shard_rejects_paths_outside_its_own_retained_region(self):
+        with self.assertRaisesRegex(verify.RegistryError, "outside the retained"):
+            verify.g6_shard_checks("G6-10", "g10SharpSharp-root0-0022020")
+        with self.assertRaisesRegex(verify.RegistryError, "outside the retained"):
+            verify.g6_shard_checks("G6-9", "g10Sharp-root0-002202")
+        self.assertEqual(len(verify.g6_shard_checks("G6-10", "g10SharpSharp-root0-0023120")), 3)
+
+    def test_ci_skips_removed_retired_shards_and_rejects_new_retired_shards(self):
+        path = "FivePointEnergy/Tasks/G6/Leaves/g4_root0_0000000.lean"
+        with TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)):
+            with patch.object(verify, "build_delivery_modules") as build:
+                verify.verify_changes(self.registry, [path])
+                target = Path(folder) / path
+                target.parent.mkdir(parents=True)
+                target.touch()
+                with self.assertRaisesRegex(verify.RegistryError, "outside the retained"):
+                    verify.verify_changes(self.registry, [path])
+            build.assert_not_called()
+
+    def test_deleted_retained_shard_fails_before_lake_starts(self):
+        path = "FivePointEnergy/Tasks/G6/Leaves/g4_root0_0022020.lean"
+        with TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)), \
+                patch.object(verify, "find_lake") as find_lake:
+            with self.assertRaisesRegex(verify.RegistryError, "delivery file missing"):
+                verify.verify_changes(self.registry, [path])
+        find_lake.assert_not_called()
+
+    def test_batch_roster_routes_to_one_typed_and_audited_proof(self):
+        roster = "FivePointEnergy/Tasks/G6/Batches/g4_root0_0022020.json"
+        key = "batch-g4-root0-0022020"
+        with TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)), \
+                patch.object(verify, "build_delivery_modules", return_value="lake") as build, \
+                patch.object(verify, "run_lean") as lean:
+            path = Path(folder) / roster
+            path.parent.mkdir(parents=True)
+            path.write_text('{"kind":"region","paths":["0022020","0022031"]}', encoding="utf-8")
+            verify.verify_changes(self.registry, [roster, roster.replace(".json", ".lean")])
+            checks = verify.g6_batch_checks("G6-6", key)
+            build.assert_called_once_with(checks, [])
+            self.assertEqual(len(checks), 1)
+            source = lean.call_args.args[1]
+            self.assertIn("BatchComparison .g4 FivePointEnergy.G6.initial "
+                          "[[0, 0, 2, 2, 0, 2, 0], [0, 0, 2, 2, 0, 3, 1]]", source)
+            self.assertIn("#audit_axioms FivePointEnergy.Tasks.G6.Batches.g4_root0_0022020.proof", source)
+
+    def test_batch_roster_rejects_retired_paths_and_duplicates(self):
+        roster = "FivePointEnergy/Tasks/G6/Batches/g4_root0_0000000.json"
+        with TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)):
+            path = Path(folder) / roster
+            path.parent.mkdir(parents=True)
+            path.write_text('{"kind":"region","paths":["0000000","0022020"]}', encoding="utf-8")
+            with self.assertRaisesRegex(verify.RegistryError, "outside the retained"):
+                self.select(roster)
+            roster = roster.replace("0000000", "0022020")
+            (Path(folder) / roster).write_text('{"kind":"region","paths":["0022020","0022020"]}', encoding="utf-8")
+            with self.assertRaisesRegex(verify.RegistryError, "once in ascending order"):
+                self.select(roster)
 
     def test_g6_replay_and_strict_proof_bind_to_the_same_registered_root(self):
-        path = "FivePointEnergy/Tasks/G6/Leaves/g3_root1_0000000.lean"
+        path = "FivePointEnergy/Tasks/G6/Leaves/g3_root1_0002020.lean"
         with patch.object(verify, "build_delivery_modules", return_value="lake") as build, \
                 patch.object(verify, "run_lean") as lean:
             verify.verify_changes(self.registry, [path])
-        checks = verify.g6_shard_checks("G6-N", "g3-root1-0000000")
+        checks = verify.g6_shard_checks("G6-N", "g3-root1-0002020")
         build.assert_called_once_with(checks, [])
         self.assertEqual(len(checks), 3)
         module = checks[0].module
         self.assertEqual({check.module for check in checks}, {module})
         source = lean.call_args.args[1]
-        self.assertIn("extendedInitial [0, 0, 0, 0, 0, 0, 0] = some " + module + ".shardRoot", source)
+        self.assertIn("extendedInitial [0, 0, 0, 2, 0, 2, 0] = some " + module + ".shardRoot", source)
         self.assertIn("PackedShardReplay .g3 " + module + ".shardRoot", source)
         self.assertIn("StrictOnBlock .g3 " + module + ".shardRoot", source)
         self.assertNotIn("FullDomainComparison", source)

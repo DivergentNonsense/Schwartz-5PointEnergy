@@ -88,12 +88,12 @@
 | [G6-3 定点能量叶及正确性](G6-3.md) | 已验收并合并 · [#73](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/73) |
 | [G6-4 前序证书重放与分片覆盖](G6-4.md) | 已验收并合并，前序重放和根盒严格比较已接入 G6-2 与 G5-3 · [#143](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/143) |
 | [G6-5 五势全域比较的汇总接入](G6-5.md) | 条件组装 |
-| [G6-6 四次势的全域严格比较](G6-6.md) | 565 个区域排除证书已合并，目标域保留叶盒 0/656 · [#109](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/109) |
-| [G6-7 平移五次势的全域严格比较](G6-7.md) | 1501 个区域排除证书已合并，目标域保留叶盒 0/656 · [#120](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/120) · [#125](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/125) · [#130](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/130) |
-| [G6-8 六次势的全域严格比较](G6-8.md) | 1501 个区域排除证书已合并，目标域保留叶盒 0/656 · [#132](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/132) · [#135](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/135) · [#137](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/137) |
-| [G6-9 锐势在竞争区外的全域严格比较](G6-9.md) | 1001 个区域排除证书已合并，目标域保留叶盒 0/656 · [#138](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/138) · [#140](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/140) |
-| [G6-10 双锐势在竞争区的全域严格比较](G6-10.md) | 四盒覆盖定理和区域叶实例已合并，待四个目标叶盒 · [#81](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/81) · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) |
-| [G6-N 三次势在扩展域的全域严格比较](G6-N.md) | 501 个区域排除证书已合并，目标域保留叶盒 0/1936 · [#141](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) |
+| [G6-6 四次势的全域严格比较](G6-6.md) | 待交付保留路径的闭域比较 · [旧初筛 565 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/109) |
+| [G6-7 平移五次势的全域严格比较](G6-7.md) | 待交付保留路径的闭域比较 · [旧初筛 1501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/130) |
+| [G6-8 六次势的全域严格比较](G6-8.md) | 待交付保留路径的闭域比较 · [旧初筛 1501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/137) |
+| [G6-9 锐势在竞争区外的全域严格比较](G6-9.md) | 待交付保留路径的闭域比较 · [旧初筛 1001 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/140) |
+| [G6-10 双锐势在竞争区的全域严格比较](G6-10.md) | 四盒覆盖定理已合并，待四个目标叶盒 · [#81](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/81) · [#79](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/79) |
+| [G6-N 三次势在扩展域的全域严格比较](G6-N.md) | 待交付保留路径的闭域比较 · [旧初筛 501 盒](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/141) |
 
 ## C 共用证明
 

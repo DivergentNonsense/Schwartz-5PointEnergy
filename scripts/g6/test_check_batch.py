@@ -6,7 +6,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from check_batch import LEAF_DIRECTORY, batch_messages, count_lightweight_leaves, pull_request_body
+from scripts.g6.check_batch import (
+    BATCH_DIRECTORY, LEAF_DIRECTORY, batch_messages, count_lightweight_leaves,
+    count_region_batches, pull_request_body,
+)
 
 
 class BatchSizeTests(unittest.TestCase):
@@ -18,16 +21,18 @@ theorem certificate_checked :
   decide +kernel
 """
         files = {
-            "g4_root0_0000000.lean": named_certificate,
-            "g4_root0_0000001.lean": (
+            "g4_root0_0022020.lean": named_certificate,
+            "g4_root0_0022031.lean": (
                 "checkPacked Task_G6_3.proof.check .g4 shardRoot 1 [8] = true"
             ),
-            "g4_root0_0000002.lean": named_certificate.replace("[6]", "[11]"),
-            "g4_root0_0000003.lean": named_certificate.replace("shardRoot 1", "shardRoot 3"),
-            "g4_root0_000000.lean": named_certificate,
-            "g4_root1_0000000.lean": named_certificate,
-            "g6_root0_0000000.lean": named_certificate.replace(".g4", ".g6"),
-            "g4_root0_0000000/Certificate.lean": named_certificate,
+            "g4_root0_0023120.lean": named_certificate.replace("[6]", "[11]"),
+            "g4_root0_0023131.lean": named_certificate.replace("shardRoot 1", "shardRoot 3"),
+            "g4_root0_002202.lean": named_certificate,
+            "g4_root1_0002020.lean": named_certificate,
+            "g6_root0_0022020.lean": named_certificate.replace(".g4", ".g6"),
+            "g4_root0_0022020/Certificate.lean": named_certificate,
+            "g4_root0_0000000.lean": named_certificate,
+            "g10SharpSharp_root0_0022020.lean": named_certificate.replace(".g4", ".g10SharpSharp"),
         }
         with TemporaryDirectory() as directory:
             project = Path(directory)
@@ -47,6 +52,19 @@ theorem certificate_checked :
         counts = Counter({"g4/root0": 499, "g6/root0": 500})
         self.assertEqual([warning for _, warning in batch_messages(counts, "")], [True, False])
         self.assertEqual(batch_messages(Counter(), ""), [])
+
+    def test_counts_region_roster_paths_instead_of_lean_files(self):
+        files = {
+            "g4_root0_0022020": '{"kind":"region","paths":["0022020","0022031"]}',
+            "g4_root0_0023120": '{"kind":"energy","paths":["0023120","0023131"]}',
+        }
+        with TemporaryDirectory() as directory:
+            project = Path(directory)
+            (project / BATCH_DIRECTORY).mkdir(parents=True)
+            paths = [BATCH_DIRECTORY + name + ".json" for name in files]
+            for path, content in zip(paths, files.values()):
+                (project / path).write_text(content, encoding="utf-8")
+            self.assertEqual(count_region_batches(project, paths), Counter({"g4/root0": 2}))
 
     def test_exception_requires_a_reason_and_only_applies_to_its_group(self):
         counts = Counter({"g4/root0": 4, "g6/root0": 2})
@@ -72,7 +90,7 @@ theorem certificate_checked :
                 "GITHUB_REPOSITORY": "Phat-137/Schwartz-5PointEnergy",
             }
             with patch.dict(os.environ, environment), patch(
-                "check_batch.subprocess.run", return_value=CompletedProcess([], 0, stdout=body)
+                "scripts.g6.check_batch.subprocess.run", return_value=CompletedProcess([], 0, stdout=body)
             ) as api:
                 self.assertEqual(pull_request_body(), body)
                 self.assertEqual(api.call_args.args[0][2], "repos/Phat-137/Schwartz-5PointEnergy/pulls/105")

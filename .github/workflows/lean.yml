@@ -25,6 +25,15 @@ jobs:
           build: true
           test: false
           lint: false
+      - name: Check the G6 retained manifest against Lean
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet HEAD^1 HEAD -- \
+            scripts/g6/ShardLayout.lean scripts/g6/shard_manifest.py scripts/g6/retained-shards-v1.json.gz \
+            FivePointEnergy/G6/Partition.lean FivePointEnergy/Tasks/G6/ReducedCoverage.lean \
+            FivePointEnergy/Tasks/G6/Task_G6_10/Coverage.lean; then
+            python3 -B scripts/g6/shard_manifest.py check-retained
+          fi
       - name: Check changed task deliveries
         if: github.event_name == 'pull_request'
         shell: bash

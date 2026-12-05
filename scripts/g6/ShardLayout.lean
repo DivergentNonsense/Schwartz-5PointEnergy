@@ -51,12 +51,11 @@ def retainedLayout (paths : List (List (Fin 4))) : Json :=
 end ShardLayout
 
 def main (args : List String) : IO Unit := do
-  let paths := ShardLayout.leafPaths preliminaryPartition
-  if args == ["--retained"] then
-    IO.println (ShardLayout.retainedLayout paths).compress
-    return
   unless args.isEmpty do
-    throw (IO.userError "Use ShardLayout.lean with no arguments or with --retained.")
+    throw (IO.userError "Use ShardLayout.lean with no arguments.")
+  let paths := ShardLayout.leafPaths preliminaryPartition
   let root0 ← ShardLayout.rootLayout initial paths
   let root1 ← ShardLayout.rootLayout extendedInitial paths
-  IO.println (Json.mkObj [("root0", root0), ("root1", root1)]).compress
+  IO.println (Json.mkObj [
+    ("roots", Json.mkObj [("root0", root0), ("root1", root1)]),
+    ("retained_regions", ShardLayout.retainedLayout paths)]).compress

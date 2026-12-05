@@ -15,6 +15,8 @@ from certificate_g4_a_pair import (
     OPCODES, Tree, norm_bounds, pair_bases, preorder, region, render, square_bounds, stereo_bounds,
 )
 from exact_subtrees import POTENTIALS, bisect, target
+from disk_clip import disk_box
+from source_tree import load_source_tree
 from shard_manifest import PROJECT, require_numerical_paths, shard_details
 from shared_pair_tree import pair_margin
 
@@ -57,7 +59,7 @@ def clip_box(box):
             bounded(third, max(Q(0), first[2], second[2]), cap))
 
 
-def make_tree(box, potential, width_weight, clip_omega):
+def make_inspector(potential, clip_omega, *, clip_disk=False):
     _, north_norm = SETTINGS[potential]
     terms = POTENTIALS[potential.lower()]
     baseline = target(terms)
@@ -72,15 +74,15 @@ def make_tree(box, potential, width_weight, clip_omega):
             return (10, "regional"), Q(0)
         if any(lo >= 1 + north_norm for lo, _ in norms[1:]):
             return (11, "twoNorth"), Q(0)
-        if clip_omega:
-            b = clip_box(b)
+        if clip_omega or clip_disk:
+            b = disk_box(b) if clip_disk else clip_box(b)
             if any(lo > hi or bottom > top for lo, hi, bottom, top in b):
                 return (4, "emptyClipped"), Q(0)
             norms = tuple(map(norm_bounds, b))
         ds = tuple(pair_bases(b, norms))
         first = pair_margin(ds, baseline, terms)
         if first > 0:
-            return (4 if clip_omega else 9, "firstMoment"), first
+            return (4 if clip_omega or clip_disk else 9, "firstMoment"), first
         squares = frame_bounds(b, norms)
         bounds = []
         for t, slope in slopes:
@@ -90,6 +92,11 @@ def make_tree(box, potential, width_weight, clip_omega):
         second = (max(bounds) - baseline) / baseline
         return ((4, "frameMoment") if second > 0 else None), max(first, second)
 
+    return inspect
+
+
+def make_tree(box, potential, width_weight, clip_omega, *, clip_disk=False):
+    inspect = make_inspector(potential, clip_omega, clip_disk=clip_disk)
     counts = Counter()
 
     def visit(b, result, depth):
@@ -117,15 +124,46 @@ def make_tree(box, potential, width_weight, clip_omega):
     return visit(box, inspect(box), 0), counts
 
 
-def partition(tree, proofs, potential, replay, path=()):
-    if tree.leaves <= 20:
+def prune_source(box, potential, clip_omega, source, *, clip_disk=False, bisect_one_leaf=False):
+    """Prune an existing tree; optionally bisect one unresolved terminal on the first axis."""
+    inspect = make_inspector(potential, clip_omega, clip_disk=clip_disk)
+    counts = Counter()
+    new_bisections = 0
+
+    def terminal(outcome):
+        opcode, kind = outcome
+        counts[kind] += 1
+        return Tree(opcode, 1)
+
+    def visit(node, b):
+        nonlocal new_bisections
+        outcome, _ = inspect(b)
+        if outcome is not None:
+            return terminal(outcome)
+        if not node.children:
+            if bisect_one_leaf and new_bisections == 0:
+                halves = [inspect(half)[0] for half in bisect(b, 0)]
+                if all(outcome is not None for outcome in halves):
+                    new_bisections += 1
+                    return Tree(0, 2, tuple(terminal(outcome) for outcome in halves))
+            raise ValueError(f"The target comparison is still open at source leaf {b}")
+        children = tuple(visit(child, child_box) for child, child_box in
+                         zip(node.children, bisect(b, node.opcode), strict=True))
+        return Tree(node.opcode, sum(c.leaves for c in children), children)
+
+    tree = visit(source, box)
+    return tree, counts, new_bisections
+
+
+def partition(tree, proofs, potential, replay, path=(), *, part_leaves=20):
+    if tree.leaves <= part_leaves:
         commands = list(preorder(tree))
         name = f"part{len(proofs)}"
         encoded = ", ".join(words(commands))
         proofs.append(f"private theorem {name} : StrictOnBlock .{potential} (boxAt {render(path)}) :=\n"
                       f"  {replay}.replay_sound .{potential} _ {len(commands)} [{encoded}] (by decide +kernel)\n")
         return name
-    children = [partition(child, proofs, potential, replay, path + ((tree.opcode, side),))
+    children = [partition(child, proofs, potential, replay, path + ((tree.opcode, side),), part_leaves=part_leaves)
                 for side, child in enumerate(tree.children)]
     b = f"(b := boxAt {render(path)})"
     glue = (f"Task_G6_4.strictOnBlock_of_bisect {b}" if tree.opcode == 0 else
@@ -134,10 +172,12 @@ def partition(tree, proofs, potential, replay, path=()):
     return f"({glue}\n{arguments})"
 
 
-def root_source(namespace, path, potential, tree, clip_omega):
+def root_source(namespace, path, potential, tree, clip_omega, *, part_leaves=20, clip_disk=False):
     replay = "OmegaMomentReplay" if clip_omega else "FrameMomentReplay"
+    if clip_disk:
+        replay = "DiskMomentReplay"
     proofs = []
-    joined = partition(tree, proofs, potential, replay)
+    joined = partition(tree, proofs, potential, replay, part_leaves=part_leaves)
     assertions = "\n".join(proofs)
     c = SETTINGS[potential][0]
     c_source = f"{c.numerator} / {c.denominator}"
@@ -209,16 +249,27 @@ end {namespace}
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    parser.add_argument("--width-weight", type=Q, required=True)
-    parser.add_argument("--clip-omega", action="store_true", help="clip the boxes to the normalized chart bounds")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--width-weight", type=Q)
+    mode.add_argument("--source-tree", type=Path, action="append",
+                      help="one stored split tree per target root, in the same order; repeat for a batch")
+    parser.add_argument("--bisect-one-leaf", action="store_true",
+                        help="allow one extra first-coordinate bisection per source tree")
+    clips = parser.add_mutually_exclusive_group()
+    clips.add_argument("--clip-disk", action="store_true", help="intersect the normalized coordinate box with the radial bounds")
+    clips.add_argument("--clip-omega", action="store_true", help="clip the boxes to the normalized chart bounds")
     parser.add_argument("--scout", action="store_true", help="print totals without generating source")
     parser.add_argument("potential", choices=SETTINGS)
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args()
     potential = args.potential
     paths = args.paths
-    if sorted(set(paths)) != paths or len(paths) < 2:
-        parser.error("provide at least two distinct ascending paths")
+    if sorted(set(paths)) != paths:
+        parser.error("provide distinct ascending paths")
+    if args.source_tree and len(args.source_tree) != len(paths):
+        parser.error("supply one --source-tree per target root, in order")
+    if args.bisect_one_leaf and not args.source_tree:
+        parser.error("--bisect-one-leaf requires --source-tree")
     require_numerical_paths(potential, "root0", paths)
     module = f"{potential}_root0_{paths[0]}"
     namespace = f"FivePointEnergy.Tasks.G6.Batches.{module}"
@@ -227,14 +278,22 @@ def main():
     if not args.scout:
         folder.mkdir(parents=True, exist_ok=True)
     sizes = []
-    for path in paths:
+    for index, path in enumerate(paths):
         first, *other = [tuple(map(Q, rect)) for rect in shard_details(potential, "root0", path)["replay_bounds"]]
         box = ((first[0], min(first[1], cutoff), *first[2:]), *other)
-        tree, counts = make_tree(box, potential, args.width_weight, args.clip_omega)
+        if args.source_tree:
+            source = load_source_tree(args.source_tree[index])
+            tree, counts, extra = prune_source(box, potential, args.clip_omega, source,
+                                               clip_disk=args.clip_disk, bisect_one_leaf=args.bisect_one_leaf)
+            print(f"{path}: {source.leaves} source leaves; {extra} new bisections", flush=True)
+        else:
+            tree, counts = make_tree(box, potential, args.width_weight, args.clip_omega, clip_disk=args.clip_disk)
         sizes.append(tree.leaves)
         print(f"{path}: {tree.leaves} leaves, {dict(sorted(counts.items()))}", flush=True)
         if not args.scout:
-            (folder / f"Root{path}.lean").write_text(root_source(namespace, path, potential, tree, args.clip_omega), encoding="utf-8")
+            (folder / f"Root{path}.lean").write_text(
+                root_source(namespace, path, potential, tree, args.clip_omega,
+                            part_leaves=48 if args.source_tree else 20, clip_disk=args.clip_disk), encoding="utf-8")
     if not args.scout:
         (args.output / f"{module}.lean").write_text(batch_source(namespace, paths, potential), encoding="utf-8")
         roster = {"kind": "energy", "paths": paths, "leaf_counts": sizes}

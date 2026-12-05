@@ -21,16 +21,16 @@ open FivePointEnergy FivePointEnergy.Contracts
 open FivePointEnergy.TaskStatements.G4
 open Filter Set
 
-private def crossDx (x y : ℝ) : ℝ :=
+def crossDx (x y : ℝ) : ℝ :=
   x * (y ^ 4 - 1) / (2 * (x ^ 2 + y ^ 2) ^ 2)
 
 private def crossDxy (x y : ℝ) : ℝ :=
   2 * x * y * (1 + x ^ 2 * y ^ 2) / (x ^ 2 + y ^ 2) ^ 3
 
-private def crossDxx (x y : ℝ) : ℝ :=
+def crossDxx (x y : ℝ) : ℝ :=
   (1 - y ^ 4) * (3 * x ^ 2 - y ^ 2) / (2 * (x ^ 2 + y ^ 2) ^ 3)
 
-private def oppositeD (x : ℝ) : ℝ :=
+def oppositeD (x : ℝ) : ℝ :=
   x / 8 - 1 / (8 * x ^ 3)
 
 private theorem oppositeBase_hasDerivAt {x : ℝ} (hx : 0 < x) :
@@ -106,7 +106,7 @@ private theorem crossDx_hasDerivAt_left {x y : ℝ} (hx : 0 < x) :
     field_simp [hr]
     ring
 
-private theorem crossDxx_nonneg {x y : ℝ} (hx : x ∈ broadInterval)
+theorem crossDxx_nonneg {x y : ℝ} (hx : x ∈ broadInterval)
     (hy : y ∈ broadInterval) : 0 ≤ crossDxx x y := by
   have hx2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 43 / 64) hx.1 2
   have hyPos := Task_G4_1.broadInterval_pos hy
@@ -201,7 +201,7 @@ theorem thetaXY_pos {s x y : ℝ} (hs : s ∈ Set.Icc (13 : ℝ) 16)
   ring
 
 /-- The second derivative of a real power at a positive base. -/
-private def rpowSecond (p a a' a'' : ℝ) : ℝ :=
+def rpowSecond (p a a' a'' : ℝ) : ℝ :=
   p * (p - 1) * a ^ (p - 2) * a' ^ 2 + p * a ^ (p - 1) * a''
 
 private theorem rpowFirst_hasDerivAt {f f' : ℝ → ℝ} {x a'' p : ℝ}
@@ -228,14 +228,13 @@ private theorem rpowSecond_pos {p a a' a'' : ℝ} (hp : 1 < p)
   unfold rpowSecond
   positivity
 
-/-- The pure second derivative in the first coordinate is positive on the C31 box. -/
-theorem thetaXX_pos {s x y : ℝ} (hs : s ∈ Set.Icc (13 : ℝ) 16)
-    (hx : x ∈ broadInterval) (hy : y ∈ broadInterval) : 0 < thetaXX s x y := by
+/-- The pure second derivative in the first coordinate on the positive domain. -/
+theorem thetaXX_eq {s x y : ℝ} (hsPos : 0 < s) (hxPos : 0 < x) (hyPos : 0 < y) :
+    thetaXX s x y =
+      rpowSecond (s / 2) (oppositeBase x) (oppositeD x) ((3 + x ^ 4) / (8 * x ^ 4)) +
+      2 * rpowSecond (s / 2) (poleBase x) (x / 2) (1 / 2) +
+      4 * rpowSecond (s / 2) (crossBase x y) (crossDx x y) (crossDxx x y) := by
   let p : ℝ := s / 2
-  have hp : 1 < p := by dsimp [p]; linarith [hs.1]
-  have hsPos : 0 < s := by linarith [hs.1]
-  have hxPos := Task_G4_1.broadInterval_pos hx
-  have hyPos := Task_G4_1.broadInterval_pos hy
   let first (t : ℝ) : ℝ :=
     p * oppositeBase t ^ (p - 1) * oppositeD t +
       2 * (p * poleBase t ^ (p - 1) * (t / 2)) +
@@ -270,23 +269,36 @@ theorem thetaXX_pos {s x y : ℝ} (hs : s ∈ Set.Icc (13 : ℝ) 16)
       (crossDx_hasDerivAt_left hxPos) hc
   have hSecond := (hOpp.add (hPole.const_mul 2)).add (hCross.const_mul 4)
   rw [thetaXX, (hSecond.congr_of_eventuallyEq hfirst).deriv]
+/-- The pure second derivative in the first coordinate is positive on the C31 box. -/
+theorem thetaXX_pos {s x y : ℝ} (hs : s ∈ Set.Icc (13 : ℝ) 16)
+    (hx : x ∈ broadInterval) (hy : y ∈ broadInterval) : 0 < thetaXX s x y := by
+  have hp : 1 < s / 2 := by linarith [hs.1]
+  have hsPos : 0 < s := by linarith [hs.1]
+  have hxPos := Task_G4_1.broadInterval_pos hx
+  have ha := Task_G4_1.oppositeBase_pos hxPos
+  have hb := Task_G4_1.poleBase_pos x
+  have hc := Task_G4_1.crossBase_pos (y := y) hxPos
+  rw [thetaXX_eq hsPos hxPos (Task_G4_1.broadInterval_pos hy)]
   have h₁ := rpowSecond_pos (a' := oppositeD x) hp ha
     (show 0 < (3 + x ^ 4) / (8 * x ^ 4) by positivity)
   have h₂ := rpowSecond_nonneg (a' := x / 2) hp hb (show (0 : ℝ) ≤ 1 / 2 by norm_num)
   have h₃ := rpowSecond_nonneg (a' := crossDx x y) hp hc (crossDxx_nonneg hx hy)
   linarith
 
-/-- The pure second derivative in the other coordinate follows by symmetry. -/
-theorem thetaYY_pos {s x y : ℝ} (hs : s ∈ Set.Icc (13 : ℝ) 16)
-    (hx : x ∈ broadInterval) (hy : y ∈ broadInterval) : 0 < thetaYY s x y := by
-  have hsPos : 0 < s := by linarith [hs.1]
-  have hxPos := Task_G4_1.broadInterval_pos hx
-  have hyPos := Task_G4_1.broadInterval_pos hy
+/-- The pure derivatives exchange under the symmetry of the energy. -/
+theorem thetaYY_eq_thetaXX {s x y : ℝ} (hsPos : 0 < s) (hxPos : 0 < x) (hyPos : 0 < y) :
+    thetaYY s x y = thetaXX s y x := by
   have hSymm : (fun t => theta s x t) =ᶠ[nhds y] fun t => theta s t x := by
     filter_upwards [lt_mem_nhds hyPos] with t ht
     rw [theta_eq hsPos hxPos ht, theta_eq hsPos ht hxPos, Task_G4_1.crossBase_comm x t]
     ring
-  rw [thetaYY, hSymm.deriv.deriv_eq]
+  rw [thetaYY, hSymm.deriv.deriv_eq, thetaXX]
+
+/-- The pure second derivative in the other coordinate follows by symmetry. -/
+theorem thetaYY_pos {s x y : ℝ} (hs : s ∈ Set.Icc (13 : ℝ) 16)
+    (hx : x ∈ broadInterval) (hy : y ∈ broadInterval) : 0 < thetaYY s x y := by
+  rw [thetaYY_eq_thetaXX (by linarith [hs.1]) (Task_G4_1.broadInterval_pos hx)
+    (Task_G4_1.broadInterval_pos hy)]
   exact thetaXX_pos hs hy hx
 
 /-- The three spatial positivity inequalities from C31 (Schwartz v4, Lemma 7.7). -/

@@ -13,7 +13,7 @@ import sys
 from .batch_manifest import BATCH_DIRECTORY, BATCH_PREFIX, read_batch
 from .shard_manifest import (
     LEAF_DIRECTORY, POTENTIALS, PROJECT, REGIONS, SHARD_ID, read_manifest,
-    require_numerical_root, retained_paths, retained_path_set,
+    numerical_paths, require_numerical_paths, retained_paths, retained_path_set,
 )
 
 LIGHTWEIGHT_BATCH_SIZE = 256
@@ -88,7 +88,7 @@ def closed_scopes(potential: str, root: str, paths: set[str]) -> dict[str, set[s
         return {path: {path} for path in retained_paths(manifest, potential, root) if path in paths}
     completed = {}
     for region in REGIONS[root]:
-        scope = set(retained_paths(manifest, potential, root, region))
+        scope = set(numerical_paths(manifest, potential, root, region))
         if scope and scope <= paths:
             completed[region] = scope
     return completed
@@ -154,10 +154,14 @@ def main() -> None:
             if directory:
                 component = path[len(directory):].split("/", 1)[0].split(".", 1)[0]
                 if match := SHARD_ID.fullmatch(component.replace("_", "-")):
-                    require_numerical_root(*match.groups()[:2])
+                    if directory == LEAF_DIRECTORY:
+                        potential, root, leaf = match.groups()
+                        require_numerical_paths(potential, root, [leaf])
         if count_lightweight_leaves(PROJECT, paths):
             sys.exit("单条区域指令请用共用检查器和批次清单交付。见 TASKS.md 的 G6 批次规则。")
         batches = collect_batches(PROJECT, paths)
+        for (potential, root), batch in batches.items():
+            require_numerical_paths(potential, root, batch.paths)
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     if not batches:

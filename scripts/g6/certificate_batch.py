@@ -7,7 +7,7 @@ from fractions import Fraction
 import json
 
 from exact_subtrees import bisect, decision
-from shard_manifest import POTENTIALS, PROJECT, ROOT_NAMES, read_manifest, require_numerical_root, shard_details
+from shard_manifest import POTENTIALS, PROJECT, ROOT_NAMES, read_manifest, require_numerical_paths, shard_details
 
 
 # At most ten downward-rounded pairs and one upward-rounded threshold.
@@ -19,10 +19,40 @@ LEAF_OPCODE = {
 MAX_DEPTH = 40
 
 
+def regional(box):
+    """Mirror the three whole-box tests proved in Tasks/G6/Regional.lean."""
+    finite = box[1:]
+    if box[0][1] <= 2 and any(r[0] >= 1 for r in finite):
+        return True
+    if any((r[0] >= 1 or r[1] <= -1) and (r[2] >= 1 or r[3] <= -1) for r in finite):
+        return True
+    occupied = set()
+    for rect in finite:
+        axes = ((rect[0], rect[1]), (rect[2], rect[3]))
+        for k in (0, 1):
+            lo, hi = axes[k]
+            other_lo, other_hi = axes[1-k]
+            for major, outer in ((1, 1 <= lo and hi <= 2), (-1, -2 <= lo and hi <= -1)):
+                if outer:
+                    for minor, same_side in ((1, 0 <= other_lo and other_hi <= 2),
+                                             (-1, -2 <= other_lo and other_hi <= 0)):
+                        if same_side:
+                            key = k, major, minor
+                            if key in occupied:
+                                return True
+                            occupied.add(key)
+    return False
+
+
 def instructions(box, name, counts, depth=0, *, cutoff=None):
     if cutoff is not None and box[0][0] >= cutoff:
         counts["analytic"] += 1
         yield LEAF_OPCODE["energy"]
+        return
+    if cutoff is not None and regional(box):
+        counts["regional"] += 1
+        # Opcode 10 is available for these five potentials in AnalyticBatch.
+        yield 10
         return
     if depth >= MAX_DEPTH:
         raise ValueError(f"Subdivision exceeded depth {MAX_DEPTH} at {box}")
@@ -45,7 +75,7 @@ def words(opcodes):
 
 
 def write_batch(potential, root, paths):
-    require_numerical_root(potential, root)
+    require_numerical_paths(potential, root, paths)
     manifest = read_manifest()
     value = manifest["analytic_cutoffs"].get(potential)
     cutoff = Fraction(value) if value is not None else None
@@ -69,7 +99,7 @@ def write_batch(potential, root, paths):
         checker = "checkPacked Task_G6_3.energyLeafImplementation.check"
         check_box = "(Task_G6_10.CompetitionBox.box b)"
         sound = "Task_G6_10.CompetitionBox.comparison_of_packed"
-    elif counts["analytic"]:
+    elif counts["analytic"] or counts["regional"]:
         imports = ["public import FivePointEnergy.Tasks.G6.AnalyticBatch"]
         checker = "AnalyticBatch.checkPacked"
         sound = "AnalyticBatch.comparison_of_packed"

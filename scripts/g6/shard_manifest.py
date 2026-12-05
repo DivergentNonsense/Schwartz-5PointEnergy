@@ -72,6 +72,7 @@ def manifest_from_layout(layout):
         "roots": roots,
         "retained_regions": regions,
         "analytic_roots": layout["analytic_roots"],
+        "analytic_paths": layout["analytic_paths"],
         "analytic_cutoffs": layout["analytic_cutoffs"],
         "competition_boxes": layout["competition_boxes"],
     }
@@ -105,8 +106,22 @@ def retained_paths(manifest, potential, root, region=None):
     return [path for name in regions for path in manifest["retained_regions"][name]]
 
 
-def covered_analytically(manifest, potential, root):
-    return root in manifest.get("analytic_roots", {}).get(potential, ())
+def covered_analytically(manifest, potential, root, path=None):
+    return (root in manifest.get("analytic_roots", {}).get(potential, ())
+            or path in manifest.get("analytic_paths", {}).get(potential, {}).get(root, ()))
+
+
+def numerical_paths(manifest, potential, root, region=None):
+    return [path for path in retained_paths(manifest, potential, root, region)
+            if not covered_analytically(manifest, potential, root, path)]
+
+
+def require_numerical_paths(potential, root, paths):
+    require_numerical_root(potential, root)
+    for path in paths:
+        if covered_analytically(read_manifest(), potential, root, path):
+            raise ValueError(f"{potential}-{root}-{path} 已有整盒解析证明。请从 retained 输出选择数值范围。")
+
 
 
 def require_numerical_root(potential, root):
@@ -116,9 +131,7 @@ def require_numerical_root(potential, root):
 
 def retained_ids(potential, root, region=None):
     manifest = read_manifest()
-    paths = retained_paths(manifest, potential, root, region)
-    if covered_analytically(manifest, potential, root):
-        return []
+    paths = numerical_paths(manifest, potential, root, region)
     return [f"{potential}-{root}-{path}" for path in paths]
 
 
@@ -160,7 +173,7 @@ def shard_details(potential, root_id, path):
         "replay_bounds": (manifest["competition_boxes"][path] if potential == "g10SharpSharp"
                           else root["leaves"][path]),
         "analytic_cutoff": manifest["analytic_cutoffs"].get(potential),
-        "covered_analytically": covered_analytically(manifest, potential, root_id),
+        "covered_analytically": covered_analytically(manifest, potential, root_id, path),
         "candidate_nodes": None,
         "estimated_seconds": None,
         "delivery_file": module.replace(".", "/") + ".lean",
@@ -190,7 +203,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("generate", help="regenerate the portable data from Lean")
     commands.add_parser("check-retained", help="audit the covered domains and compare retained paths with Lean")
-    retained = commands.add_parser("retained", help="list numerical candidate IDs, excluding analytically covered roots")
+    retained = commands.add_parser("retained", help="list numerical candidate IDs, excluding analytically covered boxes")
     retained.add_argument("potential", choices=POTENTIALS)
     retained.add_argument("root", choices=ROOT_NAMES)
     retained.add_argument("--region", choices=("A", "B-", "B+", "C-", "C+", "competition"))

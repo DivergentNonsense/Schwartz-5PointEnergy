@@ -163,7 +163,7 @@ def leaf_slice_progress(repo, revision):
         task = entry["task_id"]
         required = {(root, path) for root in entry["root_ids"] for path in retained_paths(manifest, potential, root)}
         if required:
-            analytic = {(root, path) for root, path in required if covered_analytically(manifest, potential, root)}
+            analytic = {(root, path) for root, path in required if covered_analytically(manifest, potential, root, path)}
             counts[task] = {
                 "kind": "leaf", "done": len(required & (accepted.get(potential, set()) | analytic)),
                 "total": len(required),

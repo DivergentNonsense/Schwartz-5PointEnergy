@@ -2,6 +2,7 @@ module
 
 public import FivePointEnergy.Tasks.G6.Batch
 public import FivePointEnergy.Tasks.G6.CubicTail
+public import FivePointEnergy.Tasks.G6.Regional
 public import FivePointEnergy.Tasks.G6.PairTangent
 public import FivePointEnergy.Tasks.G6.Task_G6_3
 import FivePointEnergy.Tasks.G5.Task_G5_3
@@ -45,20 +46,29 @@ private theorem tailCheck_sound {p : PotentialId} {b : Block} (h : tailCheck p b
   | g10Sharp => exact PairTangent.strictOnBlock_g10Sharp_of_x (cast_ratio_le 5 4 (of_decide_eq_true h))
   | g10SharpSharp => exact absurd h Bool.false_ne_true
 
-/-- The ordinary region opcodes and the additional analytic test on energy leaves. -/
+def regionalOpcode (p : PotentialId) (opcode : ℕ) : Bool :=
+  match p with
+  | .g10SharpSharp => false
+  | _ => opcode == 10
+
+/-- In this checker, opcode 10 on ordinary potentials calls the regional proof.
+Opcode 10 on the double-sharp potential retains the outside-competition test. -/
 def analyticLeafCheck (p : PotentialId) (opcode : ℕ) (b : Block) : Bool :=
-  if opcode == 11 && tailCheck p b then true
+  if regionalOpcode p opcode then Regional.check p b
+  else if opcode == 11 && tailCheck p b then true
   else packedLeafCheck Task_G6_3.energyLeafImplementation.check p opcode b
 
 private theorem analyticLeafCheck_sound {p : PotentialId} {k : ℕ} {b : Block}
     (h : analyticLeafCheck p k b = true) : StrictOnBlock p b := by
   unfold analyticLeafCheck at h
   split at h
-  · rename_i ht
-    simp only [Bool.and_eq_true] at ht
-    exact tailCheck_sound ht.2
-  · exact Task_G6_4.packedLeafCheck_sound Task_G6_2.proof G5.Task_G5_3.proof
-      Task_G6_3.energyLeafImplementation.sound h
+  · exact Regional.sound p h
+  · split at h
+    · rename_i ht
+      simp only [Bool.and_eq_true] at ht
+      exact tailCheck_sound ht.2
+    · exact Task_G6_4.packedLeafCheck_sound Task_G6_2.proof G5.Task_G5_3.proof
+        Task_G6_3.energyLeafImplementation.sound h
 
 /-- Replay the usual packed format, trying the analytic comparison before energy arithmetic. -/
 def checkPacked (p : PotentialId) (b : Block) (n : ℕ) (words : List ℕ) : Bool :=

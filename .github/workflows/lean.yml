@@ -31,7 +31,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet HEAD^1 HEAD -- \
             scripts/g6/{ShardLayout.lean,CheckAnalyticCuts.lean,shard_manifest.py,certificate_batch.py,retained-shards-v1.json.gz} \
             FivePointEnergy/G6/Partition.lean FivePointEnergy/Tasks/G6/ReducedCoverage.lean \
-            FivePointEnergy/Tasks/G6/{PairTangent,CubicTail,AnalyticBatch}.lean \
+            FivePointEnergy/Tasks/G6/{PairTangent,CubicTail,NorthPairs,RightStrip,SideSquare,Regional,AnalyticBatch}.lean \
             FivePointEnergy/Tasks/G6/Task_G6_10/{Coverage,CompetitionBox}.lean; then
             python3 -B scripts/g6/shard_manifest.py check-retained
             lake env lean scripts/g6/CheckAnalyticCuts.lean

@@ -29,7 +29,7 @@ private theorem power_tangent (n : ℕ) {b u : ℝ} (hb : 0 ≤ b) (hu : 0 ≤ u
     push_cast
     convert h using 1; ring
 
-private noncomputable def slope : PotentialId → ℝ → ℝ
+@[expose] noncomputable def slope : PotentialId → ℝ → ℝ
   | .g3, b => 3 * b ^ 2
   | .g4, b => 4 * b ^ 3
   | .g5Flat, b => 5 * b ^ 4 - 25
@@ -37,7 +37,7 @@ private noncomputable def slope : PotentialId → ℝ → ℝ
   | .g10Sharp, b => 10 * b ^ 9 + 65 * b ^ 4 + 136 * b
   | .g10SharpSharp, b => 10 * b ^ 9 + 140 * b ^ 4 + 204 * b
 
-private noncomputable def offset : PotentialId → ℝ → ℝ
+@[expose] noncomputable def offset : PotentialId → ℝ → ℝ
   | .g3, b => 2 * b ^ 3
   | .g4, b => 3 * b ^ 4
   | .g5Flat, b => 4 * b ^ 5
@@ -45,7 +45,7 @@ private noncomputable def offset : PotentialId → ℝ → ℝ
   | .g10Sharp, b => 9 * b ^ 10 + 52 * b ^ 5 + 68 * b ^ 2
   | .g10SharpSharp, b => 9 * b ^ 10 + 112 * b ^ 5 + 102 * b ^ 2
 
-private theorem tangent (p : PotentialId) {b u : ℝ} (hb : 0 ≤ b) (hu : 0 ≤ u) :
+theorem tangent (p : PotentialId) {b u : ℝ} (hb : 0 ≤ b) (hu : 0 ≤ u) :
     slope p b * u - offset p b ≤ p.potential (4 - u) := by
   have h2 := power_tangent 1 hb hu
   have h3 := power_tangent 2 hb hu
@@ -57,7 +57,7 @@ private theorem tangent (p : PotentialId) {b u : ℝ} (hb : 0 ≤ b) (hu : 0 ≤
   cases p <;> simp [slope, offset, PotentialId.potential, Contracts.Auxiliary.potential, G] <;>
     linarith only [h2, h3, h4, h5, h6, h10]
 
-private theorem residual_energy (X : Config 5) (F : ℝ → ℝ) (s k : ℝ) :
+theorem residual_energy (X : Config 5) (F : ℝ → ℝ) (s k : ℝ) :
     energy (fun d => F d - s * G 1 d + k) X = energy F X - s * energy (G 1) X + 10 * k := by
   have h (i j : Fin 5) :
       (if i < j then F (chordSq (X i) (X j)) - s * G 1 (chordSq (X i) (X j)) + k else 0) =
@@ -73,18 +73,18 @@ private theorem residual_energy (X : Config 5) (F : ℝ → ℝ) (s k : ℝ) :
   simp_rw [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
   rw [hcount]
 
-private theorem pair_le_energy (X : Config 5) (F : ℝ → ℝ)
-    (hF : ∀ d, d ≤ 4 → 0 ≤ F d) : F (chordSq (X 0) (X 4)) ≤ energy F X := by
+private theorem pair_le_energy (X : Config 5) {i j : Fin 5} (hij : i < j) (F : ℝ → ℝ)
+    (hF : ∀ d, d ≤ 4 → 0 ≤ F d) : F (chordSq (X i) (X j)) ≤ energy F X := by
   let f (i j : Fin 5) := if i < j then F (chordSq (X i) (X j)) else 0
   have hf (i j : Fin 5) : 0 ≤ f i j := by
     by_cases h : i < j
     · simpa [f, h] using hF _ (chordSq_le_four (X i) (X j))
     · simp [f, h]
   calc
-    _ = f 0 4 := by simp [f]
-    _ ≤ ∑ j : Fin 5, f 0 j := Finset.single_le_sum (fun j _ => hf 0 j) (Finset.mem_univ 4)
+    _ = f i j := by simp [f, hij]
+    _ ≤ ∑ k : Fin 5, f i k := Finset.single_le_sum (fun k _ => hf i k) (Finset.mem_univ j)
     _ ≤ energy F X := Finset.single_le_sum
-        (fun i _ => Finset.sum_nonneg fun j _ => hf i j) (Finset.mem_univ 0)
+        (fun k _ => Finset.sum_nonneg fun l _ => hf k l) (Finset.mem_univ i)
 
 private theorem north_pair {q : Parameters} {c : ℝ} (hc : 0 ≤ c) (hx : c ≤ q 0 0) :
     4 - 4 / (1 + c ^ 2) ≤ 4 - chordSq ((avatar q) 0) ((avatar q) 4) := by
@@ -94,16 +94,16 @@ private theorem north_pair {q : Parameters} {c : ℝ} (hc : 0 ≤ c) (hx : c ≤
   apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
   nlinarith only [mul_nonneg (sub_nonneg.mpr hx) (add_nonneg (hc.trans hx) hc), sq_nonneg (q 0 1)]
 
-private theorem energy_gt (p : PotentialId) {q : Parameters} (b c a : ℝ)
-    (hb : 0 ≤ b) (hc : 0 ≤ c) (ha : 0 ≤ a) (hx : c ≤ q 0 0)
-    (ha' : a ≤ 4 - 4 / (1 + c ^ 2)) (hs : 0 ≤ slope p b) (hs' : slope p b ≤ slope p a)
+private theorem energy_gt_pair (p : PotentialId) {X : Config 5} {i j : Fin 5}
+    (hij : i < j) (b a : ℝ)
+    (hb : 0 ≤ b) (ha : 0 ≤ a)
+    (ha' : a ≤ 4 - chordSq (X i) (X j)) (hs : 0 ≤ slope p b) (hs' : slope p b ≤ slope p a)
     (hcal : energy p.potential tbp <
       slope p b * 15 - 9 * offset p b + (slope p a - slope p b) * a - offset p a) :
-    energy p.potential tbp < energy p.potential (avatar q) := by
-  let X := avatar q
-  let d := chordSq (X 0) (X 4)
+    energy p.potential tbp < energy p.potential X := by
+  let d := chordSq (X i) (X j)
   have hu : 0 ≤ 4 - d := sub_nonneg.mpr (chordSq_le_four _ _)
-  have hpair := pair_le_energy X (fun z => p.potential z - slope p b * G 1 z + offset p b) (by
+  have hpair := pair_le_energy X hij (fun z => p.potential z - slope p b * G 1 z + offset p b) (by
     intro z hz
     have ht := tangent p hb (sub_nonneg.mpr hz)
     simp only [sub_sub_cancel] at ht
@@ -115,10 +115,31 @@ private theorem energy_gt (p : PotentialId) {q : Parameters} (b c a : ℝ)
   have hsecond := tangent p ha hu
   rw [sub_sub_cancel] at hsecond
   have hl : 15 ≤ energy (G 1) X := by rw [energy_G1_eq]; norm_num
-  have hm := mul_nonneg (sub_nonneg.mpr hs') (sub_nonneg.mpr (ha'.trans (north_pair hc hx)))
+  have hm := mul_nonneg (sub_nonneg.mpr hs') (sub_nonneg.mpr ha')
   change 0 ≤ (slope p a - slope p b) * ((4 - d) - a) at hm
   change energy p.potential tbp < energy p.potential X
   linarith only [hpair, hsecond, hcal, hm, mul_le_mul_of_nonneg_left hl hs]
+
+private theorem energy_gt (p : PotentialId) {q : Parameters} (b c a : ℝ)
+    (hb : 0 ≤ b) (hc : 0 ≤ c) (ha : 0 ≤ a) (hx : c ≤ q 0 0)
+    (ha' : a ≤ 4 - 4 / (1 + c ^ 2)) (hs : 0 ≤ slope p b) (hs' : slope p b ≤ slope p a)
+    (hcal : energy p.potential tbp <
+      slope p b * 15 - 9 * offset p b + (slope p a - slope p b) * a - offset p a) :
+    energy p.potential tbp < energy p.potential (avatar q) :=
+  energy_gt_pair p (i := 0) (j := 4) (by decide) b a hb ha (ha'.trans (north_pair hc hx))
+    hs hs' hcal
+
+/-- A chord of squared length at most 4/5 gives strict comparison for every production potential. -/
+theorem energy_gt_of_short_pair (p : PotentialId) {X : Config 5} {i j : Fin 5}
+    (hij : i < j) (h : chordSq (X i) (X j) ≤ 4 / 5) :
+    energy p.potential tbp < energy p.potential X := by
+  have hu : 16 / 5 ≤ 4 - chordSq (X i) (X j) := by linarith
+  cases p <;>
+    first
+    | (apply energy_gt_pair _ hij (4 / 3) (16 / 5) (by norm_num) (by norm_num) hu <;>
+       norm_num [slope, offset, PotentialId.tbpEnergy_eq]; done)
+    | (apply energy_gt_pair _ hij (3 / 2) (16 / 5) (by norm_num) (by norm_num) hu <;>
+       norm_num [slope, offset, PotentialId.tbpEnergy_eq])
 
 /-- The north-pole pair closes the g3 tail for x₀ ≥ 19 / 10. -/
 theorem energy_g3_gt_of_x (q : Parameters) (hx : 19 / 10 ≤ q 0 0) :

@@ -11,7 +11,7 @@ from scripts.g6.check_batch import (
     count_lightweight_leaves, pull_request_body,
 )
 from scripts.g6.batch_manifest import parse_batch
-from scripts.g6.shard_manifest import read_manifest, require_numerical_root, retained_ids, retained_paths, shard_details
+from scripts.g6.shard_manifest import read_manifest, require_numerical_root, require_numerical_paths, numerical_paths, retained_ids, retained_paths, shard_details
 
 
 class BatchSizeTests(unittest.TestCase):
@@ -20,12 +20,30 @@ class BatchSizeTests(unittest.TestCase):
         paths = retained_paths(manifest, "g3", "root1")
         self.assertEqual(len(paths), 1280)
         self.assertEqual(retained_ids("g3", "root1"), [])
-        self.assertEqual(len(retained_ids("g3", "root0")), 656)
+        self.assertEqual(len(retained_ids("g3", "root0")), 138)
         with self.assertRaisesRegex(ValueError, "整根解析"):
             require_numerical_root("g3", "root1")
         roster = parse_batch(manifest, f"batch-g3-root1-{paths[0]}",
                             '{"kind":"region","paths":["' + paths[0] + '"]}')
         self.assertEqual(roster.paths, [paths[0]])
+
+    def test_regional_proofs_and_generator_match_for_each_registered_root(self):
+        from fractions import Fraction
+        import sys
+        with patch.object(sys, "path", [str(Path(__file__).resolve().parent), *sys.path]):
+            from certificate_batch import regional
+        m = read_manifest()
+        for potential in ("g3", "g4", "g5Flat", "g6", "g10Sharp"):
+            paths = retained_paths(m, potential, "root0")
+            covered = {p for p in paths if regional([
+                tuple(map(Fraction, r)) for r in m["roots"]["root0"]["leaves"][p]])}
+            self.assertEqual(covered, set(m["analytic_paths"][potential]["root0"]))
+            self.assertEqual(covered, set(paths) - set(numerical_paths(m, potential, "root0")))
+            self.assertEqual([len(numerical_paths(m, potential, "root0", r)) for r in ("A", "B-", "B+")],
+                             [16, 80, 42])
+        with self.assertRaisesRegex(ValueError, "整盒解析"):
+            require_numerical_paths("g4", "root0", ["1012333"])
+        require_numerical_paths("g4", "root0", ["1012020"])
 
     def test_competition_roots_keep_decoded_bounds_and_supply_smaller_replay_boxes(self):
         manifest = read_manifest()

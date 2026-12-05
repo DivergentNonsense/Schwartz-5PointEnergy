@@ -7,6 +7,25 @@ open FivePointEnergy FivePointEnergy.G6 FivePointEnergy.Tasks.G6 FivePointEnergy
 
 /-! Two small real replays on the adopted domains. -/
 
+namespace RegionalSample
+
+-- PR #166 has 128 terminal leaves under this single retained root.
+private def outerPath : List (Fin 4) := [1,0,1,2,3,3,3]
+private def outerBox := (preliminaryPartition.leafBlock initial outerPath).getD initial
+example : preliminaryPartition.leafBlock initial outerPath = some outerBox := rfl
+
+private theorem outer_proof : StrictOnBlock .g4 outerBox :=
+  Regional.sound .g4 (by decide +kernel)
+private theorem packed_proof : StrictOnBlock .g4 outerBox :=
+  AnalyticBatch.checkPacked_sound .g4 _ 1 [10] (by decide +kernel)
+#audit_axioms outer_proof packed_proof
+
+example : Regional.check .g4
+    ((preliminaryPartition.leafBlock initial [1,0,1,2,0,2,0]).getD initial) = false := by
+  decide +kernel
+
+end RegionalSample
+
 namespace G4ClipSample
 def path : List (Fin 4) := [1,1,1,2,2,3,3]
 def box := (preliminaryPartition.leafBlock initial path).getD initial

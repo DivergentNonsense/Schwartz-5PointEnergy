@@ -6,7 +6,9 @@
 
 工程固定 Lean 与 Mathlib 4.36.0。表中 `Contracts` 指命名空间 `FivePointEnergy.Contracts`。各组使用平方弦长势及同一套标号。`Valid` 表示互异，`Congruent` 表示正交等距与重编号。[SevenGroups.lean](FivePointEnergy/Contracts/SevenGroups.lean) · [Block.lean](FivePointEnergy/Contracts/Block.lean) · [Assembly.lean](FivePointEnergy/Contracts/Assembly.lean) · [EndgameBridge.lean](FivePointEnergy/Contracts/EndgameBridge.lean)
 
-数值工作按[数值证书交付规范](CONTRIBUTING.md#数值证书)交付。任务编号及原文位置、原数学声明、精确输入和验证域、生成方式、证书与 Lean 核验结果随提交提供。闭子树增加母根、根路径和分片定理。外部程序生成候选，Lean 重放检查后用正确性定理建立目标结论。
+**所有数值任务的同类轻量结果须成批提交，每批使用同一个 PR。** 认领和验收按本表登记的完整数值结论、闭域或计算批次进行。具名分片之内的同类轻量核验随该分片或登记批次一起交付。 [数值证书交付规范](CONTRIBUTING.md#数值证书)
+
+数值交付记录包括任务编号及原文位置、原数学声明、精确输入和验证域、生成方式、证书与 Lean 核验结果。闭子树增加母根、根路径和分片定理。外部程序生成候选，Lean 重放检查后用正确性定理建立目标结论。
 
 按编号从[实现策略表](Schwartz五点能量相变_Lean数值验证实现指南.md#按任务选择实现策略)进入各组的数学归约、证书实现和验收命令。[原文策略调整表](docs/Schwartz五点能量相变_数值证明策略调整.md)登记各项在 Schwartz v4 的位置、现行方法与形式化状态。
 
@@ -94,7 +96,7 @@ G5 的输入为 $[0,\infty)$ 上的闭线段、三个 $3/2$-可接受的闭正�
 
 ## 大型数值任务认领
 
-先按编号查[实现策略表](Schwartz五点能量相变_Lean数值验证实现指南.md#按任务选择实现策略)。贡献者对照 Lean 题面和已证归约确定剩余范围，在原 Issue 登记一个自然定理、闭域或可独立验收的计算批次。轻量结果按共同的数学输入或判定规则组织为同一批交付。 [启动步骤](README.md#大型数值任务认领) · [原文策略调整](docs/Schwartz五点能量相变_数值证明策略调整.md)
+先按编号查[实现策略表](Schwartz五点能量相变_Lean数值验证实现指南.md#按任务选择实现策略)。贡献者对照 Lean 题面和已证归约确定剩余范围，在原 Issue 登记一个自然定理、闭域或可独立验收的计算批次。同类轻量结果按本表开头的通用投稿规范组批。 [启动步骤](README.md#大型数值任务认领) · [原文策略调整](docs/Schwartz五点能量相变_数值证明策略调整.md)
 
 | 可领取的范围 | 登记方式 | 验收 |
 | --- | --- | --- |

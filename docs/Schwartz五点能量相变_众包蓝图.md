@@ -6,43 +6,45 @@
 
 ### 1.1 正指数主定理
 
-令 $S^2=\{u\in\mathbb R^3:\|u\|=1\}$，构型由互异的五个点组成。令 $T$ 为三角双锥，部分分册记为 $T_0$。记 $s_+=15+25/512$，原文写作 $15_+$。对 $s>0$，定义 $E_s(X)=\sum_{i<j}\|x_i-x_j\|^{-s}$。记 $\operatorname{Min}_s(X)$ 表示 $X$ 在全部有效构型中极小，$X\simeq Y$ 表示正交变换与重编号下等价。
+令 $`S^2=\{u\in\mathbb R^3:\|u\|=1\}`$，构型由互异的五个点组成。令 $`T`$ 为三角双锥，部分分册记为 $`T_0`$。记 $`s_+=15+25/512`$，原文写作 $`15_+`$。对 $`s>0`$，定义 $`E_s(X)=\sum_{i<j}\|x_i-x_j\|^{-s}`$。记 $`\mathrm{Min}_s(X)`$ 表示 $`X`$ 在全部有效构型中极小，$`X\simeq Y`$ 表示正交变换与重编号下等价。
 
-项目的公开主定理给出唯一 $s_*\in(15,s_+)$，具有下列三项性质。
+项目的公开主定理给出唯一 $`s_*\in(15,s_+)`$，具有下列三项性质。
 
-- $0<s<s_*$ 时，$\operatorname{Min}_s(X)$ 当且仅当 $X\simeq T$。
-- $s=s_*$ 时，存在有效的正方形底棱锥 $P_*$，满足 $P_*\not\simeq T$，且 $\operatorname{Min}_{s_*}(X)$ 当且仅当 $X\simeq T$ 或 $X\simeq P_*$。
-- $s_*<s<s_+$ 时，对每个 $s$ 存在有效的正方形底棱锥 $P_s$，使 $\operatorname{Min}_s(X)$ 当且仅当 $X\simeq P_s$。
+- $`0<s<s_*`$ 时，$`\mathrm{Min}_s(X)`$ 当且仅当 $`X\simeq T`$。
+- $`s=s_*`$ 时，存在有效的正方形底棱锥 $`P_*`$，满足 $`P_*\not\simeq T`$，且 $`\mathrm{Min}_{s_*}(X)`$ 当且仅当 $`X\simeq T`$ 或 $`X\simeq P_*`$。
+- $`s_*<s<s_+`$ 时，对每个 $`s`$ 存在有效的正方形底棱锥 $`P_s`$，使 $`\mathrm{Min}_s(X)`$ 当且仅当 $`X\simeq P_s`$。
 
-主定理采用 v4 Theorem 1.1 的开上端点。Corollary 3.11 和 §3.6 的闭端点证明另列 $s=s_+$ 的极小构型分类。Theorem 1.2 的负指数结论及 Theorem 1.3 的其他辅助势结论在第 6 节给出后续工作包。对数势和 $s>s_+$ 的扩展另由相关文献提供数学依据。[v4 §1.2](https://arxiv.org/html/2301.05090v4#S1.SS2) · [v4 §§3.5–3.7](https://arxiv.org/html/2301.05090v4#S3.SS5)
+主定理采用 v4 Theorem 1.1 的开上端点。Corollary 3.11 和 §3.6 的闭端点证明另列 $`s=s_+`$ 的极小构型分类。Theorem 1.2 的负指数结论及 Theorem 1.3 的其他辅助势结论在第 6 节给出后续工作包。对数势和 $`s>s_+`$ 的扩展另由相关文献提供数学依据。[v4 §1.2](https://arxiv.org/html/2301.05090v4#S1.SS2) · [v4 §§3.5–3.7](https://arxiv.org/html/2301.05090v4#S3.SS5)
 
 ### 1.2 构型、能量与区域
 
-基础类型采用标号单位向量组 $\mathrm{Fin}\,5\to S^2$。Lean 的 `Config 5` 使用单位球面子类型，互异性由 `Valid` 表达。势函数统一接收弦长平方。辅助势在所有球面点组上定义，以便计算可能含重合点的盒顶点。Riesz 极小化的量词限制到互异点组，且所有弦长为正。对 $s\ne0$，Riesz 项统一写成 $\operatorname{sgn}(s)(\|x_i-x_j\|^2)^{-s/2}$。令 $E_F$ 表示任意势 $F$ 的十项能量。公共等价关系采用 $O(3)$ 的作用和 $\mathrm{Fin}\,5$ 的置换，保留反射用于归一化。
+基础类型采用标号单位向量组 $`\mathrm{Fin}\,5\to S^2`$。Lean 的 `Config 5` 使用单位球面子类型，互异性由 `Valid` 表达。势函数统一接收弦长平方。辅助势在所有球面点组上定义，以便计算可能含重合点的盒顶点。Riesz 极小化的量词限制到互异点组，且所有弦长为正。对 $`s\ne0`$，Riesz 项统一写成 $`\mathrm{sgn}(s)(\|x_i-x_j\|^2)^{-s/2}`$。令 $`E_F`$ 表示任意势 $`F`$ 的十项能量。公共等价关系采用 $`O(3)`$ 的作用和 $`\mathrm{Fin}\,5`$ 的置换，保留反射用于归一化。
 
-$$
+```math
 G_k(r)=(4-r^2)^k,\quad
 G_5^\flat=G_5-25G_1,\quad
 G_{10}^{\sharp}=G_{10}+13G_5+68G_2,\quad
 G_{10}^{\sharp\sharp}=G_{10}+28G_5+102G_2.
-$$
+```
 
-记 $\xi=(p_0,p_1,p_2,p_3)$ 为四个平面点和北极 $N=(0,0,1)$ 所给出的球极坐标表示。设平面点 $p=(p_1,p_2)$，采用原文的投影尺度。
-$$
+记 $`\xi=(p_0,p_1,p_2,p_3)`$ 为四个平面点和北极 $`N=(0,0,1)`$ 所给出的球极坐标表示。设平面点 $`p=(p_1,p_2)`$，采用原文的投影尺度。
+
+```math
 \widehat p=\Sigma^{-1}(p)=\frac{(2p_1,2p_2,\|p\|^2-1)}{1+\|p\|^2},\quad
 \|\widehat p-\widehat q\|^2=\frac{4\|p-q\|^2}{(1+\|p\|^2)(1+\|q\|^2)},\quad
 \|\widehat p-N\|^2=\frac{4}{1+\|p\|^2}.
-$$
-正方形底棱锥用 $((t,0),(0,-t),(-t,0),(0,t))$ 与北极表示，$t>0$。主定理中的正方形底棱锥谓词采用其等价闭包。三角双锥的偶型代表记为 $\xi_0=((1,0),(0,-1/\sqrt3),(-1,0),(0,1/\sqrt3))$。
+```
+
+正方形底棱锥用 $`((t,0),(0,-t),(-t,0),(0,t))`$ 与北极表示，$`t>0`$。主定理中的正方形底棱锥谓词采用其等价闭包。三角双锥的偶型代表记为 $`\xi_0=((1,0),(0,-1/\sqrt3),(-1,0),(0,1/\sqrt3))`$。
 
 | 区域 | 公共定义 |
 | --- | --- |
-| $\Omega$ | $\#\{j:\|p_j\|\le1/2\}$ 为偶数，$\max_{1\le j\le3}\|p_j\|\le\|p_0\|$，且该最大值严格小于 $3/2$。还要求 $p_{12}\le p_{22}\le p_{32}$、$p_{22}\ge0$、$p_{01}\in(0,2]$、$p_{02}=0$。 |
-| $\Omega_0$ | 在 $p_{02}=0$ 的七维坐标中以 $\xi_0$ 为中心、边长 $2^{-16}$ 的闭立方体。它是局部凸性定理的定义域，区域排除时与 $\Omega$ 取交。 |
-| $\Upsilon,\ \Upsilon^*$ | 保留 $\|p_0\|\ge\|p_j\|$（$1\le j\le3$）。$512p_j$ 依次属于 $[433,498]\times\{0\}$、$[-16,16]\times[-464,-349]$、$[-498,-400]\times[0,24]$、$[-16,16]\times[349,464]$。星号域仅将第三个矩形的高度改为 $[-24,24]$。 |
-| $K_4,\ \Psi_4,\ \Psi_4^\sharp$ | $K_4$ 在本文指按给定编号排成 $((x,0),(0,-y),(-x,0),(0,y))$ 的轴反射对称配置，$x,y>0$。$\Psi_4$ 要求 $x,y\in[43/64,1]$，$\Psi_4^\sharp$ 要求 $x,y\in[55/64,56/64]$，分别取 $x=y$ 得 $\Psi_8,\Psi_8^\sharp$。 |
+| $`\Omega`$ | $`\#\{j:\lVert p_j\rVert \le1/2\}`$ 为偶数，$`\max_{1\le j\le3}\lVert p_j\rVert \le\lVert p_0\rVert `$，且该最大值严格小于 $`3/2`$。还要求 $`p_{12}\le p_{22}\le p_{32}`$、$`p_{22}\ge0`$`、`$`p_{01}\in(0,2]`$`、`$`p_{02}=0`$。 |
+| $`\Omega_0`$ | 在 $`p_{02}=0`$ 的七维坐标中以 $`\xi_0`$ 为中心、边长 $`2^{-16}`$ 的闭立方体。它是局部凸性定理的定义域，区域排除时与 $`\Omega`$ 取交。 |
+| $`\Upsilon,\ \Upsilon^*`$ | 保留 $`\lVert p_0\rVert \ge\lVert p_j\rVert `$`（`$`1\le j\le3`$`）。`$`512p_j`$ 依次属于 $`[433,498]\times\{0\}`$`、`$`[-16,16]\times[-464,-349]`$`、`$`[-498,-400]\times[0,24]`$`、`$`[-16,16]\times[349,464]`$。星号域仅将第三个矩形的高度改为 $`[-24,24]`$。 |
+| $`K_4,\ \Psi_4,\ \Psi_4^\sharp`$ | $`K_4`$ 在本文指按给定编号排成 $`((x,0),(0,-y),(-x,0),(0,y))`$ 的轴反射对称配置，$`x,y>0`$`。`$`\Psi_4`$ 要求 $`x,y\in[43/64,1]`$，$`\Psi_4^\sharp`$ 要求 $`x,y\in[55/64,56/64]`$，分别取 $`x=y`$ 得 $`\Psi_8,\Psi_8^\sharp`$。 |
 
-区域谓词与构型有效性分别保留。G0 提供 $\Upsilon\subseteq\Omega$、$\Upsilon\cap\Omega_0=\varnothing$、$\Upsilon^*\cap\Omega=\Upsilon\cap\Omega$、$\Upsilon\cap K_4\subseteq\Psi_4$ 和 $\Psi_8^\sharp\subseteq\Upsilon$ 的桥接。前两项分别由范数、排序和首坐标范围推出。星号域的交集等式用 $p_{22}\ge0$。$K_4$ 的编号和坐标形式须与 G3 的固定点证明一致。[v4 §§2.1–2.5](https://arxiv.org/html/2301.05090v4#S2) · [v4 §§3.4–3.5](https://arxiv.org/html/2301.05090v4#S3.SS4)
+区域谓词与构型有效性分别保留。G0 提供 $`\Upsilon\subseteq\Omega`$、$`\Upsilon\cap\Omega_0=\varnothing`$`、`$`\Upsilon^*\cap\Omega=\Upsilon\cap\Omega`$`、`$`\Upsilon\cap K_4\subseteq\Psi_4`$ 和 $`\Psi_8^\sharp\subseteq\Upsilon`$ 的桥接。前两项分别由范数、排序和首坐标范围推出。星号域的交集等式用 $`p_{22}\ge0`$。$`K_4`$ 的编号和坐标形式须与 G3 的固定点证明一致。[v4 §§2.1–2.5](https://arxiv.org/html/2301.05090v4#S2) · [v4 §§3.4–3.5](https://arxiv.org/html/2301.05090v4#S3.SS4)
 
 ## 2. 七篇论文与模块总表
 
@@ -51,28 +53,28 @@ $$
 | [Paper 0 · Main](https://www.math.brown.edu/reschwar/Papers/five_point0.pdf) | G0 | §§1–3 | 构型、区域、包含定理、极小值存在性与相变组装 |
 | [Paper 1 · Energy Lemma](https://www.math.brown.edu/reschwar/Papers/five_point1.pdf) | G5 | §§8–9 | 可接受盒的逐点能量下界 |
 | [Paper 2 · Big Calculation](https://www.math.brown.edu/reschwar/Papers/five_point2.pdf) | G6 | §3.6 与 §10 | 各辅助势在指定区域的严格能量比较及全覆盖 |
-| [Paper 3 · Local Analysis](https://www.math.brown.edu/reschwar/Papers/five_point3.pdf) | G2 | §3.3 与 §5 | $\Omega_0$ 内的严格局部极小 |
-| [Paper 4 · Interpolation](https://www.math.brown.edu/reschwar/Papers/five_point4.pdf) | G1 | §3.1 与 §4 | 辅助势到 Riesz 能量的严格比较，含 Tumanov 的 $G_2$ 前置证明 |
-| [Paper 5 · Symmetrization](https://www.math.brown.edu/reschwar/Papers/five_point5.pdf) | G3 | §3.4 与 §6 | $\Upsilon$ 上的轴反射对称化及严格下降 |
+| [Paper 3 · Local Analysis](https://www.math.brown.edu/reschwar/Papers/five_point3.pdf) | G2 | §3.3 与 §5 | $`\Omega_0`$ 内的严格局部极小 |
+| [Paper 4 · Interpolation](https://www.math.brown.edu/reschwar/Papers/five_point4.pdf) | G1 | §3.1 与 §4 | 辅助势到 Riesz 能量的严格比较，含 Tumanov 的 $`G_2`$ 前置证明 |
+| [Paper 5 · Symmetrization](https://www.math.brown.edu/reschwar/Papers/five_point5.pdf) | G3 | §3.4 与 §6 | $`\Upsilon`$ 上的轴反射对称化及严格下降 |
 | [Paper 6 · Endgame](https://www.math.brown.edu/reschwar/Papers/five_point6.pdf) | G4 | §3.5 与 §7 | Critical I–III 和临界指数的唯一性 |
 
-依赖采用定理级接口。G0 的公共定义由各组导入，G0 的最终组装在下游。G5 的几何能量下界供 G6 使用。G1 提供 $G_2$ 极小性及正性工具，G2 消费 $G_2$ 极小性合成 $G_{10}^{\sharp\sharp}$ 的局部结论。G3 与 G4 消费通用代数与正性引理，二者的几何与终局结论在 G0 汇合。各组可将尚待完成的已审定输出作为显式定理参数，最终组装消去这些参数。
+依赖采用定理级接口。G0 的公共定义由各组导入，G0 的最终组装在下游。G5 的几何能量下界供 G6 使用。G1 提供 $`G_2`$ 极小性及正性工具，G2 消费 $`G_2`$ 极小性合成 $`G_{10}^{\sharp\sharp}`$ 的局部结论。G3 与 G4 消费通用代数与正性引理，二者的几何与终局结论在 G0 汇合。各组可将尚待完成的已审定输出作为显式定理参数，最终组装消去这些参数。
 
 ## 3. 逐篇核对与工作包
 
 ### 3.0 前置论文与工作组
 
-正指数主定理调用的外部数学结论是 Tumanov 的 $G_2$ 最优性。v4 Lemma 4.2 的第 $j=2$ 项调用弱比较，Corollary 3.5 用它处理 $G_{10}^{\sharp\sharp}=G_{10}^{\sharp}+15G_5+34G_2$，Corollary 3.13 沿用同一比较。插值的严格性来自 $a_3,a_4>0$ 与两项严格辅助势比较。正指数使用方接收弱不等式。Tumanov 组连同取等判据交付，供独立复核和负指数任务复用。[Schwartz v4 §§3.3、3.6、4.2](https://arxiv.org/html/2301.05090v4#S3.SS3) · [Tumanov arXiv v2 §§2–6](https://arxiv.org/pdf/1208.5044v2)
+正指数主定理调用的外部数学结论是 Tumanov 的 $`G_2`$ 最优性。v4 Lemma 4.2 的第 $`j=2`$ 项调用弱比较，Corollary 3.5 用它处理 $`G_{10}^{\sharp\sharp}=G_{10}^{\sharp}+15G_5+34G_2`$，Corollary 3.13 沿用同一比较。插值的严格性来自 $`a_3,a_4>0`$ 与两项严格辅助势比较。正指数使用方接收弱不等式。Tumanov 组连同取等判据交付，供独立复核和负指数任务复用。[Schwartz v4 §§3.3、3.6、4.2](https://arxiv.org/html/2301.05090v4#S3.SS3) · [Tumanov arXiv v2 §§2–6](https://arxiv.org/pdf/1208.5044v2)
 
 | 论文或证明来源 | v4 调用或来源 | 责任与交付 |
 | --- | --- | --- |
-| Tumanov，*Minimal Biquadratic Energy of Five Particles on a 2-Sphere* | Corollary 2.2 的端点势 $h(t)=(1+t)^2$ 及 §§2–6。$G_2$ 对应一般势的边界 $b=8a$。论文 Theorem 1.1 的表述条件为 $b>8a$ | 前置组 P1。交付 $E_{G_2}(T_0)\le E_{G_2}(X)$ 及等号的等距与重编号判据。G0-4、G1-4 和 G1-N 调用 |
-| Cohn–Kumar，*Universally Optimal Distribution of Points on Spheres* | v4 §§1.1、1.3、4.3 的通用框架。Tumanov Proposition 2.3 实际调用正四面体的四点下界 | 前置组 P0 随 G0-1 直接证明四点下界，允许标号点重合。Jensen 或平方展开覆盖 $G_2$ 和 $G_3$，并服务 v4 §3.7。[Cohn–Kumar Theorem 1.2](https://arxiv.org/pdf/math/0607446v2) |
-| Schwartz，2016 v3 *The Phase Transition in 5 Point Energy Minimization* | v4 Theorem 3.14 省略的负指数证明，以旧长稿 Lemma 2.1.1(4)、§3.7、§6.1 Case 4 和 §6.5 补全 | 前置组 P2 归 G1-N，随负指数交付。交付 $(-2,0)$ 上逐弦下逼近及严格能量比较。[2016 v3 长稿](https://arxiv.org/pdf/1610.03303v3) |
-| Schwartz，*The Five-Electron Case of Thomson’s Problem*；*The Projective Heat Map*；*Lengthening a Tetrahedron* | v4 §10.4 沿用五电子稿 §10.4 的向外包围；v4 §2.6.1 的正支配和弱正支配以后二者为方法参考 | G6 的区间运算正确性及 C-1 的多项式证书承担调用。五电子定理的 $s=1,2$ 用于主定理回归。正支配规则按 v4 §2.6 自身证明。[五电子稿](https://arxiv.org/pdf/1001.3702v5) · [Heat Map 第 11 章](https://www.math.brown.edu/reschwar/Papers/heat2.pdf#page=98) · [Lengthening §§3–4](https://www.math.brown.edu/reschwar/Papers/tetra.pdf#page=14) |
-| Dragnev–Legg–Townsend、Hou–Shao、Bondarenko–Hardin–Saff、Schwartz 2020 *Synopsis* | 对数势、$s=-1$、$s\to+\infty$ 及较早证明叙述 | 对数势和大指数极限为各自的扩展。$s=-1$ 是负指数回归点。版本与文献链接见[文献索引](../参考文献/文献索引.md) |
+| Tumanov，*Minimal Biquadratic Energy of Five Particles on a 2-Sphere* | Corollary 2.2 的端点势 $`h(t)=(1+t)^2`$ 及 §§2–6。$`G_2`$ 对应一般势的边界 $`b=8a`$。论文 Theorem 1.1 的表述条件为 $`b>8a`$ | 前置组 P1。交付 $`E_{G_2}(T_0)\le E_{G_2}(X)`$ 及等号的等距与重编号判据。G0-4、G1-4 和 G1-N 调用 |
+| Cohn–Kumar，*Universally Optimal Distribution of Points on Spheres* | v4 §§1.1、1.3、4.3 的通用框架。Tumanov Proposition 2.3 实际调用正四面体的四点下界 | 前置组 P0 随 G0-1 直接证明四点下界，允许标号点重合。Jensen 或平方展开覆盖 $`G_2`$ 和 $`G_3`$，并服务 v4 §3.7。[Cohn–Kumar Theorem 1.2](https://arxiv.org/pdf/math/0607446v2) |
+| Schwartz，2016 v3 *The Phase Transition in 5 Point Energy Minimization* | v4 Theorem 3.14 省略的负指数证明，以旧长稿 Lemma 2.1.1(4)、§3.7、§6.1 Case 4 和 §6.5 补全 | 前置组 P2 归 G1-N，随负指数交付。交付 $`(-2,0)`$ 上逐弦下逼近及严格能量比较。[2016 v3 长稿](https://arxiv.org/pdf/1610.03303v3) |
+| Schwartz，*The Five-Electron Case of Thomson’s Problem*；*The Projective Heat Map*；*Lengthening a Tetrahedron* | v4 §10.4 沿用五电子稿 §10.4 的向外包围；v4 §2.6.1 的正支配和弱正支配以后二者为方法参考 | G6 的区间运算正确性及 C-1 的多项式证书承担调用。五电子定理的 $`s=1,2`$ 用于主定理回归。正支配规则按 v4 §2.6 自身证明。[五电子稿](https://arxiv.org/pdf/1001.3702v5) · [Heat Map 第 11 章](https://www.math.brown.edu/reschwar/Papers/heat2.pdf#page=98) · [Lengthening §§3–4](https://www.math.brown.edu/reschwar/Papers/tetra.pdf#page=14) |
+| Dragnev–Legg–Townsend、Hou–Shao、Bondarenko–Hardin–Saff、Schwartz 2020 *Synopsis* | 对数势、$`s=-1`$`、`$`s\to+\infty`$ 及较早证明叙述 | 对数势和大指数极限为各自的扩展。$`s=-1`$ 是负指数回归点。版本与文献链接见[文献索引](../参考文献/文献索引.md) |
 
-**P0 · 公共有限球面几何（G0-1）。** 输入为标号单位向量，输出重心公式、无序点对求和、正四面体下界与三角双锥能量。对四点，设 $b_{ij}=\langle p_i,p_j\rangle$，则 $\sum_{i<j}(1+b_{ij})=4+\|\sum_i p_i\|^2/2$。由 Cauchy 得 $\sum_{i<j}(1+b_{ij})^2\ge8/3$，于是 $E_{G_2}\ge32/3$。对 $t_{ij}=2(1+b_{ij})\ge0$，用 Jensen 得 $E_{G_k}\ge6(4/3)^k$（整数 $k\ge1$），其中 $E_{G_3}\ge128/9$。验收包含重合点、取等用的相同点对内积，以及到同一球面能量定义的换算。公式与算术随公共包交付。
+**P0 · 公共有限球面几何（G0-1）。** 输入为标号单位向量，输出重心公式、无序点对求和、正四面体下界与三角双锥能量。对四点，设 $`b_{ij}=\langle p_i,p_j\rangle`$，则 $`\sum_{i<j}(1+b_{ij})=4+\|\sum_i p_i\|^2/2`$。由 Cauchy 得 $`\sum_{i<j}(1+b_{ij})^2\ge8/3`$，于是 $`E_{G_2}\ge32/3`$。对 $`t_{ij}=2(1+b_{ij})\ge0`$，用 Jensen 得 $`E_{G_k}\ge6(4/3)^k`$（整数 $`k\ge1`$），其中 $`E_{G_3}\ge128/9`$。验收包含重合点、取等用的相同点对内积，以及到同一球面能量定义的换算。公式与算术随公共包交付。
 
 **Tumanov 双二次势。** 五项平级任务使用 G0-1 的单位球面与构型等价关系。
 
@@ -81,69 +83,77 @@ $$
 | G1-5 极小点、碰撞排除与平衡方程（§§2–3） | 四点下界与重心公式 | 在允许重复的球面乘积上取得极小点，证明极小点互异且不能落在仿射平面内，再证明切向驻点方程及正交对角化。 |
 | G1-6 Case 0 的矩阵排除（§4） | G1-5 的平衡方程、列正交与互异性 | 证明三个重心坐标均非零时的矛盾，交付 Cauchy 型矩阵结论。 |
 | G1-8 Cases 1–3 的对称归约（§5） | G1-5 的平衡方程和非平面性 | 得到三个点在同一大圆、另两点关于该平面对称的代表。验收重特征值、同纬圆正方形与双极点。 |
-| G1-9 非对角消元（§6） | 清分母后的对称驻点方程，参数非零条件与 $x\ne y$ | 用伪余式和因式分解排除非对角分支。 |
-| G1-10 对角分支与极小值判定（§6） | G1-6、G1-8、G1-9 与三角双锥能量 $27/4$ | 给出共同驻点方程，处理 $r=0$ 与 $x=y$，还原实际构型并作严格能量比较，输出 $G_2$ 弱最优性与等距取等。[消元证书](math/Schwartz五点能量相变_Tumanov消元证书.md) |
+| G1-9 非对角消元（§6） | 清分母后的对称驻点方程，参数非零条件与 $`x\ne y`$ | 用伪余式和因式分解排除非对角分支。 |
+| G1-10 对角分支与极小值判定（§6） | G1-6、G1-8、G1-9 与三角双锥能量 $`27/4`$ | 给出共同驻点方程，处理 $`r=0`$ 与 $`x=y`$，还原实际构型并作严格能量比较，输出 $`G_2`$ 弱最优性与等距取等。[消元证书](math/Schwartz五点能量相变_Tumanov消元证书.md) |
 
-碰撞排除可直接使用内积。重合点 $p$ 留下 $\sum_{i=1}^3(1+\langle p,q_i\rangle)^2\le1/12$。结合内积取值范围得到 $-\langle p,q_i\rangle>71/100$。对 $q_i+q_j$ 使用 Cauchy，得到 $\|q_i+q_j\|^2>2$，于是每个 $\langle q_i,q_j\rangle>0$，总能量超过 $27/4$。仿射平面的高度为 $c$ 时，平衡方程在法向的分量给出 $c\sum_j(1-b_{ij}^2)=0$。点互异保证和式严格为正，由此得到 $c=0$。同纬圆的四个水平单位复数满足 $\sum z_i=\sum z_i^2=0$，其首一根多项式只有四次项和常数项。两极点加三个同纬点的情形采用共同改变纬度的变分，极小性迫使纬度为零。[Tumanov Proposition 2.3 与 §§3、5](https://arxiv.org/pdf/1208.5044v2)
+碰撞排除可直接使用内积。重合点 $`p`$ 留下 $`\sum_{i=1}^3(1+\langle p,q_i\rangle)^2\le1/12`$。结合内积取值范围得到 $`-\langle p,q_i\rangle>71/100`$。对 $`q_i+q_j`$ 使用 Cauchy，得到 $`\|q_i+q_j\|^2>2`$，于是每个 $`\langle q_i,q_j\rangle>0`$，总能量超过 $`27/4`$。仿射平面的高度为 $`c`$ 时，平衡方程在法向的分量给出 $`c\sum_j(1-b_{ij}^2)=0`$。点互异保证和式严格为正，由此得到 $`c=0`$。同纬圆的四个水平单位复数满足 $`\sum z_i=\sum z_i^2=0`$，其首一根多项式只有四次项和常数项。两极点加三个同纬点的情形采用共同改变纬度的变分，极小性迫使纬度为零。[Tumanov Proposition 2.3 与 §§3、5](https://arxiv.org/pdf/1208.5044v2)
 
-**P2 · 负指数插值（G1-N）。** C-2 负责实幂边界，G1-N 交付完整的旧稿 Case 4 证书及能量求和。旧稿 §6.1 的零点展开按五列定义重建为 $\Gamma_s(0)=a_0+4a_1+16a_2+64a_3+1024a_4$。固定负指数时，以此证明 $H=\Gamma_s/R_s-1$ 的近零行为，与 $H'(2)<0$ 和已知四个零点完成全区间符号证明。使用 P1 的取等判据取得非三角双锥构型上的 $G_2$ 严格优势，再配合 $G_3,G_5$ 复现 v4 Theorem 3.14。[2016 v3 §§3.7、6.1、6.5](https://arxiv.org/pdf/1610.03303v3) · [v4 §3.7](https://arxiv.org/html/2301.05090v4#S3.SS7)
+**P2 · 负指数插值（G1-N）。** C-2 负责实幂边界，G1-N 交付完整的旧稿 Case 4 证书及能量求和。旧稿 §6.1 的零点展开按五列定义重建为 $`\Gamma_s(0)=a_0+4a_1+16a_2+64a_3+1024a_4`$。固定负指数时，以此证明 $`H=\Gamma_s/R_s-1`$ 的近零行为，与 $`H'(2)<0`$ 和已知四个零点完成全区间符号证明。使用 P1 的取等判据取得非三角双锥构型上的 $`G_2`$ 严格优势，再配合 $`G_3,G_5`$ 复现 v4 Theorem 3.14。[2016 v3 §§3.7、6.1、6.5](https://arxiv.org/pdf/1610.03303v3) · [v4 §3.7](https://arxiv.org/html/2301.05090v4#S3.SS7)
 
 ### Paper 0 · Main／G0 公共规格与主证明
 
-Paper 0 §§2.1–2.6 对应 v4 §§2.1–2.5。旧稿 §2.3 的 $\Omega^\flat$ 和附加坐标符号条件由 v4 的范数、排序和高度条件统一取代，旧稿同段将 $p_{01}$ 同时列为区间变量和零，v4 明确 $p_{01}\in(0,2]$、$p_{02}=0$。旧稿 §2.4 将 $\Omega_0$ 的边长写为 $2^{-17}$，v4 边长为 $2^{-16}$。旧稿的 p.7 Theorem 3.1 和 p.7–8 Theorem 3.2 分别对照 v4 Theorems 3.2 和 3.12。v4 包含定理把比较门槛明确为三角双锥能量，统一处理六个势。旧稿 Theorem 3.4／Corollary 3.5 保持对应 v4 同编号的局部结果，旧稿 Theorem 3.7 对应 v4 Theorem 3.1。旧稿 Corollary 3.8 的全构型严格比较须排除三角双锥等价类。
+Paper 0 §§2.1–2.6 对应 v4 §§2.1–2.5。旧稿 §2.3 的 $`\Omega^\flat`$ 和附加坐标符号条件由 v4 的范数、排序和高度条件统一取代，旧稿同段将 $`p_{01}`$ 同时列为区间变量和零，v4 明确 $`p_{01}\in(0,2]`$、$`p_{02}=0`$。旧稿 §2.4 将 $`\Omega_0`$ 的边长写为 $`2^{-17}`$，v4 边长为 $`2^{-16}`$。旧稿的 p.7 Theorem 3.1 和 p.7–8 Theorem 3.2 分别对照 v4 Theorems 3.2 和 3.12。v4 包含定理把比较门槛明确为三角双锥能量，统一处理六个势。旧稿 Theorem 3.4／Corollary 3.5 保持对应 v4 同编号的局部结果，旧稿 Theorem 3.7 对应 v4 Theorem 3.1。旧稿 Corollary 3.8 的全构型严格比较须排除三角双锥等价类。
 
 旧稿 Theorems 3.9–3.11 与 Corollary 3.12 分别经 v4 Theorem 3.7、Critical I–III 和 Corollary 3.11 接回主定理。旧稿 p.11 Theorem 3.11 第 2 项有重复表达式，v4 Theorem 3.10 给出临界前的完整量词、临界后的固定见证及对角线唯一性。旧稿 p.3 将负指数分支留在长稿，v4 §3.7 提供负指数的专门归约和计算域。[Paper 0](https://www.math.brown.edu/reschwar/Papers/five_point0.pdf) · [v4 定义与组装](https://arxiv.org/html/2301.05090v4#S3)
 
-**G0-1 构型、坐标与区域接口**。输入为有限标号、欧氏内积、单位球面和正交等距的 Mathlib 定义。输出为第 1.2 节定义，以及保能、弦长平方恒等式、三角双锥能量和区域桥接。三角双锥有弦长平方 $2,3,4$，重数分别为 $6,3,1$。$k\ge1$ 时 $E_{G_k}(T)=6\cdot2^k+3$。重心公式采用 $E_{G_1}(X)=n(n-2)+\|\sum_i x_i\|^2$，从而给出 $E_{G_1}(T)\le E_{G_1}(X)$，并通过 Jensen 得到四点 $E_{G_k}\ge 6(4/3)^k$（$k\ge1$）。给出 $s$ 固定时 $E_s$ 的连续性所用的距离正性接口。验收覆盖反射、重编号、北极距离、$\|p\|=1/2$、$\Omega_0$ 的坐标半边长及 $t\in[55/64,56/64]$ 的棱锥有效性。三角双锥具有对径点对，该区间的棱锥所有点对的弦长平方严格小于 $4$，由此交付两类构型相异的证明。使用方为全部组。
+**G0-1 构型、坐标与区域接口**。输入为有限标号、欧氏内积、单位球面和正交等距的 Mathlib 定义。输出为第 1.2 节定义，以及保能、弦长平方恒等式、三角双锥能量和区域桥接。三角双锥有弦长平方 $`2,3,4`$，重数分别为 $`6,3,1`$。$`k\ge1`$ 时 $`E_{G_k}(T)=6\cdot2^k+3`$。重心公式采用 $`E_{G_1}(X)=n(n-2)+\|\sum_i x_i\|^2`$，从而给出 $`E_{G_1}(T)\le E_{G_1}(X)`$，并通过 Jensen 得到四点 $`E_{G_k}\ge 6(4/3)^k`$（$`k\ge1`$）。给出 $`s`$ 固定时 $`E_s`$ 的连续性所用的距离正性接口。验收覆盖反射、重编号、北极距离、$`\|p\|=1/2`$`、`$`\Omega_0`$ 的坐标半边长及 $`t\in[55/64,56/64]`$ 的棱锥有效性。三角双锥具有对径点对，该区间的棱锥所有点对的弦长平方严格小于 $`4`$，由此交付两类构型相异的证明。使用方为全部组。
 
-**G0-2 包含定理与规范化代表**。依赖 G0-1。对有效 $X$ 和 $F\in\{G_4,G_5^\flat,G_5,G_6,G_{10}^\sharp,G_{10}^{\sharp\sharp}\}$，输入 $E_F(X)\le E_F(T)$，输出存在有效的 $\xi\in\Omega$ 且 $X\simeq\widehat\xi$。用阈值 $4/\sqrt5$ 建立远距离图，五个顶点的度数和为偶数，故存在偶数度顶点。把该点转到北极，选范数最大的平面点置于正横轴，反射并依高度重编号。设 $u=4-r^2$。处理 $G_5^\flat$ 时对每对统一加 $30$，以 $u^5-25u+30\ge0$ 支持部分和比较。在 $u\le6/5$ 直接估计，在 $u\ge6/5$ 使用 $u^5$ 在 $3/2$ 处的切线。验收用有理运算在范数 $3/2$ 与 $2$ 处分别代入北极项的 $u=36/13,16/5$，证明前者的两项和、后者的一项已严格超过相应三角双锥总能量。输出保留 $p_{01}>0$、非首点范数 $<3/2$ 和偶型阈值的等号。G0-4 使用包含定理。G6 的盒测试依赖 G0-1 的区域定义。[v4 §3.2](https://arxiv.org/html/2301.05090v4#S3.SS2)
+**G0-2 包含定理与规范化代表**。依赖 G0-1。对有效 $`X`$ 和 $`F\in\{G_4,G_5^\flat,G_5,G_6,G_{10}^\sharp,G_{10}^{\sharp\sharp}\}`$，输入 $`E_F(X)\le E_F(T)`$，输出存在有效的 $`\xi\in\Omega`$ 且 $`X\simeq\widehat\xi`$。用阈值 $`4/\sqrt5`$ 建立远距离图，五个顶点的度数和为偶数，故存在偶数度顶点。把该点转到北极，选范数最大的平面点置于正横轴，反射并依高度重编号。设 $`u=4-r^2`$。处理 $`G_5^\flat`$ 时对每对统一加 $`30`$，以 $`u^5-25u+30\ge0`$ 支持部分和比较。在 $`u\le6/5`$ 直接估计，在 $`u\ge6/5`$ 使用 $`u^5`$ 在 $`3/2`$ 处的切线。验收用有理运算在范数 $`3/2`$ 与 $`2`$ 处分别代入北极项的 $`u=36/13,16/5`$，证明前者的两项和、后者的一项已严格超过相应三角双锥总能量。输出保留 $`p_{01}>0`$、非首点范数 $`<3/2`$ 和偶型阈值的等号。G0-4 使用包含定理。G6 的盒测试依赖 G0-1 的区域定义。[v4 §3.2](https://arxiv.org/html/2301.05090v4#S3.SS2)
 
-**G0-3 正 Riesz 势的极小值存在性**。依赖 G0-1。对每个 $s>0$ 输出 $\exists X,\ \operatorname{Min}_s(X)$。在 $(S^2)^5$ 上设 $M=E_s(T)>0$，限制到对距至少 $M^{-1/s}$ 的闭子集。$T$ 在子集内，其外的任意有效构型有至少一项能量严格超过 $M$。连续能量在这个非空紧致集达到极小。验收同时验证子集内的互异性、全体构型的比较，以及 $s>0$ 的使用位置。该包负责存在性，G4 提供极小点分类所需比较。
+**G0-3 正 Riesz 势的极小值存在性**。依赖 G0-1。对每个 $`s>0`$ 输出 $`\exists X,\ \mathrm{Min}_s(X)`$。在 $`(S^2)^5`$ 上设 $`M=E_s(T)>0`$，限制到对距至少 $`M^{-1/s}`$ 的闭子集。$`T`$ 在子集内，其外的任意有效构型有至少一项能量严格超过 $`M`$。连续能量在这个非空紧致集达到极小。验收同时验证子集内的互异性、全体构型的比较，以及 $`s>0`$ 的使用位置。该包负责存在性，G4 提供极小点分类所需比较。
 
-**G0-4 主定理组装**。依赖 G0-1、G0-2、G0-3、G1-4、G1-10、G2-5、G3-5、G4-2、G4-6、G4-9、G6-5。G4-4 的低段比较经 G4-6 与 G4-9 进入组装。先由局部与区域排除得到 Corollary 3.13 所用的辅助势比较。对 $G_5$ 使用 $G_5=G_5^\flat+25G_1$，对 $G_{10}^{\sharp\sharp}$ 使用 $G_{10}^{\sharp\sharp}=G_{10}^{\sharp}+15G_5+34G_2$ 以及 $\Upsilon$ 内的专门比较。对没有 $\Omega$ 代表的构型，逐势对 G0-2 取逆否，接入 $s\in(0,13]$ 和 $s\in[13,s_+]$ 的插值结论。
+**G0-4 主定理组装**。依赖 G0-1、G0-2、G0-3、G1-4、G1-10、G2-5、G3-5、G4-2、G4-6、G4-9、G6-5。G4-4 的低段比较经 G4-6 与 G4-9 进入组装。先由局部与区域排除得到 Corollary 3.13 所用的辅助势比较。对 $`G_5`$ 使用 $`G_5=G_5^\flat+25G_1`$，对 $`G_{10}^{\sharp\sharp}`$ 使用 $`G_{10}^{\sharp\sharp}=G_{10}^{\sharp}+15G_5+34G_2`$ 以及 $`\Upsilon`$ 内的专门比较。对没有 $`\Omega`$ 代表的构型，逐势对 G0-2 取逆否，接入 $`s\in(0,13]`$ 和 $`s\in[13,s_+]`$ 的插值结论。
 
-对 $s\in(0,13]$ 得三角双锥唯一极小。对 $s\in[13,s_+]$ 的全局极小构型，区域比较给出三角双锥或 $\Upsilon$ 中的代表。后者由全局极小性及 G3 的严格下降属于 $K_4$，Critical II 给出 $s>15$ 和 $\Psi_4^\sharp$ 成员资格，Critical I 进一步归到 $\Psi_8^\sharp$。借 G0-3 的存在性与 G4 对角线上的最小值符号，逐段判定全局极小类。临界点两候选取同值，且 G0-1 已证明两候选相异。唯一 $s_*$ 可由严格递减的对角线最小值，或两套三段分类的相容性证明。验收交付 §1.1 的完整 Lean 声明、$s=s_+$ 的独立推论、以及固定的 Challenge。特别核对 $s=13,15,s_*,s_+$ 的覆盖、全局最优的量词与两类构型的等距关系。[v4 §§3.1–3.6](https://arxiv.org/html/2301.05090v4#S3)
+对 $`s\in(0,13]`$ 得三角双锥唯一极小。对 $`s\in[13,s_+]`$ 的全局极小构型，区域比较给出三角双锥或 $`\Upsilon`$ 中的代表。后者由全局极小性及 G3 的严格下降属于 $`K_4`$，Critical II 给出 $`s>15`$ 和 $`\Psi_4^\sharp`$ 成员资格，Critical I 进一步归到 $`\Psi_8^\sharp`$。借 G0-3 的存在性与 G4 对角线上的最小值符号，逐段判定全局极小类。临界点两候选取同值，且 G0-1 已证明两候选相异。唯一 $`s_*`$ 可由严格递减的对角线最小值，或两套三段分类的相容性证明。验收交付 §1.1 的完整 Lean 声明、$`s=s_+`$ 的独立推论、以及固定的 Challenge。特别核对 $`s=13,15,s_*,s_+`$ 的覆盖、全局最优的量词与两类构型的等距关系。[v4 §§3.1–3.6](https://arxiv.org/html/2301.05090v4#S3)
 
 ### Paper 1 · Energy Lemma／G5 几何能量估计
 
 | 2024 年 Paper 1 | v4 对应 | 采用规则 |
 | --- | --- | --- |
-| §§2.1–2.2，Lemma 2.1（E） | §8，Theorem 8.1 | 可接受盒使用 v4 的闭象限与 $3/2$ 坐标界。混合势采用非负系数，线性项基函数为 $\Gamma_1=-G_1$。下界两边使用同一势 $F$。 |
+| §§2.1–2.2，Lemma 2.1（E） | §8，Theorem 8.1 | 可接受盒使用 v4 的闭象限与 $`3/2`$ 坐标界。混合势采用非负系数，线性项基函数为 $`\Gamma_1=-G_1`$。下界两边使用同一势 $`F`$。 |
 | §§3.1–3.3，Lemmas 3.1–3.4 | §§9.1–9.3，Lemmas 9.1–9.2 | 对每个分量选同一组凸系数，沿两个方向替换每对点，再用乘积权重合成十个点对的估计。 |
-| §§4.1–4.4，Lemmas 4.1–4.6 | §§9.4–9.7，Lemmas 9.3–9.9 | v4 把几何邻近、内积上界和 Jensen 差明确分开，并单列 $k=1$ 的误差。旧稿式 (38) 的 $Q_1\cdot Q_1$ 改为 $Q_1\cdot Q_2$。E1 对任意两分量成立，允许不同指标对应同一几何盒。 |
+| §§4.1–4.4，Lemmas 4.1–4.6 | §§9.4–9.7，Lemmas 9.3–9.9 | v4 把几何邻近、内积上界和 Jensen 差明确分开，并单列 $`k=1`$ 的误差。旧稿式 (38) 的 $`Q_1\cdot Q_1`$ 改为 $`Q_1\cdot Q_2`$。E1 对任意两分量成立，允许不同指标对应同一几何盒。 |
 | §§4.5–4.7，含 Lemmas 4.7–4.8 | §§9.5–9.7 的 A1、A2、G1、G2 | 圆弧弦高、闭象限的端点最大值和 Jensen 差进入同两个证明包。矩形顶点用原文循环顺序。 |
 
 [Paper 1](https://www.math.brown.edu/reschwar/Papers/five_point1.pdf) · [v4 §8](https://arxiv.org/html/2301.05090v4#S8) · [v4 §9](https://arxiv.org/html/2301.05090v4#S9)
 
-**跨组输出。** 输入为 $3/2$-可接受的 $B=Q_0\times Q_1\times Q_2\times Q_3$、$\xi\in B$ 和势 $F=c_1\Gamma_1+\sum_{k=2}^m c_kG_k$，其中 $c_k$ 为非负整数。$Q_0$ 是 $[0,\infty)$ 中的闭线段，$Q_1,Q_2,Q_3$ 是平行坐标轴的闭正方形，各包含于 $[-3/2,3/2]^2$ 的某个闭象限，$Q_4=\{\infty\}$。G5 向 G6 交付
-$$
+**跨组输出。** 输入为 $`3/2`$-可接受的 $`B=Q_0\times Q_1\times Q_2\times Q_3`$、$`\xi\in B`$ 和势 $`F=c_1\Gamma_1+\sum_{k=2}^m c_kG_k`$，其中 $`c_k`$ 为非负整数。$`Q_0`$ 是 $`[0,\infty)`$ 中的闭线段，$`Q_1,Q_2,Q_3`$ 是平行坐标轴的闭正方形，各包含于 $`[-3/2,3/2]^2`$ 的某个闭象限，$`Q_4=\{\infty\}`$。G5 向 G6 交付
+
+```math
 \min_{v\in v(B)}E_F(v)-\mathrm{ERR}_F(B)\le E_F(\xi).
-$$
+```
+
 这里左侧的顶点集是分量顶点集的有限乘积。每个顶点使用同一球极能量，误差按有向点对汇总。这是 Theorem 8.1 供计算使用的逐点形式。
 
-**G5-1 球面片到顶点凸包的距离**。依赖 G0-1。令 $Q^\bullet=\operatorname{conv}(\Sigma^{-1}(v(Q)))$。对任意 $z\in Q$ 给出 $z^\bullet\in Q^\bullet$ 且 $\|\widehat z-z^\bullet\|\le\delta(Q)$。北极分量取 $\delta=0$，线段用 $\chi(2,d)$，正方形用 $\max(\chi(1,d_1),\chi(1,d_3))+\max(\chi(1,d_2),\chi(1,d_4))$，$d_j$ 为循环相邻球面顶点的弦长，$\chi(D,d)=d^2/(4D)+d^4/(4D^3)$。证明轴平行截线的球面像在相应短弧上，圆直径可下界为 $4/\sqrt{13}>1$，弦长由该方向的两条边控制，水平和竖直两步误差用三角不等式合并。此项输出点态近似与相应的 $\delta$。
+**G5-1 球面片到顶点凸包的距离**。依赖 G0-1。令 $`Q^\bullet=\mathrm{conv}(\Sigma^{-1}(v(Q)))`$。对任意 $`z\in Q`$ 给出 $`z^\bullet\in Q^\bullet`$ 且 $`\|\widehat z-z^\bullet\|\le\delta(Q)`$。北极分量取 $`\delta=0`$，线段用 $`\chi(2,d)`$，正方形用 $`\max(\chi(1,d_1),\chi(1,d_3))+\max(\chi(1,d_2),\chi(1,d_4))`$，$`d_j`$ 为循环相邻球面顶点的弦长，$`\chi(D,d)=d^2/(4D)+d^4/(4D^3)`$。证明轴平行截线的球面像在相应短弧上，圆直径可下界为 $`4/\sqrt{13}>1`$，弦长由该方向的两条边控制，水平和竖直两步误差用三角不等式合并。此项输出点态近似与相应的 $`\delta`$。
 
-**G5-4 凸包直径与点对内积上界**。以凸包近似和误差为输入。令 $d_\bullet(Q)^2$ 为球面顶点间最大弦长平方，证明凸包直径平方等于该值。对连接 $\widehat z_i$ 和 $z_i^\bullet$ 的线段上任取两点 $\gamma_1,\gamma_2$，有
-$$
+**G5-4 凸包直径与点对内积上界**。以凸包近似和误差为输入。令 $`d_\bullet(Q)^2`$ 为球面顶点间最大弦长平方，证明凸包直径平方等于该值。对连接 $`\widehat z_i`$ 和 $`z_i^\bullet`$ 的线段上任取两点 $`\gamma_1,\gamma_2`$，有
+
+```math
 \langle\gamma_1,\gamma_2\rangle\le
 D(Q_1,Q_2):=\max_{a,b}\langle\widehat q_{1,a},\widehat q_{2,b}\rangle+
 \tau(\delta_1+\delta_2+\delta_1\delta_2),
-$$
-其中有北极分量时 $\tau=0$，其余取 $1$。$\tau=0$ 用 $1-2/(1+\|p\|^2)$ 对半径平方的单调性和闭象限的顶点最大值。验收覆盖北极、线段和正方形，闭象限可接触坐标轴，短弧证明包含端点和零长度分量。输出 $\delta$、$d_\bullet^2$ 与 $D$ 的有理坐标表达式，供 G6 核对计算实现。[v4 §§8.2、9.5–9.6](https://arxiv.org/html/2301.05090v4#S9.SS6)
+```
 
-**G5-2 共同凸权重与单向能量误差**。依赖 G5-1、G5-4。为每个 $z$ 选一组非负、和为 $1$ 的 $\lambda_a(z)$，使 $z^\bullet=\sum_a\lambda_a(z)\widehat q_a$。权重仅由分量与点决定，相同权重用于所有势和伙伴分量。令 $T_{12}=2+2D(Q_1,Q_2)$，则替换第一个点时
-$$
+其中有北极分量时 $`\tau=0`$，其余取 $`1`$。$`\tau=0`$ 用 $`1-2/(1+\|p\|^2)`$ 对半径平方的单调性和闭象限的顶点最大值。验收覆盖北极、线段和正方形，闭象限可接触坐标轴，短弧证明包含端点和零长度分量。输出 $`\delta`$、$`d_\bullet^2`$ 与 $`D`$ 的有理坐标表达式，供 G6 核对计算实现。[v4 §§8.2、9.5–9.6](https://arxiv.org/html/2301.05090v4#S9.SS6)
+
+**G5-2 共同凸权重与单向能量误差**。依赖 G5-1、G5-4。为每个 $`z`$ 选一组非负、和为 $`1`$ 的 $`\lambda_a(z)`$，使 $`z^\bullet=\sum_a\lambda_a(z)\widehat q_a`$。权重仅由分量与点决定，相同权重用于所有势和伙伴分量。令 $`T_{12}=2+2D(Q_1,Q_2)`$，则替换第一个点时
+
+```math
 \sum_a\lambda_a(z_1)F(\|\widehat q_{1,a}-\widehat z_2\|)-F(\|\widehat z_1-\widehat z_2\|)\le\epsilon_k(Q_1,Q_2).
-$$
-其中 $F=G_k,\ k\ge2$ 时
-$\epsilon_k=\frac12 k(k-1)T_{12}^{k-2}d_\bullet(Q_1)^2+2kT_{12}^{k-1}\delta(Q_1)$，$F=\Gamma_1$ 时 $\epsilon_1=2\delta(Q_1)$。Jensen 差用原文 A1，或用 $0\le x_i\le T_{12}$、带权方差 $\operatorname{Var}(x)\le(\max x_i-\min x_i)^2/4$ 和 Taylor 二阶界直接得到同一常数。沿 $\widehat z_1$ 到 $z_1^\bullet$ 用导数上界控制第二项，$\Gamma_1$ 由仿射性处理。验收核对 $T_{12}\ge0$、$k=2$ 的零指数、北极先行时误差为零，以及不同指标的分量几何重合时的有效性。[v4 §§9.4–9.7](https://arxiv.org/html/2301.05090v4#S9.SS4)
+```
 
-**G5-3 盒的能量下界**。依赖 G5-1 的凸权重与 G5-2 的单向估计。对每对 $i<j$ 连续应用两次单向估计，得到误差 $\epsilon_k(Q_i,Q_j)+\epsilon_k(Q_j,Q_i)$。用各分量权重的乘积把所有点对提升到同一顶点能量的凸平均。对混合势先用同一平均合并各基函数的估计，再用最小顶点能量下界该平均。采用
-$$
+其中 $`F=G_k,\ k\ge2`$ 时
+$`\epsilon_k=\frac12 k(k-1)T_{12}^{k-2}d_\bullet(Q_1)^2+2kT_{12}^{k-1}\delta(Q_1)`$，$`F=\Gamma_1`$ 时 $`\epsilon_1=2\delta(Q_1)`$。Jensen 差用原文 A1，或用 $`0\le x_i\le T_{12}`$、带权方差 $`\mathrm{Var}(x)\le(\max x_i-\min x_i)^2/4`$ 和 Taylor 二阶界直接得到同一常数。沿 $`\widehat z_1`$ 到 $`z_1^\bullet`$ 用导数上界控制第二项，$`\Gamma_1`$ 由仿射性处理。验收核对 $`T_{12}\ge0`$、$`k=2`$ 的零指数、北极先行时误差为零，以及不同指标的分量几何重合时的有效性。[v4 §§9.4–9.7](https://arxiv.org/html/2301.05090v4#S9.SS4)
+
+**G5-3 盒的能量下界**。依赖 G5-1 的凸权重与 G5-2 的单向估计。对每对 $`i<j`$ 连续应用两次单向估计，得到误差 $`\epsilon_k(Q_i,Q_j)+\epsilon_k(Q_j,Q_i)`$。用各分量权重的乘积把所有点对提升到同一顶点能量的凸平均。对混合势先用同一平均合并各基函数的估计，再用最小顶点能量下界该平均。采用
+
+```math
 \mathrm{ERR}_F(B)=\sum_{k=1}^m c_k\sum_{i=0}^3
 \sum_{j\in\{0,1,2,3,4\}\setminus\{i\}}\epsilon_k(Q_i,Q_j).
-$$
-验收用 G6 调用的一个盒实例检查十个点对、两种方向、$\Gamma_1$ 的符号，以及 $Q_4$ 作为伙伴参与求和的项。交付 Theorem 8.1 的逐点下界和紧致盒最小值版的等价接法。选定的有理实现由 G6 结合外舍入规则接到同一公式。Lean 接口为 `Contracts.EnergyBlockLowerBound`，聚合定理从两项依赖直接推出。 [聚合证明](../FivePointEnergy/TaskStatements/G5Aggregation.lean) [v4 Theorem 8.1、Lemma 9.2](https://arxiv.org/html/2301.05090v4#S8.SS2)
+```
+
+验收用 G6 调用的一个盒实例检查十个点对、两种方向、$`\Gamma_1`$ 的符号，以及 $`Q_4`$ 作为伙伴参与求和的项。交付 Theorem 8.1 的逐点下界和紧致盒最小值版的等价接法。选定的有理实现由 G6 结合外舍入规则接到同一公式。Lean 接口为 `Contracts.EnergyBlockLowerBound`，聚合定理从两项依赖直接推出。 [聚合证明](../FivePointEnergy/TaskStatements/G5Aggregation.lean) [v4 Theorem 8.1、Lemma 9.2](https://arxiv.org/html/2301.05090v4#S8.SS2)
 
 ### Paper 2 · Big Calculation／G6 七维区域排除
 
@@ -151,129 +161,147 @@ $$
 
 | 2024 Paper 2 | v4 | 形式化交付 |
 | --- | --- | --- |
-| §1.2 的坐标与区域，定理 1.2，§2 | §2.1–2.5、§3.2 定理 3.2 | G0-1 定义区域，G0-2 证明包含定理。旧稿对 $G_5^\flat$ 的包含定理采用 $\Omega^\flat$。v4 采用统一的 $\Omega$，将 $G_5$ 与 $G_{10}^{\sharp\sharp}$ 纳入其中。采用 §2.3 的 $p_{01}\in(0,2]$ 与 $p_{02}=0$，对后三点使用严格范数界 $\|p_j\|<3/2$ |
+| §1.2 的坐标与区域，定理 1.2，§2 | §2.1–2.5、§3.2 定理 3.2 | G0-1 定义区域，G0-2 证明包含定理。旧稿对 $`G_5^\flat`$ 的包含定理采用 $`\Omega^\flat`$。v4 采用统一的 $`\Omega`$，将 $`G_5`$ 与 $`G_{10}^{\sharp\sharp}`$ 纳入其中。采用 §2.3 的 $`p_{01}\in(0,2]`$ 与 $`p_{02}=0`$，对后三点使用严格范数界 $`\lVert p_j\rVert <3/2`$ |
 | §1.2 定理 1.3、推论 1.4 | §3.6 定理 3.12、推论 3.13 | G6 交付各计算域的逐点严格能量比较，G0-4 汇合 G2 局部结论，得到相应区域上的极小性 |
-| §3.1–3.2 引理 3.1（E） | §8.1–8.2 定理 8.1、§9 | 调用 G5-3 的能量下界。v4 用 $\Gamma_1=-G_1$ 与 $G_k$, $k\geq2$ 的非负系数组合，并对 $k=1$ 单列误差公式 |
-| §4.1–4.2 | §10.1–10.3 | 2024 年的内部区域排除改为 v4 的整盒排除，分开 $2$-可接受盒与 $3/2$-可接受盒。通过 $\Upsilon^*$ 处理计算域边界 |
-| §4.3–4.4 | §10.4–10.5 | 沿用外部浮点搜索和向外舍入的区间核对。v4 给出 2026 年运行记录并增列两次 $G_3$ 计算，服务负指数阶段 |
+| §3.1–3.2 引理 3.1（E） | §8.1–8.2 定理 8.1、§9 | 调用 G5-3 的能量下界。v4 用 $`\Gamma_1=-G_1`$ 与 $`G_k`$, $`k\geq2`$ 的非负系数组合，并对 $`k=1`$ 单列误差公式 |
+| §4.1–4.2 | §10.1–10.3 | 2024 年的内部区域排除改为 v4 的整盒排除，分开 $`2`$-可接受盒与 $`3/2`$-可接受盒。通过 $`\Upsilon^*`$ 处理计算域边界 |
+| §4.3–4.4 | §10.4–10.5 | 沿用外部浮点搜索和向外舍入的区间核对。v4 给出 2026 年运行记录并增列两次 $`G_3`$ 计算，服务负指数阶段 |
 
-2024 年 §1.2 把 $\Omega_0$ 的边长写为 $2^{-17}$，其 §4.1 第一坐标的有理测试盒使用半宽 $2^{-17}$。有理测试盒的包含关系按 v4 核证，采用边长 $2^{-16}$ 的 $\Omega_0$ 与公式 (156)–(157) 的 $\Omega_{00}$。 [2024 Paper 2](https://www.math.brown.edu/reschwar/Papers/five_point2.pdf) [v4 正文](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
+2024 年 §1.2 把 $`\Omega_0`$ 的边长写为 $`2^{-17}`$，其 §4.1 第一坐标的有理测试盒使用半宽 $`2^{-17}`$。有理测试盒的包含关系按 v4 核证，采用边长 $`2^{-16}`$ 的 $`\Omega_0`$ 与公式 (156)–(157) 的 $`\Omega_{00}`$。 [2024 Paper 2](https://www.math.brown.edu/reschwar/Papers/five_point2.pdf) [v4 正文](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
 #### 公共输入与输出
 
-G0-1 提供七维坐标 $\xi$、规范化区域 $\Omega$、局部立方体 $\Omega_0$、特殊区域 $\Upsilon$ 和 TBP 中心 $\xi_0$。G5-3 提供 `Contracts.EnergyBlockLowerBound`。对于 $3/2$-可接受盒 $B$ 及其中任意 $\xi$，该下界将 $E_F(\xi)$ 连接到顶点最小能量减去 $\mathrm{ERR}_F(B)$。G6 的纯计算输入是二进有理坐标与势 $F$。顶点能量和误差公式使用有理运算及整数幂。G0-2 的包含定理由 G0-4 在球面构型的组装中调用。
+G0-1 提供七维坐标 $`\xi`$、规范化区域 $`\Omega`$、局部立方体 $`\Omega_0`$、特殊区域 $`\Upsilon`$ 和 TBP 中心 $`\xi_0`$。G5-3 提供 `Contracts.EnergyBlockLowerBound`。对于 $`3/2`$-可接受盒 $`B`$ 及其中任意 $`\xi`$，该下界将 $`E_F(\xi)`$ 连接到顶点最小能量减去 $`\mathrm{ERR}_F(B)`$。G6 的纯计算输入是二进有理坐标与势 $`F`$。顶点能量和误差公式使用有理运算及整数幂。G0-2 的包含定理由 G0-4 在球面构型的组装中调用。
 
-`FullDomainComparison` 对相应势 $F$ 和目标域 $D_F$ 要求逐点严格比较。
-$$
+`FullDomainComparison` 对相应势 $`F`$ 和目标域 $`D_F`$ 要求逐点严格比较。
+
+```math
 \forall \xi\in D_F,\qquad E_F(\xi_0)<E_F(\xi).
-$$
+```
+
 定理 3.12 第 1、2 项使用“唯一极小点”的措辞。形式化公开声明采用 §10.3 的严格比较，区域上的极小性由推论 3.13 的组装给出。
 
-| 势 $F$ | 区域 $D_F$ | $E_F(\xi_0)$ |
+| 势 $`F`$ | 区域 $`D_F`$ | $`E_F(\xi_0)`$ |
 | --- | --- | ---: |
-| $G_4$ | $\Omega\setminus\Omega_0$ | $99$ |
-| $G_5^\flat=G_5-25G_1$ | $\Omega\setminus\Omega_0$ | $-180$ |
-| $G_6$ | $\Omega\setminus\Omega_0$ | $387$ |
-| $G_{10}^{\sharp}=G_{10}+13G_5+68G_2$ | $\Omega\setminus(\Omega_0\cup\Upsilon)$ | $10518$ |
-| $G_{10}^{\sharp\sharp}=G_{10}+28G_5+102G_2$ | $\Upsilon$ | $14361$ |
-| $G_3$ | $\Omega^*\setminus\Omega_0$ | $51$ |
+| $`G_4`$ | $`\Omega\setminus\Omega_0`$ | $`99`$ |
+| $`G_5^\flat=G_5-25G_1`$ | $`\Omega\setminus\Omega_0`$ | $`-180`$ |
+| $`G_6`$ | $`\Omega\setminus\Omega_0`$ | $`387`$ |
+| $`G_{10}^{\sharp}=G_{10}+13G_5+68G_2`$ | $`\Omega\setminus(\Omega_0\cup\Upsilon)`$ | $`10518`$ |
+| $`G_{10}^{\sharp\sharp}=G_{10}+28G_5+102G_2`$ | $`\Upsilon`$ | $`14361`$ |
+| $`G_3`$ | $`\Omega^*\setminus\Omega_0`$ | $`51`$ |
 
-以 $\Upsilon$ 为目标域时，用 G0-1 的坐标界证明 $\Upsilon\subseteq\Omega$ 和 $\Upsilon\cap\Omega_0=\varnothing$。前者的偶性来自四个投影点的范数均大于 $1/2$，其余条件由定义中的范数次序和坐标范围给出。后者由 $p_{01}\leq 498/512<1-2^{-17}$ 得到。 [v4 §2.3–2.5、§3.6、§10.2](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
+以 $`\Upsilon`$ 为目标域时，用 G0-1 的坐标界证明 $`\Upsilon\subseteq\Omega`$ 和 $`\Upsilon\cap\Omega_0=\varnothing`$。前者的偶性来自四个投影点的范数均大于 $`1/2`$，其余条件由定义中的范数次序和坐标范围给出。后者由 $`p_{01}\leq 498/512<1-2^{-17}`$ 得到。 [v4 §2.3–2.5、§3.6、§10.2](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
-$G_3$ 复用已定义的 `omegaStar`，其中 $p_{01}$ 的上界为 $4$。两个母根为 $[0,2]\times([-2,2]^2)^3$ 和 $[2,4]\times([-2,2]^2)^3$，首坐标等于 $2$ 的点属于两根。六种势共用能量叶和闭覆盖的证明。前五项汇入 `Contracts.Calculation`，用于正指数相变。 [扩展区域](../FivePointEnergy/Geometry/ExtendedRegion.lean) · [G6 Lean 题面](../FivePointEnergy/TaskStatements/G6.lean) · [任务编号、依赖与交付](../TASKS.md#工作包) · [G6 执行说明](../执行说明/G6.md)
+$`G_3`$ 复用已定义的 `omegaStar`，其中 $`p_{01}`$ 的上界为 $`4`$。两个母根为 $`[0,2]\times([-2,2]^2)^3`$ 和 $`[2,4]\times([-2,2]^2)^3`$，首坐标等于 $`2`$ 的点属于两根。六种势共用能量叶和闭覆盖的证明。前五项汇入 `Contracts.Calculation`，用于正指数相变。 [扩展区域](../FivePointEnergy/Geometry/ExtendedRegion.lean) · [G6 Lean 题面](../FivePointEnergy/TaskStatements/G6.lean) · [任务编号、依赖与交付](../TASKS.md#工作包) · [G6 执行说明](../执行说明/G6.md)
 
 #### 区域检测与计算证书
 
-**有理子盒。** 设 $u=1/\sqrt3$，$I_0=[-2^{-17},2^{-17}]$，$I_1=[1-2^{-17},1+2^{-17}]$，$J=2^{-30}[619916940,619933323]$。检查
-$$
+**有理子盒。** 设 $`u=1/\sqrt3`$，$`I_0=[-2^{-17},2^{-17}]`$`，`$`I_1=[1-2^{-17},1+2^{-17}]`$`，`$`J=2^{-30}[619916940,619933323]`$。检查
+
+```math
 \Omega_{00}=(I_1\times\{0\})\times(I_0\times(-J))
              \times((-I_1)\times I_0)\times(I_0\times J)
              \subseteq \Omega_0 .
-$$
+```
+
 关键有理界为
-$$
+
+```math
 \frac{619925131}{2^{30}}<u<\frac{619925132}{2^{30}},
-$$
-可由正数平方的精确整数比较核证。通过比较组件端点判定整盒包含，其结论等价于逐一判断 $2\cdot4^3=128$ 个顶点。 [v4 §10.2 公式 (156)–(157)](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
+```
 
-**目标域边界。** 初始根盒为 $[0,2]\times([-2,2]^2)^3$。初步细分使线段长度及三个正方形边长至多 $1$，并保证每个正方形处于一个闭象限。范数极值由顶点实现，证书可使用平方范数比较。偶性以 $\|p_j\|\leq1/2$ 定义，C2 可按原稿在顶点严格落于阈值一侧时计数。对范数次序和纵坐标次序，整盒排除采用严格比较。对 $\|p_j\|<3/2$ 的条件，最小范数达到或超过 $3/2$ 即可排除。分别核证每条规则推出 $B\cap\Omega=\varnothing$。 [v4 §2.1、§10.1–10.4](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
+可由正数平方的精确整数比较核证。通过比较组件端点判定整盒包含，其结论等价于逐一判断 $`2\cdot4^3=128`$ 个顶点。 [v4 §10.2 公式 (156)–(157)](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
-**两个 $G_{10}$ 分支。** $\Upsilon^*$ 仅把 $\Upsilon$ 定义中的 $512p_{22}\in[0,24]$ 放宽为 $[-24,24]$，保留其他条件。用 $p_{22}\geq0$ 得到 $\Upsilon^*\cap\Omega=\Upsilon\cap\Omega$。对于 $G_{10}^\sharp$，整盒进入 $\Upsilon^*$ 的坐标矩形积可推出 $B\cap\Omega\subseteq\Upsilon$，其中范数次序由 $\Omega$ 提供。对于 $G_{10}^{\sharp\sharp}$，一个坐标组件与相应矩形不交即可推出 $B\cap\Upsilon=\varnothing$。v4 §10.2 使用 $\Upsilon^*$ 的矩形积写这个排除条件，配套 Java 的 `EliminateOutsideUpsilon.java` 对 $p_2$ 使用 $\Upsilon$ 的原区间 $[0,24]/512$。证书按所用规则核证同一集合结论。 [v4 §2.5、§10.2–10.4](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf) [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar)
+**目标域边界。** 初始根盒为 $`[0,2]\times([-2,2]^2)^3`$。初步细分使线段长度及三个正方形边长至多 $`1`$，并保证每个正方形处于一个闭象限。范数极值由顶点实现，证书可使用平方范数比较。偶性以 $`\|p_j\|\leq1/2`$ 定义，C2 可按原稿在顶点严格落于阈值一侧时计数。对范数次序和纵坐标次序，整盒排除采用严格比较。对 $`\|p_j\|<3/2`$ 的条件，最小范数达到或超过 $`3/2`$ 即可排除。分别核证每条规则推出 $`B\cap\Omega=\varnothing`$。 [v4 §2.1、§10.1–10.4](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
-**能量叶节点。** 证明通过检测的 $3/2$-可接受闭盒满足
-$$
+**两个 $`G_{10}`$ 分支。** $`\Upsilon^*`$ 仅把 $`\Upsilon`$ 定义中的 $`512p_{22}\in[0,24]`$ 放宽为 $`[-24,24]`$，保留其他条件。用 $`p_{22}\geq0`$ 得到 $`\Upsilon^*\cap\Omega=\Upsilon\cap\Omega`$。对于 $`G_{10}^\sharp`$，整盒进入 $`\Upsilon^*`$ 的坐标矩形积可推出 $`B\cap\Omega\subseteq\Upsilon`$，其中范数次序由 $`\Omega`$ 提供。对于 $`G_{10}^{\sharp\sharp}`$，一个坐标组件与相应矩形不交即可推出 $`B\cap\Upsilon=\varnothing`$。v4 §10.2 使用 $`\Upsilon^*`$ 的矩形积写这个排除条件，配套 Java 的 `EliminateOutsideUpsilon.java` 对 $`p_2`$ 使用 $`\Upsilon`$ 的原区间 $`[0,24]/512`$。证书按所用规则核证同一集合结论。 [v4 §2.5、§10.2–10.4](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf) [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar)
+
+**能量叶节点。** 证明通过检测的 $`3/2`$-可接受闭盒满足
+
+```math
 \min_{v\in v(B)}E_F(v)-\mathrm{ERR}_F(B)\ \geq\ E_F(\xi_0)+2^{-50}.
-$$
+```
+
 使用 G5 给出的误差常数、势指数和系数，以及相同的顶点公式。证书允许外部程序提供分盒方向、精度与叶节点理由，Lean 重算每个实际采用的严格性依据。分片结果证明目标域与分片根盒交集上的比较，汇总定理通过覆盖根盒提升到整个目标域。闭子盒在分割面有重叠，覆盖证明保留这些点。 [v4 §8.2、§10.2–10.3](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
 #### 候选生成与验收顺序
 
 v4 程序位于 `TBP/6BigCalculation/Main`。可对照 `Block.java` 和 `Proof.java` 提取分盒及遍历，按 `EnergyPresets.java` 核对势系数。`ProofGrading.java` 分派区域测试和能量检测。`EliminateInsideOmega0.java`、`EliminateOutsideOmega.java` 及两个 `Upsilon` 检测实现整盒过滤。`EliminateEnergyInterval.java` 按顶点计算能量并核对误差，`IntervalSphericalMeasures.java` 实现几何量的区间求值。原程序的浮点分支适合生成候选，最终比较由通过正确性定理的 Lean 检查器给出。2024 配套 `TBP2.tar` 的 `2Code/Main` 与 `2Code/Simple` 可用于了解旧版结构。 [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar) [2024 Paper 2 配套代码](https://www.math.brown.edu/reschwar/Java/TBP2.tar)
 
-v4 §10.5 记录正指数阶段约 $3.19$ 亿个分区终叶，其中 $G_{10}^{\sharp}$ 约 $1.94$ 亿个。作者记录该分支运行 $19$ 小时 $45$ 分 $10$ 秒。 [v4 §10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) · [样本核验](../G6样本核验.md) · [分级基准](../G6分级基准.md)
+v4 §10.5 记录正指数阶段约 $`3.19`$ 亿个分区终叶，其中 $`G_{10}^{\sharp}`$ 约 $`1.94`$ 亿个。作者记录该分支运行 $`19`$ 小时 $`45`$ 分 $`10`$ 秒。 [v4 §10.5](https://arxiv.org/html/2301.05090v4#S10.SS5) · [样本核验](../G6样本核验.md) · [分级基准](../G6分级基准.md)
 
 ### Paper 3 · Local Analysis／G2 局部凸性
 
 #### 原稿与定理对应
 
-2024 年分册第 1.2 节引入消去 $p_{02}$ 的七维坐标，并报告逐势核算三角双锥处梯度。v4 §2.4、§3.3 与 §5 使用同一坐标顺序，采用边长 $2^{-16}$ 的立方体。2024 年分册采用边长 $2^{-17}$。靠近中心的计算证书和导数界都按 v4 的半边长 $2^{-17}$ 生成。 [2024 Paper 3](https://www.math.brown.edu/reschwar/Papers/five_point3.pdf) [v4 正文](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
+2024 年分册第 1.2 节引入消去 $`p_{02}`$ 的七维坐标，并报告逐势核算三角双锥处梯度。v4 §2.4、§3.3 与 §5 使用同一坐标顺序，采用边长 $`2^{-16}`$ 的立方体。2024 年分册采用边长 $`2^{-17}`$。靠近中心的计算证书和导数界都按 v4 的半边长 $`2^{-17}`$ 生成。 [2024 Paper 3](https://www.math.brown.edu/reschwar/Papers/five_point3.pdf) [v4 正文](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
 | 2024 Paper 3 | v4 | 形式化交付 |
 | --- | --- | --- |
 | §1.2 定理 1.2、推论 1.3 | §3.3 定理 3.4、推论 3.5，§5 定理 5.1 | 四种势的 Hessian 正定，六种势在中心的严格极小性 |
-| §2.1 引理 2.1、§2.2 公式 (13)–(16) | §5.2 引理 5.2、§5.3 公式 (49)–(54) | 谱界和三阶偏导推出正定性。旧系数 $2^{12}$ 更新为 $2200$。矩阵估计使用算子范数受 Frobenius 范数控制的不等式 |
-| §2.1 引理 2.2、§2.3 引理 2.3–2.6 | §5.2 引理 5.3、§5.4 引理 5.4–5.7 | 中心 Hessian 下界 $39$。中心高阶偏导与七阶余项按扩大后的立方体重新验算 |
+| §2.1 引理 2.1、§2.2 公式 (13)–(16) | §5.2 引理 5.2、§5.3 公式 (49)–(54) | 谱界和三阶偏导推出正定性。旧系数 $`2^{12}`$ 更新为 $`2200`$。矩阵估计使用算子范数受 Frobenius 范数控制的不等式 |
+| §2.1 引理 2.2、§2.3 引理 2.3–2.6 | §5.2 引理 5.3、§5.4 引理 5.4–5.7 | 中心 Hessian 下界 $`39`$。中心高阶偏导与七阶余项按扩大后的立方体重新验算 |
 | §2.4 公式 (20)–(28) | §5.5 公式 (58)–(66) | 成对距离的有理式、全空间单项式界、七阶偏导证书 |
 
 #### 公共输入与输出
 
 G0-1 提供球极投影、势函数、能量及中心坐标。给定
-$$
+
+```math
 \xi=(x_1,\ldots,x_7),\qquad
 (p_0,p_1,p_2,p_3)=((x_1,0),(x_2,x_3),(x_4,x_5),(x_6,x_7)),
-$$
-取各 $\widehat p_i=\Sigma^{-1}(p_i)$ 和 $\widehat p_4=(0,0,1)$。记 $E_F(\xi)$ 为这五个球面点的 $F$ 能量，$H_F(\xi)$ 为其 $7\times7$ Hessian。局部立方体为
-$$
+```
+
+取各 $`\widehat p_i=\Sigma^{-1}(p_i)`$ 和 $`\widehat p_4=(0,0,1)`$。记 $`E_F(\xi)`$ 为这五个球面点的 $`F`$ 能量，$`H_F(\xi)`$ 为其 $`7\times7`$ Hessian。局部立方体为
+
+```math
 \xi_0=(1,0,-1/\sqrt3,-1,0,0,1/\sqrt3),\qquad
 \Omega_0=\{\xi:\ \forall i,\ |x_i-(\xi_0)_i|\leq 2^{-17}\}.
-$$
-G2 在完整的凸立方体 $\Omega_0$ 上证明局部结果。G6 在计算中使用有理子盒 $\Omega_{00}\subseteq\Omega_0$，G0 在组装时使用 $\Omega_0$ 与其他区域的并集。
+```
 
-- **`tbpStationary`** 对 $F\in\{G_4,G_6,G_5^\flat,G_{10}^{\sharp}\}$，有 $\nabla E_F(\xi_0)=0$。
-- **`localHessianPosDef`** 对同一组势、任意 $\xi\in\Omega_0$ 和 $v\in\mathbb R^7\setminus\{0\}$，有 $v^{\mathsf T}H_F(\xi)v>0$。计算对 $G_{10}^{\sharp}$ 使用 $2^{-5}G_{10}^{\sharp}$，由正比例恢复声明中的原势。
-- **`localHybridStrict`** 对 $F\in\{G_4,G_5^\flat,G_5,G_6,G_{10}^{\sharp},G_{10}^{\sharp\sharp}\}$ 和 $\xi\in\Omega_0\setminus\{\xi_0\}$，有 $E_F(\xi_0)<E_F(\xi)$。其中两个混合势的推导使用 $G_5=G_5^\flat+25G_1$ 和 $G_{10}^{\sharp\sharp}=G_{10}^{\sharp}+15G_5+34G_2$。所需 $G_1$ 和 $G_2$ 结论为 TBP 能量的非严格下界。正式组装通过 G0 的重心恒等式和 G1 的 Tumanov 定理提供这两个输入。
+G2 在完整的凸立方体 $`\Omega_0`$ 上证明局部结果。G6 在计算中使用有理子盒 $`\Omega_{00}\subseteq\Omega_0`$，G0 在组装时使用 $`\Omega_0`$ 与其他区域的并集。
+
+- **`tbpStationary`** 对 $`F\in\{G_4,G_6,G_5^\flat,G_{10}^{\sharp}\}`$，有 $`\nabla E_F(\xi_0)=0`$。
+- **`localHessianPosDef`** 对同一组势、任意 $`\xi\in\Omega_0`$ 和 $`v\in\mathbb R^7\setminus\{0\}`$，有 $`v^{\mathsf T}H_F(\xi)v>0`$。计算对 $`G_{10}^{\sharp}`$ 使用 $`2^{-5}G_{10}^{\sharp}`$，由正比例恢复声明中的原势。
+- **`localHybridStrict`** 对 $`F\in\{G_4,G_5^\flat,G_5,G_6,G_{10}^{\sharp},G_{10}^{\sharp\sharp}\}`$ 和 $`\xi\in\Omega_0\setminus\{\xi_0\}`$，有 $`E_F(\xi_0)<E_F(\xi)`$。其中两个混合势的推导使用 $`G_5=G_5^\flat+25G_1`$ 和 $`G_{10}^{\sharp\sharp}=G_{10}^{\sharp}+15G_5+34G_2`$。所需 $`G_1`$ 和 $`G_2`$ 结论为 TBP 能量的非严格下界。正式组装通过 G0 的重心恒等式和 G1 的 Tumanov 定理提供这两个输入。
 
 #### 证明任务
 
 | 编号 | 任务及验收结果 | 前置条件 |
 | --- | --- | --- |
 | G2-1 | 证明 v4 公式 (62)–(63) 的点对有理式及其光滑性。实现 `tbpStationary`，对四种势核证七个一阶偏导为零 | G0-1 的坐标、能量和势 |
-| G2-2 | 取得中心 Hessian 的精确矩阵并证明 $H_F(\xi_0)-39I$ 正定，交付 `centerHessianLowerBound` | G2-1 |
-| G2-3 | 对各势和全部总阶数为 $3,4,5,6$ 的偏导，在中心精确求值、取绝对值并核证引理 5.5，交付 `centerDerivativeBounds` | G2-1 |
+| G2-2 | 取得中心 Hessian 的精确矩阵并证明 $`H_F(\xi_0)-39I`$ 正定，交付 `centerHessianLowerBound` | G2-1 |
+| G2-3 | 对各势和全部总阶数为 $`3,4,5,6`$ 的偏导，在中心精确求值、取绝对值并核证引理 5.5，交付 `centerDerivativeBounds` | G2-1 |
 | G2-4 | 证明四变量点对函数的偏导递推，以及按系数界推出实数上界的通用定理 | G2 题面的有理项与多重指标定义、Mathlib |
-| G2-5 | 用 Taylor 余项与 Hessian 扰动证明 `localHessianPosDef`。沿中心到任意点的线段推出 `localHybridStrict`，供 G0-4 使用 | G2-2、G2-3、G2-6。扩展到六种势时使用 $G_1,G_2$ 的非严格极小性 |
+| G2-5 | 用 Taylor 余项与 Hessian 扰动证明 `localHessianPosDef`。沿中心到任意点的线段推出 `localHybridStrict`，供 G0-4 使用 | G2-2、G2-3、G2-6。扩展到六种势时使用 $`G_1,G_2`$ 的非严格极小性 |
 | G2-6 | 核证实际势的七阶有理数据，计入北极项、混合势及点对重数，交付 `seventhDerivativeBound` | G2-4 的正确性定理 |
 
 **中心计算。** 四个点与北极的相互作用使用
-$$
+
+```math
 f(a,b)=\frac{4(a^2+b^2)}{1+a^2+b^2},
-$$
+```
+
 其余六个点对使用
-$$
+
+```math
 g(a,b,c,d)=\frac{4\{1+2ac+2bd+(a^2+b^2)(c^2+d^2)\}}
 {(1+a^2+b^2)(1+c^2+d^2)}.
-$$
-整数幂组合给出各势，分母在全空间严格为正。中心代入得到 $\mathbb Q(\sqrt3)$ 中的数值。将三个纵坐标缩放为有理坐标后，中心计算可用有理数完成。G2-2 可核证平移特征多项式的系数符号，或者对相应的有理合同矩阵应用 Sylvester 判据。两条路线共用同一份已核对的 Hessian。 [v4 §5.2、§5.4–5.5](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
+```
 
-**配套脚本的势索引。** v4 配套包的 `TBP/2LocalAnalysis/LemmaL21.m` 和 `LemmaL22.m` 按中心 Hessian 及三至六阶偏导组织计算，其末尾调用列出了 $G_5$。v4 定理所用的 $G_5^\flat$ 对应行须由 G2-2、G2-3 按 $(1,5),(-25,1)$ 系数单独出证。2024 配套包的 `3code/LemmaL21.m` 和 `LemmaL22.m` 已包含这个混合势，后者使用旧半边长 $2^{-18}$。用 Python 有理数展开在 v4 中心独立重算，$G_5^\flat$ 的平移 Hessian 经合同变换后七个顺序主子式严格为正。三阶偏导绝对值最大值约 $4676.54$，四至六阶的加权界约为 $1.10310,\ 0.00024510,\ 4.42\times10^{-8}$。这些数值可作为 Lean 证书的核对样本。 [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar) [2024 Paper 3 配套代码](https://www.math.brown.edu/reschwar/Java/TBP3.tar)
+整数幂组合给出各势，分母在全空间严格为正。中心代入得到 $`\mathbb Q(\sqrt3)`$ 中的数值。将三个纵坐标缩放为有理坐标后，中心计算可用有理数完成。G2-2 可核证平移特征多项式的系数符号，或者对相应的有理合同矩阵应用 Sylvester 判据。两条路线共用同一份已核对的 Hessian。 [v4 §5.2、§5.4–5.5](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
-**七阶偏导与扰动。** G2-4 交付通用递推和单项式上界，G2-6 按 `LemmaL23.m` 核证 $g^k$ 的四变量七阶混合偏导，排序去重后共有 $\binom{10}{3}=120$ 项，势指数为 $1,2,3,4,5,6,10$。对形如 $C a^\alpha b^\beta c^\gamma d^\delta/((1+a^2+b^2)^u(1+c^2+d^2)^v)$ 的项，验证两组分子次数受 $2u,2v$ 控制，并取上界 $|C|\,2^{-\min(\alpha,\beta)-\min(\gamma,\delta)}$。对同一变量至少求导一次后，十个点对项至多保留四项。含北极的项可由另一点球极坐标趋于无穷的有理式极限转移七阶界。核证引理 5.6 时使用全量偏导枚举。脚本的 `PrintQuickTaylor` 输出供探索最大值位置使用。 [v4 §5.5](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf) [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar)
+**配套脚本的势索引。** v4 配套包的 `TBP/2LocalAnalysis/LemmaL21.m` 和 `LemmaL22.m` 按中心 Hessian 及三至六阶偏导组织计算，其末尾调用列出了 $`G_5`$。v4 定理所用的 $`G_5^\flat`$ 对应行须由 G2-2、G2-3 按 $`(1,5),(-25,1)`$ 系数单独出证。2024 配套包的 `3code/LemmaL21.m` 和 `LemmaL22.m` 已包含这个混合势，后者使用旧半边长 $`2^{-18}`$。用 Python 有理数展开在 v4 中心独立重算，$`G_5^\flat`$ 的平移 Hessian 经合同变换后七个顺序主子式严格为正。三阶偏导绝对值最大值约 $`4676.54`$，四至六阶的加权界约为 $`1.10310,\ 0.00024510,\ 4.42\times10^{-8}`$。这些数值可作为 Lean 证书的核对样本。 [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar) [2024 Paper 3 配套代码](https://www.math.brown.edu/reschwar/Java/TBP3.tar)
 
-设 $\mu_n$ 为中心的 $n$ 阶偏导绝对值上界，$M_n$ 为 $\Omega_0$ 内的上界，令 $a=7\cdot2^{-17}$。G2-3 核证 $\mu_3<45893$ 与 $a^j\mu_{j+3}/j!<75$（$j=1,2,3$），G2-6 核证 $a^4M_7/4!<37664$。把三阶偏导限制到 $\xi_0+t(\xi-\xi_0)$ 上应用 Taylor 定理，得到 $M_3<45893+3\cdot75+37664=83782$。对每个 Hessian 元素应用同一线段上的平均值定理，得到
-$$
+**七阶偏导与扰动。** G2-4 交付通用递推和单项式上界，G2-6 按 `LemmaL23.m` 核证 $`g^k`$ 的四变量七阶混合偏导，排序去重后共有 $`\binom{10}{3}=120`$ 项，势指数为 $`1,2,3,4,5,6,10`$。对形如 $`C a^\alpha b^\beta c^\gamma d^\delta/((1+a^2+b^2)^u(1+c^2+d^2)^v)`$ 的项，验证两组分子次数受 $`2u,2v`$ 控制，并取上界 $`|C|\,2^{-\min(\alpha,\beta)-\min(\gamma,\delta)}`$。对同一变量至少求导一次后，十个点对项至多保留四项。含北极的项可由另一点球极坐标趋于无穷的有理式极限转移七阶界。核证引理 5.6 时使用全量偏导枚举。脚本的 `PrintQuickTaylor` 输出供探索最大值位置使用。 [v4 §5.5](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf) [v4 配套代码](https://www.math.brown.edu/reschwar/Papers/TBP.tar)
+
+设 $`\mu_n`$ 为中心的 $`n`$ 阶偏导绝对值上界，$`M_n`$ 为 $`\Omega_0`$ 内的上界，令 $`a=7\cdot2^{-17}`$。G2-3 核证 $`\mu_3<45893`$ 与 $`a^j\mu_{j+3}/j!<75`$（$`j=1,2,3`$），G2-6 核证 $`a^4M_7/4!<37664`$。把三阶偏导限制到 $`\xi_0+t(\xi-\xi_0)`$ 上应用 Taylor 定理，得到 $`M_3<45893+3\cdot75+37664=83782`$。对每个 Hessian 元素应用同一线段上的平均值定理，得到
+
+```math
 \|H_F(\xi)-H_F(\xi_0)\|_{\mathrm F}
 \leq 49\cdot2^{-17}M_3\leq M_3/2200<39.
-$$
+```
+
 最后将中心驻点和沿线段的二阶导数严格正性合并。正式验收按势记录梯度、中心矩阵、导数枚举和余项界四类结果。G0-4 调用的声明使用原始势及精确立方体。 [v4 §5.3–5.5](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)
 
 ### Paper 4 · Interpolation／G1 插值与 Tumanov 双二次势定理
@@ -282,69 +310,73 @@ $$
 
 | 2024 年 Paper 4 | 2026 年主稿 | 沿用与修订 |
 | --- | --- | --- |
-| §1.2 Theorem 1.2 | §3.1 Theorem 3.1 | 保留 $s\in(0,13]$ 与 $s\in[13,15_+]$ 两个 Riesz 能量严格比较，右端取 $15_+=15+25/512$。 |
-| §2.1 Lemmas 2.1–2.3（A2、A21、A22） | §§4.1–4.2 Lemmas 4.1–4.3（A、A1、A2） | 保留三对辅助势与三个指数区间，以及从逐弦长下逼近到构型能量比较的推导。统一使用 $0<r\le2$ 和十项无序点对求和。 |
-| §§2.2–2.4 Lemma 2.4（A221） | §§4.4–4.7 Lemmas 4.4–4.5（PD、A21） | 保留五条件线性系统和系数严格正性。第二、三套系数矩阵分母为 $268536$，第三套取五个有效列。2026 稿对近零区间使用覆盖全部六种基函数的 Taylor 余项界。 |
-| §§2.2、2.4–2.5 Lemma 2.5（A222） | §§4.5、4.7–4.8 Lemma 4.6（A22） | $H_s'$ 使用新版负号。第二、三种情形共用一个多项式，并按 $t=v/4+u/4$ 作十六段仿射代换。 |
-| 引用 Tumanov §2–6 | §3.3 Corollary 3.5、§4.2 Lemma 4.2 | 交付独立的 $G_2$ 极小化和取等判据，供 G1 插值、G0 组装及 G1-N 负指数任务调用。 |
+| §1.2 Theorem 1.2 | §3.1 Theorem 3.1 | 保留 $`s\in(0,13]`$ 与 $`s\in[13,15_+]`$ 两个 Riesz 能量严格比较，右端取 $`15_+=15+25/512`$。 |
+| §2.1 Lemmas 2.1–2.3（A2、A21、A22） | §§4.1–4.2 Lemmas 4.1–4.3（A、A1、A2） | 保留三对辅助势与三个指数区间，以及从逐弦长下逼近到构型能量比较的推导。统一使用 $`0<r\le2`$ 和十项无序点对求和。 |
+| §§2.2–2.4 Lemma 2.4（A221） | §§4.4–4.7 Lemmas 4.4–4.5（PD、A21） | 保留五条件线性系统和系数严格正性。第二、三套系数矩阵分母为 $`268536`$，第三套取五个有效列。2026 稿对近零区间使用覆盖全部六种基函数的 Taylor 余项界。 |
+| §§2.2、2.4–2.5 Lemma 2.5（A222） | §§4.5、4.7–4.8 Lemma 4.6（A22） | $`H_s'`$ 使用新版负号。第二、三种情形共用一个多项式，并按 $`t=v/4+u/4`$ 作十六段仿射代换。 |
+| 引用 Tumanov §2–6 | §3.3 Corollary 3.5、§4.2 Lemma 4.2 | 交付独立的 $`G_2`$ 极小化和取等判据，供 G1 插值、G0 组装及 G1-N 负指数任务调用。 |
 
 原稿、前置定理及伴随程序见 [Paper 4](https://www.math.brown.edu/reschwar/Papers/five_point4.pdf)、[2026 主稿](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)、[Tumanov 论文](https://arxiv.org/pdf/1208.5044v2)、[作者程序](https://www.math.brown.edu/reschwar/Papers/TBP.tar)
 
 #### 公共定理接口
 
-记 $T_0$ 为三角双锥，$E_F$ 为势 $F$ 对十条弦的能量和。G1 接收 G0-1 的球面构型、等距与重编号关系、弦长、能量和辅助势。每个比较均针对五个互异球面点组成的有效构型 $T$。
+记 $`T_0`$ 为三角双锥，$`E_F`$ 为势 $`F`$ 对十条弦的能量和。G1 接收 G0-1 的球面构型、等距与重编号关系、弦长、能量和辅助势。每个比较均针对五个互异球面点组成的有效构型 $`T`$。
 
-| 势对 $P_i=(F_i,\widetilde F_i)$ | 指数区间 $I_i$ |
+| 势对 $`P_i=(F_i,\widetilde F_i)`$ | 指数区间 $`I_i`$ |
 | --- | --- |
-| $(G_4,G_6)$ | $(0,6]$ |
-| $(G_5,G_{10}^{\sharp\sharp})$ | $[6,13]$ |
-| $(G_5^\flat,G_{10}^{\sharp})$ | $[13,15_+]$ |
+| $`(G_4,G_6)`$ | $`(0,6]`$ |
+| $`(G_5,G_{10}^{\sharp\sharp})`$ | $`[6,13]`$ |
+| $`(G_5^\flat,G_{10}^{\sharp})`$ | $`[13,15_+]`$ |
 
-**插值接口。** 对任意 $s\in I_i$，以 $E_{F_i}(T_0)<E_{F_i}(T)$ 和 $E_{\widetilde F_i}(T_0)<E_{\widetilde F_i}(T)$ 为输入，输出 $E_{R_s}(T_0)<E_{R_s}(T)$。前两行合成 Theorem 3.1 第一款，第三行给出第二款。接口按原文保留 $s=6,13,15_+$ 的闭端点。开发阶段将 $\forall T,\ E_{G_2}(T_0)\le E_{G_2}(T)$ 的证明作为插值组装的显式参数。
+**插值接口。** 对任意 $`s\in I_i`$，以 $`E_{F_i}(T_0)<E_{F_i}(T)`$ 和 $`E_{\widetilde F_i}(T_0)<E_{\widetilde F_i}(T)`$ 为输入，输出 $`E_{R_s}(T_0)<E_{R_s}(T)`$。前两行合成 Theorem 3.1 第一款，第三行给出第二款。接口按原文保留 $`s=6,13,15_+`$ 的闭端点。开发阶段将 $`\forall T,\ E_{G_2}(T_0)\le E_{G_2}(T)`$ 的证明作为插值组装的显式参数。
 
-**Tumanov 接口。** 对任意有效 $T$，输出 $E_{G_2}(T_0)\le E_{G_2}(T)$，等号当且仅当 $T$ 与 $T_0$ 等距，允许重编号。以 $h(b)=(b+1)^2$ 表示 $b=p_i\cdot p_j$ 的内积势，逐点对有 $G_2(\|p_i-p_j\|)=4h(b)$。G1-10 交付后，以其弱不等式消除插值接口的参数。原文 Theorem 1.1 的一般双二次势涉及 $ar^4-br^2+c$ 的整族与临界构型分类，当前下游的调用点使用 $G_2$ 极小化结论。
+**Tumanov 接口。** 对任意有效 $`T`$，输出 $`E_{G_2}(T_0)\le E_{G_2}(T)`$，等号当且仅当 $`T`$ 与 $`T_0`$ 等距，允许重编号。以 $`h(b)=(b+1)^2`$ 表示 $`b=p_i\cdot p_j`$ 的内积势，逐点对有 $`G_2(\|p_i-p_j\|)=4h(b)`$。G1-10 交付后，以其弱不等式消除插值接口的参数。原文 Theorem 1.1 的一般双二次势涉及 $`ar^4-br^2+c`$ 的整族与临界构型分类，当前下游的调用点使用 $`G_2`$ 极小化结论。
 
 #### 证明包与验收
 
 | 编号 | 工作包 | 输入 | 输出与验收 |
 | --- | --- | --- | --- |
-| G1-1 | 插值系数与五条件 | G0-1 的 $G_k$ 和混合势定义 | 以三套有理矩阵构造 $\Lambda_s$，验证线性系统与三点值、两点导数的匹配。证明 Cases 2–3 在共同的多项式基下给出同一个 $\Lambda_s$。 |
-| G1-2 | 系数和端点正性 | G1-1、C-2 的有理幂比较 | 验证三个 $I_i$ 上的 $a_1,\ldots,a_4>0$，另验证 Case 1 的 $\psi_s(0),\psi_s(4)>0$。在正下界区间用有理覆盖或严格区间证书，在 $0<s\le1/4$ 用 Taylor 下界。 |
+| G1-1 | 插值系数与五条件 | G0-1 的 $`G_k`$ 和混合势定义 | 以三套有理矩阵构造 $`\Lambda_s`$，验证线性系统与三点值、两点导数的匹配。证明 Cases 2–3 在共同的多项式基下给出同一个 $`\Lambda_s`$。 |
+| G1-2 | 系数和端点正性 | G1-1、C-2 的有理幂比较 | 验证三个 $`I_i`$ 上的 $`a_1,\ldots,a_4>0`$，另验证 Case 1 的 $`\psi_s(0),\psi_s(4)>0`$。在正下界区间用有理覆盖或严格区间证书，在 $`0<s\le1/4`$ 用 Taylor 下界。 |
 | G1-3 | Case 1 的四个简单根 | G1-1、G1-2 | 核证首一六次式和端点符号，排除多余根。 |
-| G1-4 | Riesz 能量插值 | G0-1、G1-1 至 G1-3、G1-7、G1-10 | 对十条弦求和，按势叠加传递严格性，导出各 $I_i$ 的接口及 Theorem 3.1 两款。 |
-| G1-5 | 双二次势的极小值、碰撞排除与平衡方程 | G0-1 的构型、P0 的四点能量下界和有限乘积紧致性 | 在允许重合的五点乘积上取得极小值，以 Tumanov Proposition 2.3 证明极小点互异。给出逐点变分的平衡方程和 $X^\mathsf{T}X$ 对角化后的坐标方程。 |
+| G1-4 | Riesz 能量插值 | G0-1、G1-1 至 G1-3、G1-7、G1-10 | 对十条弦求和，按势叠加传递严格性，导出各 $`I_i`$ 的接口及 Theorem 3.1 两款。 |
+| G1-5 | 双二次势的极小值、碰撞排除与平衡方程 | G0-1 的构型、P0 的四点能量下界和有限乘积紧致性 | 在允许重合的五点乘积上取得极小值，以 Tumanov Proposition 2.3 证明极小点互异。给出逐点变分的平衡方程和 $`X^\mathsf{T}X`$ 对角化后的坐标方程。 |
 | G1-6 | Tumanov Case 0 的矩阵排除 | G1-5 | 核证 Cauchy 型矩阵结论。 |
-| G1-7 | Cases 2–3 的四个简单根 | G1-1、G1-2、C-1、C-2 | 核证 $\gamma_s$ 与 $\beta'_s$ 的符号，以积分因子控制根数。 |
+| G1-7 | Cases 2–3 的四个简单根 | G1-1、G1-2、C-1、C-2 | 核证 $`\gamma_s`$ 与 $`\beta'_s`$ 的符号，以积分因子控制根数。 |
 | G1-8 | Tumanov Cases 1–3 的对称归约 | G1-5 | 交付大圆与关于大圆平面对称的点对。 |
-| G1-9 | 非对角消元 | 清分母后的驻点方程与非对角条件 | 用精确有理恒等式排除 $x\ne y$。 |
-| G1-10 | 对角消元及 $G_2$ 极小值判定 | G1-6、G1-8、G1-9 | 交付公共驻点方程、对角分支、构型提升与取等。 |
+| G1-9 | 非对角消元 | 清分母后的驻点方程与非对角条件 | 用精确有理恒等式排除 $`x\ne y`$。 |
+| G1-10 | 对角消元及 $`G_2`$ 极小值判定 | G1-6、G1-8、G1-9 | 交付公共驻点方程、对角分支、构型提升与取等。 |
 
 #### 插值的数学实施
 
-取 $\Lambda_s=a_0+a_1G_1+a_2G_2+a_3F_i+a_4\widetilde F_i$。对弦长变量 $r$，配准 $r=\sqrt2,\sqrt3,2$ 三处的取值及 $r=\sqrt2,\sqrt3$ 两处的导数。三套逆矩阵均可通过有理矩阵乘法检查。定义 $H_s(r)=1-r^s\Lambda_s(r)$ 与 $t=4-r^2$。于是
-$$
+取 $`\Lambda_s=a_0+a_1G_1+a_2G_2+a_3F_i+a_4\widetilde F_i`$。对弦长变量 $`r`$，配准 $`r=\sqrt2,\sqrt3,2`$ 三处的取值及 $`r=\sqrt2,\sqrt3`$ 两处的导数。三套逆矩阵均可通过有理矩阵乘法检查。定义 $`H_s(r)=1-r^s\Lambda_s(r)`$ 与 $`t=4-r^2`$。于是
+
+```math
 H_s'(r)=-r^{s-1}\psi_s(t),\qquad
 \psi_s(t)=s\Lambda_s(r)+r\Lambda_s'(r).
-$$
-这里右侧第二项的导数对 $r$ 求取。对每个 $k\ge1$ 运用 $rG_k'(r)=2kG_k(r)-8kG_{k-1}(r)$，将 $\psi_s$ 转为 $t$ 的多项式。把 $G_0$ 常数势的能量写成 $10$，使 $a_0$ 在两个构型的能量差中相消。
+```
 
-**G1-2 的区间检查。** Case 1 取 $[1/4,6]$，Cases 2–3 取 $[6,13]$、$[13,15_+]$。每项写成 $c\,s^j b^{s/2}$，其中 $b>0$、$j\in\mathbb N$。固定有理分片的两端，外舍入包围实幂，再把 $s^j$ 和实幂的端点组合代入带符号系数的下界。为端点 $s/2=p/q$ 验证有理上下界时，先约分并证明底数正，再用整数幂比较，遇到负分子时先取倒数。分片以闭区间覆盖所列闭端点。作者配套程序的入口在 1Interpolation/Proof，数据和严格幂核对分别见 Data.java、Data2.java 与 RigorousPower.java。Data.java 中 Case 1 的最后一个向量用 $456$ 代替正文的 $459$，该项乘以正数 $4^{-s/2}$，因此它是正文表达式的一个较小候选下界。证明接口以五条件推出的等式为准，重用较小向量时证明其下界关系。
+这里右侧第二项的导数对 $`r`$ 求取。对每个 $`k\ge1`$ 运用 $`rG_k'(r)=2kG_k(r)-8kG_{k-1}(r)`$，将 $`\psi_s`$ 转为 $`t`$ 的多项式。把 $`G_0`$ 常数势的能量写成 $`10`$，使 $`a_0`$ 在两个构型的能量差中相消。
 
-**G1-2 的近零区间。** 对 $(0,1/4]$，逐项验证六个被检查表达式的五阶 Taylor 系数。所用六种基函数为 $m^{-s/2}$ 及 $s\,m^{-s/2}$，其中 $m=2,3,4$。在 $[0,1]$ 上分别给出六阶导数绝对值小于 $1$ 的界，再由系数绝对值之和不超过 $5000$ 取得余项界 $7s^6$。2026 稿 $792a_2$ 和 $11\psi_s(0)$ 的五次项按有理下界分别取 $-s^5$ 与 $-s^5/1000$。后一式中的 $\psi_s(0)$ 指 $t=0$。另一个端点使用移除可消去因子后的 $(11/s)\psi_s(4)$ 表达式。每个下界在该开端区间严格为正。
+**G1-2 的区间检查。** Case 1 取 $`[1/4,6]`$，Cases 2–3 取 $`[6,13]`$、$`[13,15_+]`$。每项写成 $`c\,s^j b^{s/2}`$，其中 $`b>0`$、$`j\in\mathbb N`$。固定有理分片的两端，外舍入包围实幂，再把 $`s^j`$ 和实幂的端点组合代入带符号系数的下界。为端点 $`s/2=p/q`$ 验证有理上下界时，先约分并证明底数正，再用整数幂比较，遇到负分子时先取倒数。分片以闭区间覆盖所列闭端点。作者配套程序的入口在 1Interpolation/Proof，数据和严格幂核对分别见 Data.java、Data2.java 与 RigorousPower.java。Data.java 中 Case 1 的最后一个向量用 $`456`$ 代替正文的 $`459`$，该项乘以正数 $`4^{-s/2}`$，因此它是正文表达式的一个较小候选下界。证明接口以五条件推出的等式为准，重用较小向量时证明其下界关系。
 
-**G1-3 与 G1-7 的零点判定。** Rolle 定理给出 $\psi_s$ 的四个不同实根，位置为 $1,2$ 及 $(0,1),(1,2)$ 各一个。Case 1 先除以 $(s+12)a_4(s)>0$，首一六次式的五次系数为 $-48/(s+12)$。除去四个已知一次因子后得到首一二次式，它在 $0,4$ 处均为正。若它在 $(0,4)$ 有根，其两个根计重均在该区间。此时六根之和大于 $4$，与从五次系数得到的根和 $48/(s+12)<4$ 矛盾。Cases 2–3 共用 $\psi_s=(t-1)(t-2)\beta_s$。验证 $\gamma_s=268536\cdot12^{s/2}(\beta_s''-\beta_s')>0$ 于 $[6,16]\times[0,4]$，以及 $\beta_s'(0)<0<\beta_s'(4)$。在 $t=(v+u)/4$、$v=0,\ldots,15$、$u\in[0,1]$ 的每段验证八项系数部分和正性，共 $128$ 项，加上两条端点证书。固定 $s$ 后，$(e^{-t}\beta_s')'>0$ 直接给出 $\beta_s'$ 恰有一个零点。Rolle 定理遂给出 $\beta_s$ 恰有两个简单根。由于 $H_s(0+)=1$ 且 $H_s(\sqrt2)=0$，第一临界点前导数为负，随后在四个简单零点处交替变号。结合三个配准点的零值与 $r=2$ 的端点，可得 $H_s(r)\ge0$。
+**G1-2 的近零区间。** 对 $`(0,1/4]`$，逐项验证六个被检查表达式的五阶 Taylor 系数。所用六种基函数为 $`m^{-s/2}`$ 及 $`s\,m^{-s/2}`$，其中 $`m=2,3,4`$。在 $`[0,1]`$ 上分别给出六阶导数绝对值小于 $`1`$ 的界，再由系数绝对值之和不超过 $`5000`$ 取得余项界 $`7s^6`$。2026 稿 $`792a_2`$ 和 $`11\psi_s(0)`$ 的五次项按有理下界分别取 $`-s^5`$ 与 $`-s^5/1000`$。后一式中的 $`\psi_s(0)`$ 指 $`t=0`$。另一个端点使用移除可消去因子后的 $`(11/s)\psi_s(4)`$ 表达式。每个下界在该开端区间严格为正。
+
+**G1-3 与 G1-7 的零点判定。** Rolle 定理给出 $`\psi_s`$ 的四个不同实根，位置为 $`1,2`$ 及 $`(0,1),(1,2)`$ 各一个。Case 1 先除以 $`(s+12)a_4(s)>0`$，首一六次式的五次系数为 $`-48/(s+12)`$。除去四个已知一次因子后得到首一二次式，它在 $`0,4`$ 处均为正。若它在 $`(0,4)`$ 有根，其两个根计重均在该区间。此时六根之和大于 $`4`$，与从五次系数得到的根和 $`48/(s+12)<4`$ 矛盾。Cases 2–3 共用 $`\psi_s=(t-1)(t-2)\beta_s`$。验证 $`\gamma_s=268536\cdot12^{s/2}(\beta_s''-\beta_s')>0`$ 于 $`[6,16]\times[0,4]`$，以及 $`\beta_s'(0)<0<\beta_s'(4)`$。在 $`t=(v+u)/4`$、$`v=0,\ldots,15`$`、`$`u\in[0,1]`$ 的每段验证八项系数部分和正性，共 $`128`$ 项，加上两条端点证书。固定 $`s`$ 后，$`(e^{-t}\beta_s')'>0`$ 直接给出 $`\beta_s'`$ 恰有一个零点。Rolle 定理遂给出 $`\beta_s`$ 恰有两个简单根。由于 $`H_s(0+)=1`$ 且 $`H_s(\sqrt2)=0`$，第一临界点前导数为负，随后在四个简单零点处交替变号。结合三个配准点的零值与 $`r=2`$ 的端点，可得 $`H_s(r)\ge0`$。
 
 #### Tumanov 的实施重点
 
-G1-5 使用紧致的球面乘积和连续内积势，比较最小值时用四点下界排除碰撞。对正交于 $p_i$ 的切向量 $v$，取 $(p_i+tv)/\|p_i+tv\|$ 作逐点变分，推出
-$$
+G1-5 使用紧致的球面乘积和连续内积势，比较最小值时用四点下界排除碰撞。对正交于 $`p_i`$ 的切向量 $`v`$，取 $`(p_i+tv)/\|p_i+tv\|`$ 作逐点变分，推出
+
+```math
 \sum_j h'(p_i\cdot p_j)\bigl(p_j-(p_i\cdot p_j)p_i\bigr)=0.
-$$
-对坐标矩阵 $X$ 的 $X^\mathsf{T}X$ 应用实对称矩阵谱定理，得到 Tumanov §§3–5 的 $(\alpha_i-\lambda_k)x_{ik}=\overline x_k$。低秩排除使用 Proposition 3.3 的能量下界，随后根据 $\overline x_k=0$ 的坐标个数分类。
+```
 
-G1-6 的 Cauchy 型矩阵步骤可直接使用多项式。设 $Q(X)=\prod_i(X-\alpha_i)$，令 $P(X)=-\sum_i r_i\prod_{j\ne i}(X-\alpha_j)$，其中 $r_i$ 构成候选左零向量。矩条件 $\sum_i r_i\alpha_i^j=0$ 对 $0\le j<n-m$ 成立，按 $Q/(X-\alpha_i)$ 的高次系数展开可得 $\deg P\le m-1$。在每个 $Q(\lambda_k)\ne0$ 的 $\lambda_k$ 处，原文式 (8) 给出 $Q'(\lambda_k)=-Q(\lambda_k)$，平方倒数列给出 $(P/Q)'(\lambda_k)=0$，于是 $(P'+P)(\lambda_k)=0$。$m$ 个不同零点迫使 $P'+P=0$，由次数再得 $P=0$。代入各 $\alpha_i$ 即得全部 $r_i=0$。这条路线交付原矩阵结论，供 Proposition 4.3 使用。
+对坐标矩阵 $`X`$ 的 $`X^\mathsf{T}X`$ 应用实对称矩阵谱定理，得到 Tumanov §§3–5 的 $`(\alpha_i-\lambda_k)x_{ik}=\overline x_k`$。低秩排除使用 Proposition 3.3 的能量下界，随后根据 $`\overline x_k=0`$ 的坐标个数分类。
 
-进入 §6 后，用原文式 (25)–(30) 的对称多项式消元。可用 CAS 生成消元多项式属于相应方程理想的表达式，由 Lean 验证恒等式和每次除法所用的非零条件。对式 (31) 的棱锥参数 $r$，多项式 $6r^3+3r+1$ 严格递增，代入有理端点得 $-287/1000<r<-285/1000$。按原文的 $h$-能量公式可直接给出棱锥能量下界 $2704978403/400000000>27/4$。这也给出 Tumanov 末段数值比较的精确验收式。最后以 $G_2=4h$ 输出三角双锥最优性与等距取等。
+G1-6 的 Cauchy 型矩阵步骤可直接使用多项式。设 $`Q(X)=\prod_i(X-\alpha_i)`$，令 $`P(X)=-\sum_i r_i\prod_{j\ne i}(X-\alpha_j)`$，其中 $`r_i`$ 构成候选左零向量。矩条件 $`\sum_i r_i\alpha_i^j=0`$ 对 $`0\le j<n-m`$ 成立，按 $`Q/(X-\alpha_i)`$ 的高次系数展开可得 $`\deg P\le m-1`$。在每个 $`Q(\lambda_k)\ne0`$ 的 $`\lambda_k`$ 处，原文式 (8) 给出 $`Q'(\lambda_k)=-Q(\lambda_k)`$，平方倒数列给出 $`(P/Q)'(\lambda_k)=0`$，于是 $`(P'+P)(\lambda_k)=0`$。$`m`$ 个不同零点迫使 $`P'+P=0`$，由次数再得 $`P=0`$。代入各 $`\alpha_i`$ 即得全部 $`r_i=0`$。这条路线交付原矩阵结论，供 Proposition 4.3 使用。
+
+进入 §6 后，用原文式 (25)–(30) 的对称多项式消元。可用 CAS 生成消元多项式属于相应方程理想的表达式，由 Lean 验证恒等式和每次除法所用的非零条件。对式 (31) 的棱锥参数 $`r`$，多项式 $`6r^3+3r+1`$ 严格递增，代入有理端点得 $`-287/1000<r<-285/1000`$。按原文的 $`h`$-能量公式可直接给出棱锥能量下界 $`2704978403/400000000>27/4`$。这也给出 Tumanov 末段数值比较的精确验收式。最后以 $`G_2=4h`$ 输出三角双锥最优性与等距取等。
 
 ### Paper 5 · Symmetrization／G3 球极坐标对称化
 
@@ -352,88 +384,99 @@ G1-6 的 Cauchy 型矩阵步骤可直接使用多项式。设 $Q(X)=\prod_i(X-\a
 
 | 2024 年 Paper 5 | 2026 年主稿 | 沿用与修订 |
 | --- | --- | --- |
-| §1.2 Theorem 1.2（Symmetrization I） | §3.4 Theorem 3.7、§6 | 保留 $\Upsilon$ 上 $s\ge12$ 的一级对称化。2024 稿给出非增与固定点取等，2026 稿明示 $\Upsilon\setminus K_4$ 上严格下降。 |
+| §1.2 Theorem 1.2（Symmetrization I） | §3.4 Theorem 3.7、§6 | 保留 $`\Upsilon`$ 上 $`s\ge12`$ 的一级对称化。2024 稿给出非增与固定点取等，2026 稿明示 $`\Upsilon\setminus K_4`$ 上严格下降。 |
 | §2.1 Lemmas 2.1–2.2、§2.2 Lemma 2.3 | §§2.6.1–2.6.4 Lemmas 2.2–2.5 | 严格凸性用于把偶整数指数处的两项和比较传到实指数。部分和非负给出单位闭盒上的非负证书。C-3 的指数和变号界供 G4 的 Critical I 使用。 |
-| §§4.1–4.2 Lemma 4.1（B1） | §§6.1–6.2 Lemmas 6.1–6.2 | 保留旋转、水平移动、竖直移动三步与中间区域。旋转界在新版式 (67) 使用 $1-\cos\theta$。 |
-| §§4.1、4.3 Lemmas 4.2、4.5–4.6（B2、B21、B22） | §§6.3–6.4 Lemmas 6.3、6.6–6.7 | 保留两组三条弦的不增与联合严格性。B22 采用下述导数证明，给出包括 $s=2$ 在内的严格比较。 |
+| §§4.1–4.2 Lemma 4.1（B1） | §§6.1–6.2 Lemmas 6.1–6.2 | 保留旋转、水平移动、竖直移动三步与中间区域。旋转界在新版式 (67) 使用 $`1-\cos\theta`$。 |
+| §§4.1、4.3 Lemmas 4.2、4.5–4.6（B2、B21、B22） | §§6.3–6.4 Lemmas 6.3、6.6–6.7 | 保留两组三条弦的不增与联合严格性。B22 采用下述导数证明，给出包括 $`s=2`$ 在内的严格比较。 |
 | §§4.1、4.4 Lemmas 4.3、4.7–4.8（B3、B31–B32） | §§6.3、6.5 Lemmas 6.4、6.8–6.9 | 水平移动的代表组按新版式 (74) 取坐标。B32 的输出是单位五维闭盒上的非负性。 |
-| §§4.1、4.5 Lemmas 4.4、4.9–4.11（B4、B41–B43） | §§6.3、6.6 Lemmas 6.5、6.10–6.12 | 保留正、负偏移的分域证明，基本指数分别为 $2$ 与 $12$。 |
-| §1.2 Theorem 1.3（Symmetrization II）、§3 | §3.5 Theorem 3.8、§7.1 Lemmas 7.1–7.4 | 对 $\Psi_4^\sharp$ 内的二参数构型作对角化。该结果进入 G4 的 Critical I，使用共用的坐标、能量与证书接口。 |
+| §§4.1、4.5 Lemmas 4.4、4.9–4.11（B4、B41–B43） | §§6.3、6.6 Lemmas 6.5、6.10–6.12 | 保留正、负偏移的分域证明，基本指数分别为 $`2`$ 与 $`12`$。 |
+| §1.2 Theorem 1.3（Symmetrization II）、§3 | §3.5 Theorem 3.8、§7.1 Lemmas 7.1–7.4 | 对 $`\Psi_4^\sharp`$ 内的二参数构型作对角化。该结果进入 G4 的 Critical I，使用共用的坐标、能量与证书接口。 |
 
 原稿及伴随程序见 [Paper 5](https://www.math.brown.edu/reschwar/Papers/five_point5.pdf)、[2026 主稿](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf)、[作者程序](https://www.math.brown.edu/reschwar/Papers/TBP.tar)
 
 #### 公共定理接口
 
-令 $\widehat p_i=\Sigma^{-1}(p_i)$（$0\le i\le3$），以 $\widehat p_4=(0,0,1)$ 固定投影极点。沿用 §1.2 中按原文编号的 $K_4$。输入是 G0-1 的球极投影、弦长、能量以及区域 $\Upsilon$。区域要求 $\|p_0\|\ge\max_{1\le i\le3}\|p_i\|$，同时 $512p_0,512p_1,512p_2,512p_3$ 分别处于以下闭矩形：
-$$
+令 $`\widehat p_i=\Sigma^{-1}(p_i)`$（$`0\le i\le3`$），以 $`\widehat p_4=(0,0,1)`$ 固定投影极点。沿用 §1.2 中按原文编号的 $`K_4`$。输入是 G0-1 的球极投影、弦长、能量以及区域 $`\Upsilon`$。区域要求 $`\|p_0\|\ge\max_{1\le i\le3}\|p_i\|`$，同时 $`512p_0,512p_1,512p_2,512p_3`$ 分别处于以下闭矩形：
+
+```math
 [433,498]\times\{0\},\quad [-16,16]\times[-464,-349],\quad
 [-498,-400]\times[0,24],\quad [-16,16]\times[349,464].
-$$
-对 $p\in\Upsilon$，令 $\pi_{02}$ 为沿 $p_0-p_2$ 的正交补投影，并定义
-$$
+```
+
+对 $`p\in\Upsilon`$，令 $`\pi_{02}`$ 为沿 $`p_0-p_2`$ 的正交补投影，并定义
+
+```math
 x=\tfrac12\|p_0-p_2\|,\qquad y=\tfrac12\|\pi_{02}(p_1-p_3)\|,\qquad
 p^*=\big((x,0),(0,-y),(-x,0),(0,y)\big).
-$$
+```
 
-**几何输出。** $p^*$ 给出有效球面五点构型，属于 $K_4$，且 $x\in[416/512,498/512]$、$y\in[348/512,465/512]$。因此其参数落在 $\Psi_4=[43/64,1]^2$。原构型若已属于 $K_4$，逐坐标有 $p^*=p$。这里只使用 $\Upsilon$ 作为输入域。取 $512(p_0,p_1,p_2,p_3)=((433,0),(0,-349),(-400,0),(0,349))$，所得 $x=833/1024<433/512$。组装时用全局极小性和严格下降推出候选已有 $K_4$ 对称，再用 $\Upsilon\cap K_4\subset\Psi_4$ 接入 G4。
+**几何输出。** $`p^*`$ 给出有效球面五点构型，属于 $`K_4`$，且 $`x\in[416/512,498/512]`$、$`y\in[348/512,465/512]`$。因此其参数落在 $`\Psi_4=[43/64,1]^2`$。原构型若已属于 $`K_4`$，逐坐标有 $`p^*=p`$。这里只使用 $`\Upsilon`$ 作为输入域。取 $`512(p_0,p_1,p_2,p_3)=((433,0),(0,-349),(-400,0),(0,349))`$，所得 $`x=833/1024<433/512`$。组装时用全局极小性和严格下降推出候选已有 $`K_4`$ 对称，再用 $`\Upsilon\cap K_4\subset\Psi_4`$ 接入 G4。
 
-**能量输出。** 对任意实数 $s\ge12$，$E_{R_s}(p^*)\le E_{R_s}(p)$，等号当且仅当 $p^*=p$。与指数 $s\in[14,16]$ 上的 Critical I 对角化分别对应两次映射。该定理的相变应用由 G0-4 结合 G4 的临界区间定理完成。
+**能量输出。** 对任意实数 $`s\ge12`$，$`E_{R_s}(p^*)\le E_{R_s}(p)`$，等号当且仅当 $`p^*=p`$。与指数 $`s\in[14,16]`$ 上的 Critical I 对角化分别对应两次映射。该定理的相变应用由 G0-4 结合 G4 的临界区间定理完成。
 
 #### 证明包与验收
 
 | 编号 | 工作包 | 输入 | 输出与验收 |
 | --- | --- | --- | --- |
-| G3-1 | 旋转与三步对称化 | G0-1 的球极投影、球面能量和 $\Upsilon$ | 给出旋转、水平移动、竖直移动及中间盒 $\Upsilon'$、$\Upsilon''$，逐条验证坐标界、配对点距离为正、能量保旋转和复合映射等式。 |
-| G3-2 | B2 两组三条弦及严格性 | G3-1、实幂凸性 | 分别给出两个三项和的非增性，给出联合取等当且仅当 $p=p^*$。用显式平方公式与区间单调性验证 B21、B22。 |
-| G3-3 | B3 水平移动 | G3-1、C-1、分母正性、四套五变量 WPD 数据 | 给出两组交叉弦的水平非增性。证明代表组的符号参数覆盖、闭盒多项式非负及 $s=2$ 到 $s\ge2$ 的传递。 |
-| G3-4 | B42 正偏移 | G3-1、C-1 | 验证 $s=2$ 的闭盒非负和分母正性。 |
-| G3-6 | B43 负偏移 | G3-1、C-1 | 验证 $s=12$ 的闭盒非负、定向导数边界与降阶证书。 |
+| G3-1 | 旋转与三步对称化 | G0-1 的球极投影、球面能量和 $`\Upsilon`$ | 给出旋转、水平移动、竖直移动及中间盒 $`\Upsilon'`$、$`\Upsilon''`$，逐条验证坐标界、配对点距离为正、能量保旋转和复合映射等式。 |
+| G3-2 | B2 两组三条弦及严格性 | G3-1、实幂凸性 | 分别给出两个三项和的非增性，给出联合取等当且仅当 $`p=p^*`$。用显式平方公式与区间单调性验证 B21、B22。 |
+| G3-3 | B3 水平移动 | G3-1、C-1、分母正性、四套五变量 WPD 数据 | 给出两组交叉弦的水平非增性。证明代表组的符号参数覆盖、闭盒多项式非负及 $`s=2`$ 到 $`s\ge2`$ 的传递。 |
+| G3-4 | B42 正偏移 | G3-1、C-1 | 验证 $`s=2`$ 的闭盒非负和分母正性。 |
+| G3-6 | B43 负偏移 | G3-1、C-1 | 验证 $`s=12`$ 的闭盒非负、定向导数边界与降阶证书。 |
 | G3-5 | 一级对称化定理 | G3-1 至 G3-4、G3-6 | 以十条无序点对的清单求和，导出两种公共输出、Theorem 3.7 的严格版本和全域取等判据。G0 与 G4 用同一套构型和参数定义衔接。 |
 
 #### 三步映射与严格性
 
-G3-1 取 $512p_0=(a,0)$、$512p_2=(b,c)$，置 $d=a-b$、$L=\sqrt{d^2+c^2}$。采用实正交矩阵
-$$
-L^{-1}\begin{pmatrix}d&-c\\c&d\end{pmatrix}.
-$$
-由 $d\ge833$、$0\le c\le24$，得 $c/L\le24/833$ 及 $0\le1-d/L\le c^2/(2d^2)$。据此核对 §6.1 的六个条件。旋转后 $p'_0,p'_2$ 等高，其余两点的第一坐标绝对值至多 $32/512$。水平移动将 $p'_0,p'_2$ 的横坐标变为相反数，把 $p'_1,p'_3$ 的横坐标置零。竖直移动将 $p''_0,p''_2$ 平移至横轴，将 $p''_1,p''_3$ 的纵坐标改成相反数并保留二者的纵向差。于是新半径分别是半条 $p_0,p_2$ 平面弦长和半个 $p_1-p_3$ 的垂直分量。球极投影与绕北极轴的球面正交变换相容，第一步保全十条弦的能量。
+G3-1 取 $`512p_0=(a,0)`$、$`512p_2=(b,c)`$，置 $`d=a-b`$、$`L=\sqrt{d^2+c^2}`$。采用实正交矩阵
 
-G3-2 分别处理 $\{02,04,24\}$ 和 $\{13,14,34\}$。B21 先在平面将两点居中。旋转后取 $p_u=(-x+h,y),p_v=(x+h,y)$，居中目标为 $(-x,0),(x,0)$。在 $0<x<1$ 时，原文式 (71) 的两个差为
-$$
+```math
+L^{-1}\begin{pmatrix}d&-c\\c&d\end{pmatrix}.
+```
+
+由 $`d\ge833`$、$`0\le c\le24`$，得 $`c/L\le24/833`$ 及 $`0\le1-d/L\le c^2/(2d^2)`$。据此核对 §6.1 的六个条件。旋转后 $`p'_0,p'_2`$ 等高，其余两点的第一坐标绝对值至多 $`32/512`$。水平移动将 $`p'_0,p'_2`$ 的横坐标变为相反数，把 $`p'_1,p'_3`$ 的横坐标置零。竖直移动将 $`p''_0,p''_2`$ 平移至横轴，将 $`p''_1,p''_3`$ 的纵坐标改成相反数并保留二者的纵向差。于是新半径分别是半条 $`p_0,p_2`$ 平面弦长和半个 $`p_1-p_3`$ 的垂直分量。球极投影与绕北极轴的球面正交变换相容，第一步保全十条弦的能量。
+
+G3-2 分别处理 $`\{02,04,24\}`$ 和 $`\{13,14,34\}`$。B21 先在平面将两点居中。旋转后取 $`p_u=(-x+h,y),p_v=(x+h,y)`$，居中目标为 $`(-x,0),(x,0)`$。在 $`0<x<1`$ 时，原文式 (71) 的两个差为
+
+```math
 A_2=\frac{h^4+y^2(2+2x^2+y^2)+2h^2(1-x^2+y^2)}{16x^2},
 \qquad
 B_2=\frac{h^2+y^2}{2}.
-$$
-二者同时取零恰在 $h=y=0$。一条弦的比较通过正底数单调性传递，两条到北极的弦和通过实幂严格凸性传递。
+```
 
-B22 处理相向共线两点的径向缩短。原论证用指数和变号界排除切触零点。可直接固定一个半径并对另一个求导。记 $\ell=1/\sqrt3$，令 $x,y\in(\ell,1)$，两点和到北极的逆弦长平方分别涉及
-$$
+二者同时取零恰在 $`h=y=0`$。一条弦的比较通过正底数单调性传递，两条到北极的弦和通过实幂严格凸性传递。
+
+B22 处理相向共线两点的径向缩短。原论证用指数和变号界排除切触零点。可直接固定一个半径并对另一个求导。记 $`\ell=1/\sqrt3`$，令 $`x,y\in(\ell,1)`$，两点和到北极的逆弦长平方分别涉及
+
+```math
 A=\frac{(1+x^2)(1+y^2)}{4(x+y)^2},\qquad B=\frac{1+x^2}{4}.
-$$
-因 $x^2+2xy>1$、$xy<1$，有 $0<A<B$、$A_x=(1+y^2)(xy-1)/(2(x+y)^3)<0$ 和 $B_x=x/2$。同时 $x(x+y)^3>8/9$，而 $(1+y^2)(1-xy)\le8/9$。后者对 $x$ 递减，对 $y$ 的导数 $2y-x(1+3y^2)\le0$，其在 $x=y=\ell$ 取值 $8/9$。因此 $A_x+B_x>0$。令 $u=s/2\ge1$，三项和关于 $x$ 的导数满足
-$$
+```
+
+因 $`x^2+2xy>1`$、$`xy<1`$，有 $`0<A<B`$、$`A_x=(1+y^2)(xy-1)/(2(x+y)^3)<0`$ 和 $`B_x=x/2`$。同时 $`x(x+y)^3>8/9`$，而 $`(1+y^2)(1-xy)\le8/9`$。后者对 $`x`$ 递减，对 $`y`$ 的导数 $`2y-x(1+3y^2)\le0`$，其在 $`x=y=\ell`$ 取值 $`8/9`$。因此 $`A_x+B_x>0`$。令 $`u=s/2\ge1`$，三项和关于 $`x`$ 的导数满足
+
+```math
 u(A^{u-1}A_x+B^{u-1}B_x)
 \ \ge\ u B^{u-1}(A_x+B_x)>0.
-$$
-交换 $x,y$ 得另一半径的严格单调性。等号要求两对点各自已居中，且投影保持 $p_1-p_3$ 的长度，因此两条对角弦垂直。在 $\Upsilon$ 的标号约束下，恰得到 $p=p^*$。
+```
+
+交换 $`x,y`$ 得另一半径的严格单调性。等号要求两对点各自已居中，且投影保持 $`p_1-p_3`$ 的长度，因此两条对角弦垂直。在 $`\Upsilon`$ 的标号约束下，恰得到 $`p=p^*`$。
 
 #### 水平与竖直移动的证书
 
-共同数值接口对每条所用球面弦给出 $d_{ij}^2>0$，把偶整数指数的每一项表示成 $(d_{ij}^2)^{-s/2}$。由显式距离公式建立有理函数与真实球面能量的等式，对清分母所用的因子逐一证明为正。多元部分和非负证书输出 $P\ge0$ 于闭单位盒。边界上的取等由 G3-2 的几何论证处理。将两条输出弦的逆平方或相应基本指数幂确认相等后，用幂函数凸性传递比较至所需实指数，基本指数本身直接由相应证书验收。
+共同数值接口对每条所用球面弦给出 $`d_{ij}^2>0`$，把偶整数指数的每一项表示成 $`(d_{ij}^2)^{-s/2}`$。由显式距离公式建立有理函数与真实球面能量的等式，对清分母所用的因子逐一证明为正。多元部分和非负证书输出 $`P\ge0`$ 于闭单位盒。边界上的取等由 G3-2 的几何论证处理。将两条输出弦的逆平方或相应基本指数幂确认相等后，用幂函数凸性传递比较至所需实指数，基本指数本身直接由相应证书验收。
 
-**G3-3（B31–B32）。** 用反射和交换标号归约到 $\{03,32\}$。将 $512q_{01},512q_{21}$ 写成 $u+t,t-u$，其中 $u\in[416,498]$、$t\in[0,49]$。点的其余坐标按原文式 (76) 的仿射参数覆盖。对两种水平符号和两种高度符号共四个五维闭盒，分别核对 $s=2$ 的能量差分子 $\Phi$。程序 LemmaB32.m 的检查项是 $d=e=0$ 处的 $\Phi=\Phi_d=\Phi_e=0$，以及 $\Phi_{dd},\Phi_{ee},\Phi_d+2\Phi_e$ 的非负性。先沿 $d$ 轴或 $e$ 轴从共同边界积分，再沿方向 $(0,0,0,1,2)$ 从一条坐标边到任意盒内点。第二组 $\{01,12\}$ 由对称性得到。
+**G3-3（B31–B32）。** 用反射和交换标号归约到 $`\{03,32\}`$。将 $`512q_{01},512q_{21}`$ 写成 $`u+t,t-u`$，其中 $`u\in[416,498]`$、$`t\in[0,49]`$。点的其余坐标按原文式 (76) 的仿射参数覆盖。对两种水平符号和两种高度符号共四个五维闭盒，分别核对 $`s=2`$ 的能量差分子 $`\Phi`$。程序 LemmaB32.m 的检查项是 $`d=e=0`$ 处的 $`\Phi=\Phi_d=\Phi_e=0`$，以及 $`\Phi_{dd},\Phi_{ee},\Phi_d+2\Phi_e`$ 的非负性。先沿 $`d`$ 轴或 $`e`$ 轴从共同边界积分，再沿方向 $`(0,0,0,1,2)`$ 从一条坐标边到任意盒内点。第二组 $`\{01,12\}`$ 由对称性得到。
 
-**G3-4 与 G3-6（B41–B43）。** 用反射及交换标号归约到 $\{01,03\}$ 与 $q_{02}\ge0$，再按 $q_{12}+q_{32}$ 的符号分为 $D_+,D_-$。用式 (79) 的参数化覆盖两域，核对正、负域边界 $q_{12}+q_{32}=0$ 也在覆盖内。共同参数 $a,b$ 记录绝对高度差和横向半径，$c,d$ 记录竖直偏移。正域 $s=2$ 的 LemmaB42.m 提供 $\Phi|_{c=0}$、$\Phi|_{d=0}$ 和 $\Phi_c+\Phi_d$ 的 WPD 检查。负域 $s=12$ 的 LemmaB43.m 给出系数向下取整和单项式下界两步压缩。先证原多项式最大系数 $M>0$，逐系数验证 $\Phi^*\le (10^{10}/M)\Phi$。再确认被移除的每个系数 $-1$ 单项式都含 $c^2,d^2,cd$ 至少一项，证 $\Psi\le\Phi^*$。用 $\Psi_{aaa}$ 的部分和非负，加上 $a=0$ 处三阶链条的边界证书，推出 $\Psi\ge0$。最低层的方向导数 $g=4f_c+f_d$ 以 $g_d\ge0$ 和 $g|_{d=0}\ge0$ 收束。最后一项关于 $b$ 二分，验证两个仿射子盒的部分和非负。两符号域均以闭盒命题为验收单位。
+**G3-4 与 G3-6（B41–B43）。** 用反射及交换标号归约到 $`\{01,03\}`$ 与 $`q_{02}\ge0`$，再按 $`q_{12}+q_{32}`$ 的符号分为 $`D_+,D_-`$。用式 (79) 的参数化覆盖两域，核对正、负域边界 $`q_{12}+q_{32}=0`$ 也在覆盖内。共同参数 $`a,b`$ 记录绝对高度差和横向半径，$`c,d`$ 记录竖直偏移。正域 $`s=2`$ 的 LemmaB42.m 提供 $`\Phi|_{c=0}`$、$`\Phi|_{d=0}`$ 和 $`\Phi_c+\Phi_d`$ 的 WPD 检查。负域 $`s=12`$ 的 LemmaB43.m 给出系数向下取整和单项式下界两步压缩。先证原多项式最大系数 $`M>0`$，逐系数验证 $`\Phi^*\le (10^{10}/M)\Phi`$。再确认被移除的每个系数 $`-1`$ 单项式都含 $`c^2,d^2,cd`$ 至少一项，证 $`\Psi\le\Phi^*`$。用 $`\Psi_{aaa}`$ 的部分和非负，加上 $`a=0`$ 处三阶链条的边界证书，推出 $`\Psi\ge0`$。最低层的方向导数 $`g=4f_c+f_d`$ 以 $`g_d\ge0`$ 和 $`g|_{d=0}\ge0`$ 收束。最后一项关于 $`b`$ 二分，验证两个仿射子盒的部分和非负。两符号域均以闭盒命题为验收单位。
 
 G3-5 将两个三弦清单与两阶段四条交叉弦合并。三弦对提供严格性，另外四条弦按先水平、再竖直的次序不增。原作者四个 B 系列脚本位于 3Symmetrization/MathematicaFiles。B32、B42、B43 可提供候选展开和部分和数据。正式验收应从声明的能量表达式与仿射代换重建每张证书的对象，核对清分母和分域，再验证求和定理。
 
 #### 与 Critical I 的交接
 
-G4 接收参数域 $\Psi_4^\sharp=[55/64,56/64]^2$ 和对角映射 $\sigma(x,y)=(z,z)$，其中 $z=(x+y+(x-y)^2)/2$。由 $|x-y|\le1$ 得 $z$ 介于 $x,y$ 之间，因此输出仍在同一闭盒的对角线上。原 Paper 5 §3 的第二级对称化由 G4 验收 $s\in[14,16]$ 上的降能与取等，候选数据使用 4SymmetricConfigs/MathematicaFiles 中的 LemmaC1.m、LemmaC21.m、LemmaC22.m。共同部分和接口覆盖这些证书，$(a-b)^2$ 因子应通过精确多项式恒等式消去。对角点直接取等，严格的逆弦长比较按 §7.1 的反证分支使用。
+G4 接收参数域 $`\Psi_4^\sharp=[55/64,56/64]^2`$ 和对角映射 $`\sigma(x,y)=(z,z)`$，其中 $`z=(x+y+(x-y)^2)/2`$。由 $`|x-y|\le1`$ 得 $`z`$ 介于 $`x,y`$ 之间，因此输出仍在同一闭盒的对角线上。原 Paper 5 §3 的第二级对称化由 G4 验收 $`s\in[14,16]`$ 上的降能与取等，候选数据使用 4SymmetricConfigs/MathematicaFiles 中的 LemmaC1.m、LemmaC21.m、LemmaC22.m。共同部分和接口覆盖这些证书，$`(a-b)^2`$ 因子应通过精确多项式恒等式消去。对角点直接取等，严格的逆弦长比较按 §7.1 的反证分支使用。
 
 ### Paper 6 · Endgame／G4 对称构型与终局
 
-G4 比较三角双锥与竞争区内的轴反射对称构型。G3 的对称化定理将竞争区内的极小构型归约到 $\Upsilon\cap K_4\subseteq\Psi_4$。G4 在 $\Psi_4$ 内排除能量严格高于三角双锥的构型，将余下的极小构型归约到四棱锥对应的对角线，交付临界指数与各指数下的对角线极小值。G0-4 使用这些结论完成球面上的极小构型分类和相变处的等号条件。
+G4 比较三角双锥与竞争区内的轴反射对称构型。G3 的对称化定理将竞争区内的极小构型归约到 $`\Upsilon\cap K_4\subseteq\Psi_4`$。G4 在 $`\Psi_4`$ 内排除能量严格高于三角双锥的构型，将余下的极小构型归约到四棱锥对应的对角线，交付临界指数与各指数下的对角线极小值。G0-4 使用这些结论完成球面上的极小构型分类和相变处的等号条件。
 
 #### 论文对应
 
@@ -441,75 +484,77 @@ G4 比较三角双锥与竞争区内的轴反射对称构型。G3 的对称化�
 | --- | --- | --- |
 | §1.2，Theorem 1.2 的第 1 项与区域定义 | §3.5，Theorem 3.9（Critical II）及其前面的区域定义 | 两段排除区域采用相同的闭参数区间。§3.5 增列 Theorem 3.8（Critical I）和明确的对角线唯一性。 |
 | §2，Lemma 2.1 | §2.6.1–2.6.3，Lemma 2.2、WPD 判据与分子提取 | 共用 G1 的多项式部分和、分母正性与 WPD 定理。闭方形上的 WPD 结论是非负，内部的严格结论用于 Critical I。 |
-| §3.1–3.3，Lemmas 3.1、3.3–3.5 | §7.3，Lemmas 7.7（C31）、7.5（C3）的证明。§7.2，Lemma 7.6 | v4 将 $\Theta_{xy}$ 的因子写为 $4C_{xy}$，将 $c_x,c_y$ 在闭方形上的符号写为 $\le 0$，并使用带区间长度平方的二阶余项。 |
-| §3.4，Lemmas 3.2、3.6–3.8 | §7.3，Lemma 7.8（C4） | 对应 $s=15$ 的混合导数证明。G4-5 直接认证整个临界矩形上的一阶参数导数，旧稿中的中间混合导数界保留作原文对照。 |
-| §4.1–4.3，Statement 1 的计算 | §7.2，Critical II 计算及 Lemma 7.6 | 顶点的严格下界须超过 $\lvert X\rvert_1^2/512+\lvert X\rvert_2^2$。项目按闭域复核分割、叶节点和端点。 |
+| §3.1–3.3，Lemmas 3.1、3.3–3.5 | §7.3，Lemmas 7.7（C31）、7.5（C3）的证明。§7.2，Lemma 7.6 | v4 将 $`\Theta_{xy}`$ 的因子写为 $`4C_{xy}`$，将 $`c_x,c_y`$ 在闭方形上的符号写为 $`\le 0`$，并使用带区间长度平方的二阶余项。 |
+| §3.4，Lemmas 3.2、3.6–3.8 | §7.3，Lemma 7.8（C4） | 对应 $`s=15`$ 的混合导数证明。G4-5 直接认证整个临界矩形上的一阶参数导数，旧稿中的中间混合导数界保留作原文对照。 |
+| §4.1–4.3，Statement 1 的计算 | §7.2，Critical II 计算及 Lemma 7.6 | 顶点的严格下界须超过 $`\lvert X\rvert_1^2/512+\lvert X\rvert_2^2`$。项目按闭域复核分割、叶节点和端点。 |
 | §5，Lemma 5.1 与 Statements 2、3 | §7.3，Lemma 7.9 与 Critical III 的符号判定。§3.5，Theorem 3.10 与 Corollary 3.11 | 从 §5 恢复 Paper 6 Theorem 1.2 第 2 项的严格比较。最终陈述按 v4 的三个子定理及其证明给出。 |
-| Paper 6 与 Paper 5 的接口 | §3.5，Theorem 3.8，§7.1，Lemmas 7.1–7.4 | 对角对称化 $\sigma$ 和两组能量项的比较在 v4 §7.1 证明，归 G4。此前竞争区归约由 G3 交付。 |
+| Paper 6 与 Paper 5 的接口 | §3.5，Theorem 3.8，§7.1，Lemmas 7.1–7.4 | 对角对称化 $`\sigma`$ 和两组能量项的比较在 v4 §7.1 证明，归 G4。此前竞争区归约由 G3 交付。 |
 
 数学陈述引用 v4 正文。具体计算同时记录引理名、PDF 页码和 HTML 式号。Paper 6 是工作范围与旧程序的索引。[2024 年 Paper 6](https://www.math.brown.edu/reschwar/Papers/five_point6.pdf) · [v4 PDF](../参考文献/01_Schwartz_2026_Divide_and_Conquer.pdf) · [v4 TeX](../参考文献/TeX/01_Schwartz_2026_Divide_and_Conquer.tar.gz) · [v4 §3.5](https://arxiv.org/html/2301.05090v4#S3.SS5) · [v4 §7](https://arxiv.org/html/2301.05090v4#S7)
 
 #### 公共定义与交付定理
 
-设 $s_+=15+25/512$，$I=[55/64,56/64]$。沿用 G0-1 的球面构型、球极投影和能量定义。平面上的四个有标号点按 $(x,0),(0,-y),(-x,0),(0,y)$ 排列，经逆球极投影并加入北极得到五点构型。项目共同使用以下闭域：
+设 $`s_+=15+25/512`$，$`I=[55/64,56/64]`$。沿用 G0-1 的球面构型、球极投影和能量定义。平面上的四个有标号点按 $`(x,0),(0,-y),(-x,0),(0,y)`$ 排列，经逆球极投影并加入北极得到五点构型。项目共同使用以下闭域：
 
-$$
+```math
 \Psi_4=[43/64,1]^2,\qquad
 \Psi_4^\sharp=I^2,\qquad
 \Psi_8^\sharp=\{(t,t)\mid t\in I\}.
-$$
+```
 
-在 $\Psi_4$ 内证明五点互异。记 $\mathcal E_s(x,y)$ 为其 $R_s$ 能量，$E_s(T_0)$ 为三角双锥能量，$\Theta(s,x,y)=\mathcal E_s(x,y)-E_s(T_0)$。令 $D(s,t)=\Theta(s,t,t)$。函数 $a,b,c$ 给出相应点对的距离平方的倒数。能量公式同时给出各类点对的重数。
+在 $`\Psi_4`$ 内证明五点互异。记 $`\mathcal E_s(x,y)`$ 为其 $`R_s`$ 能量，$`E_s(T_0)`$ 为三角双锥能量，$`\Theta(s,x,y)=\mathcal E_s(x,y)-E_s(T_0)`$。令 $`D(s,t)=\Theta(s,t,t)`$。函数 $`a,b,c`$ 给出相应点对的距离平方的倒数。能量公式同时给出各类点对的重数。
 
-$$
+```math
 a(x)=\frac{(1+x^2)^2}{16x^2},\qquad
 b(x)=\frac{1+x^2}{4},\qquad
 c(x,y)=\frac{(1+x^2)(1+y^2)}{4(x^2+y^2)} .
-$$
+```
 
-$$
+```math
 \begin{aligned}
 \mathcal E_s(x,y)&=a(x)^{s/2}+a(y)^{s/2}
  +2b(x)^{s/2}+2b(y)^{s/2}+4c(x,y)^{s/2},\\
 E_s(T_0)&=2^{-s}+6\,2^{-s/2}+3\,3^{-s/2}.
 \end{aligned}
-$$
+```
 
 | 交付 | 精确陈述 |
 | --- | --- |
-| Critical I | 对每个 $s\in[14,16]$ 和 $(x,y)\in\Psi_4^\sharp$，令 $z=(x+y+(x-y)^2)/2$，则 $z\in I$。当 $x\ne y$ 时，$\mathcal E_s(z,z)<\mathcal E_s(x,y)$。当 $x=y$ 时，两端相等。 |
-| Critical II | 对每个 $s\in[13,15]$，$\Theta(s,x,y)>0$ 在整个 $\Psi_4$ 成立。对每个 $s\in[15,s_+]$，同一严格不等式在 $\Psi_4\setminus\Psi_4^\sharp$ 成立。 |
-| Critical III | 令 $m(s)=\min_{t\in I}D(s,t)$。在 $[15,s_+]$ 上，$m$ 连续且严格递减，每个 $s$ 的极小点 $t_s\in I$ 唯一。存在唯一 $s_*\in(15,s_+)$ 使 $m(s_*)=0$。当 $15\le s<s_*$ 时，所有 $t\in I$ 满足 $D(s,t)>0$。令 $t_*=t_{s_*}$，则 $D(s_*,t_*)=0$，而且对每个 $s\in(s_*,s_+]$ 有 $D(s,t_*)<0$。 |
+| Critical I | 对每个 $`s\in[14,16]`$ 和 $`(x,y)\in\Psi_4^\sharp`$，令 $`z=(x+y+(x-y)^2)/2`$，则 $`z\in I`$。当 $`x\ne y`$ 时，$`\mathcal E_s(z,z)<\mathcal E_s(x,y)`$。当 $`x=y`$ 时，两端相等。 |
+| Critical II | 对每个 $`s\in[13,15]`$，$`\Theta(s,x,y)>0`$ 在整个 $`\Psi_4`$ 成立。对每个 $`s\in[15,s_+]`$，同一严格不等式在 $`\Psi_4\setminus\Psi_4^\sharp`$ 成立。 |
+| Critical III | 令 $`m(s)=\min_{t\in I}D(s,t)`$。在 $`[15,s_+]`$ 上，$`m`$ 连续且严格递减，每个 $`s`$ 的极小点 $`t_s\in I`$ 唯一。存在唯一 $`s_*\in(15,s_+)`$ 使 $`m(s_*)=0`$。当 $`15\le s<s_*`$ 时，所有 $`t\in I`$ 满足 $`D(s,t)>0`$。令 $`t_*=t_{s_*}`$，则 $`D(s_*,t_*)=0`$，而且对每个 $`s\in(s_*,s_+]`$ 有 $`D(s,t_*)<0`$。 |
 
-$t_s$ 为球极投影坐标参数。G0-4 将其对应的球面四棱锥与全局最小值连接。$s=s_*$ 时对角线上的等号仅由 $t_*$ 取得。$s_+$ 用于终局的闭区间比较与存在性证明，v4 Theorem 1.1 的总定理按正文取上端开区间。[v4 §1.2](https://arxiv.org/html/2301.05090v4#S1.SS2)
+$`t_s`$ 为球极投影坐标参数。G0-4 将其对应的球面四棱锥与全局最小值连接。$`s=s_*`$ 时对角线上的等号仅由 $`t_*`$ 取得。$`s_+`$ 用于终局的闭区间比较与存在性证明，v4 Theorem 1.1 的总定理按正文取上端开区间。[v4 §1.2](https://arxiv.org/html/2301.05090v4#S1.SS2)
 
 #### 工作包与验收
 
-**G4-1 对称构型与能量公式。** 依赖 G0-1。证明 $\Psi_4$ 中构型的有效性、五类点对及其重数 $(1,1,2,2,4)$、上面的能量等式和 $c(t,t)=2a(t)$。将 G3 的 $\Upsilon\cap K_4\subseteq\Psi_4$ 接到同一坐标顺序。证明 $z$ 位于 $x,y$ 之间，由 $0\le(x-y)^2\le|x-y|$ 推出 $\sigma(\Psi_4^\sharp)\subseteq\Psi_8^\sharp$。验收同时计算三角双锥距离平方 $2,3,4$ 及其重数 $6,3,1$，为后续证书固定统一的能量差。
+**G4-1 对称构型与能量公式。** 依赖 G0-1。证明 $`\Psi_4`$ 中构型的有效性、五类点对及其重数 $`(1,1,2,2,4)`$、上面的能量等式和 $`c(t,t)=2a(t)`$。将 G3 的 $`\Upsilon\cap K_4\subseteq\Psi_4`$ 接到同一坐标顺序。证明 $`z`$ 位于 $`x,y`$ 之间，由 $`0\le(x-y)^2\le|x-y|`$ 推出 $`\sigma(\Psi_4^\sharp)\subseteq\Psi_8^\sharp`$。验收同时计算三角双锥距离平方 $`2,3,4`$ 及其重数 $`6,3,1`$，为后续证书固定统一的能量差。
 
-**G4-7 Critical I 的有理端点符号。** 依赖 G4-1、C-1。按 §7.1 将能量分为两个对径点对 $G_s$ 和其余八个点对 $H_s$。用 §§7.1 的有理函数分子证书分别复核 $N_{G_2}$、$-N_{H_2}$、$N_{H_{14}}$、$N_{H_{16}}$ 与 $-N_{r_{01}^2}$。在 $(x,y)$ 的仿射坐标中将 $(a-b)^2$ 作为多项式因子提取。核证分解、分母正性及严格端点符号所用的部分和。
+**G4-7 Critical I 的有理端点符号。** 依赖 G4-1、C-1。按 §7.1 将能量分为两个对径点对 $`G_s`$ 和其余八个点对 $`H_s`$。用 §§7.1 的有理函数分子证书分别复核 $`N_{G_2}`$、$`-N_{H_2}`$`、`$`N_{H_{14}}`$`、`$`N_{H_{16}}`$ 与 $`-N_{r_{01}^2}`$。在 $`(x,y)`$ 的仿射坐标中将 $`(a-b)^2`$ 作为多项式因子提取。核证分解、分母正性及严格端点符号所用的部分和。
 
-**G4-2 Critical I 的严格对角对称化。** 依赖 G4-1、G4-7 和 C-3。对角线取等由原能量差给出。$G_s$ 的严格性用 $s/2>1$ 的严格凸性与两个对径点对距离相异推得，$H_s$ 的结果保留 $\ge 0$。若 $H_s-H_s\circ\sigma$ 在闭域取负，连续性把反例移到方形内部，WPD 在内部给出 $s=2,14,16$ 的严格符号。按底数合并同类项，$r'_{01}=r_{01}$ 时最大两项抵消，余下至多三项。严格不等时，最大底数项的系数为负，结合 $s=16$ 的正号得到第四次变号，与按底数排列的系数符号矛盾。验收包含四条边、四个顶点、对角线取等与非对角线严格的统一定理。[v4 §7.1](https://arxiv.org/html/2301.05090v4#S7.SS1)
+**G4-2 Critical I 的严格对角对称化。** 依赖 G4-1、G4-7 和 C-3。对角线取等由原能量差给出。$`G_s`$ 的严格性用 $`s/2>1`$ 的严格凸性与两个对径点对距离相异推得，$`H_s`$ 的结果保留 $`\ge 0`$。若 $`H_s-H_s\circ\sigma`$ 在闭域取负，连续性把反例移到方形内部，WPD 在内部给出 $`s=2,14,16`$ 的严格符号。按底数合并同类项，$`r'_{01}=r_{01}`$ 时最大两项抵消，余下至多三项。严格不等时，最大底数项的系数为负，结合 $`s=16`$ 的正号得到第四次变号，与按底数排列的系数符号矛盾。验收包含四条边、四个顶点、对角线取等与非对角线严格的统一定理。[v4 §7.1](https://arxiv.org/html/2301.05090v4#S7.SS1)
 
-**G4-3 空间二阶导数界。** 依赖 G4-1、C-1。按 v4 Lemma 7.7 建立闭域上的 $\Theta_{xx},\Theta_{yy},\Theta_{xy}>0$，计算中保留 $c_x,c_y\le 0$ 与 $c_{xx}\ge 0$。按 Lemma 7.5 证明在 $[13,16]\times\Psi_4$ 上 $|\Theta_{xx}|,|\Theta_{yy}|\le4$。空间二阶导数先把实幂参数约到 $s=12$，再用 `LemmaC3.m` 的有理分子生成多项式，由 Lean 核对 WPD 和分母正性。
+**G4-3 空间二阶导数界。** 依赖 G4-1、C-1。按 v4 Lemma 7.7 建立闭域上的 $`\Theta_{xx},\Theta_{yy},\Theta_{xy}>0`$，计算中保留 $`c_x,c_y\le 0`$ 与 $`c_{xx}\ge 0`$。按 Lemma 7.5 证明在 $`[13,16]\times\Psi_4`$ 上 $`|\Theta_{xx}|,|\Theta_{yy}|\le4`$。空间二阶导数先把实幂参数约到 $`s=12`$，再用 `LemmaC3.m` 的有理分子生成多项式，由 Lean 核对 WPD 和分母正性。
 
-**G4-8 指数参数二阶导数界。** 依赖 G4-1、C-2，交付 $|\Theta_{ss}|\le1/64$。上界使用单项 $d^{-s}(\log d)^2$，证明在 $s\ge13$ 和相应弦长下界内对 $s,d$ 的单调性。两套十项能量分组分别使用 $d\ge13/10,\sqrt2,\sqrt3$ 的精确下界和重数，认证 $4/440+4/753+2/4184<1/64$。对两个非负和作差时沿用同一上界。[v4 §7.2–7.3](https://arxiv.org/html/2301.05090v4#S7.SS2)
+**G4-8 指数参数二阶导数界。** 依赖 G4-1、C-2，交付 $`|\Theta_{ss}|\le1/64`$。上界使用单项 $`d^{-s}(\log d)^2`$，证明在 $`s\ge13`$ 和相应弦长下界内对 $`s,d`$ 的单调性。两套十项能量分组分别使用 $`d\ge13/10,\sqrt2,\sqrt3`$ 的精确下界和重数，认证 $`4/440+4/753+2/4184<1/64`$。对两个非负和作差时沿用同一上界。[v4 §7.2–7.3](https://arxiv.org/html/2301.05090v4#S7.SS2)
 
-**G4-4 与 G4-9 的共用顶点误差。** 以 G4-3 和 G4-8 的界为输入。对含在该闭域的 $X=J\times Q$，证明 $\min_X\Theta\ge\min_{v(X)}\Theta-(|J|^2/512+\ell(Q)^2)$，其中 $\ell(Q)$ 是正方形边长。按坐标逐次应用一维二阶估计，明确端点也满足界。[v4 §7.2–7.3](https://arxiv.org/html/2301.05090v4#S7.SS2)
+**G4-4 与 G4-9 的共用顶点误差。** 以 G4-3 和 G4-8 的界为输入。对含在该闭域的 $`X=J\times Q`$，证明 $`\min_X\Theta\ge\min_{v(X)}\Theta-(|J|^2/512+\ell(Q)^2)`$，其中 $`\ell(Q)`$ 是正方形边长。按坐标逐次应用一维二阶估计，明确端点也满足界。[v4 §7.2–7.3](https://arxiv.org/html/2301.05090v4#S7.SS2)
 
-**G4-4 与 G4-9 的闭域分割与重放。** G4-4 交付 $[13,15]$ 上的全宽方形，G4-9 交付 $[15,s_+]$ 上去除临界小方形后的区域。两项均使用 G4-3、G4-8 与 C-2。三维闭分割使用一维闭二分的有限积覆盖。用作者程序生成候选分割，以原始闭盒 $[0,16]\times[0,1]^2$ 为起点。Lean 核对分割端点和闭盒覆盖。每个叶节点交付三种结论之一：与目标域不交、位于允许保留的临界小方形、或全盒能量差严格为正。第二种结论在 $s>15$ 的部分适用。在 $s=15$ 的公共面上，优先引用从左侧闭盒取得的严格证书。`Proof.java` 将 $s=13$、$s=s_+$、$x=43/64$、$y=43/64$ 上的相接盒用非严格比较归为无关分支，证明通过能量判定的有限闭叶覆盖两段目标域各自的稠密内部，再用这些闭叶的有限并集覆盖目标域的闭包。因而端点仍由某个通过严格能量判定的闭叶覆盖。每个能量叶以八个顶点的有理下界严格超过 Lemma 7.6 的余项为通过条件。
+**G4-4 与 G4-9 的闭域分割与重放。** G4-4 交付 $`[13,15]`$ 上的全宽方形，G4-9 交付 $`[15,s_+]`$ 上去除临界小方形后的区域。两项均使用 G4-3、G4-8 与 C-2。三维闭分割使用一维闭二分的有限积覆盖。用作者程序生成候选分割，以原始闭盒 $`[0,16]\times[0,1]^2`$ 为起点。Lean 核对分割端点和闭盒覆盖。每个叶节点交付三种结论之一：与目标域不交、位于允许保留的临界小方形、或全盒能量差严格为正。第二种结论在 $`s>15`$ 的部分适用。在 $`s=15`$ 的公共面上，优先引用从左侧闭盒取得的严格证书。`Proof.java` 将 $`s=13`$、$`s=s_+`$`、`$`x=43/64`$`、`$`y=43/64`$ 上的相接盒用非严格比较归为无关分支，证明通过能量判定的有限闭叶覆盖两段目标域各自的稠密内部，再用这些闭叶的有限并集覆盖目标域的闭包。因而端点仍由某个通过严格能量判定的闭叶覆盖。每个能量叶以八个顶点的有理下界严格超过 Lemma 7.6 的余项为通过条件。
 
-v4 §7.2 把写成 $d_i^{-s}$ 的弦长底数列为有理数。实现使用有理的 $d_i^2$，按 $(1/d_i^2)^{s/2}$ 求值，与 `Energy.java` 一致。对正有理底数及有理指数，交叉乘方后以精确整数校验候选上下界。对 $\Theta>0$ 的叶，构型能量逐项向下取界，三角双锥能量逐项向上取界。分割顺序和报告的 21,655 步、14,502 个叶盒用于对照作者程序。发布验收依据覆盖定理和各叶证书。[v4 §7.2](https://arxiv.org/html/2301.05090v4#S7.SS2)
+v4 §7.2 把写成 $`d_i^{-s}`$ 的弦长底数列为有理数。实现使用有理的 $`d_i^2`$，按 $`(1/d_i^2)^{s/2}`$ 求值，与 `Energy.java` 一致。对正有理底数及有理指数，交叉乘方后以精确整数校验候选上下界。对 $`\Theta>0`$ 的叶，构型能量逐项向下取界，三角双锥能量逐项向上取界。分割顺序和报告的 21,655 步、14,502 个叶盒用于对照作者程序。发布验收依据覆盖定理和各叶证书。[v4 §7.2](https://arxiv.org/html/2301.05090v4#S7.SS2)
 
-**G4-5 临界矩形上的严格参数导数。** 依赖 G4-1 和 C-2 的有理幂、对数界。Lemma 7.9 的原数值估计出自 v4 HTML 式 (105)、PDF 第 58 页式 (99) 和旧稿式 (25)。在 $s=15$、$t=55/64$ 代入精确公式所得的 $\partial_sD$ 约为 $-0.00011657814$，大于原式的 $-2^{-7}$。在 $[15,s_+]\times I$ 上直接认证 $\partial_sD<0$。以
-$$
+**G4-5 临界矩形上的严格参数导数。** 依赖 G4-1 和 C-2 的有理幂、对数界。Lemma 7.9 的原数值估计出自 v4 HTML 式 (105)、PDF 第 58 页式 (99) 和旧稿式 (25)。在 $`s=15`$、$`t=55/64`$ 代入精确公式所得的 $`\partial_sD`$ 约为 $`-0.00011657814`$，大于原式的 $`-2^{-7}`$。在 $`[15,s_+]\times I`$ 上直接认证 $`\partial_sD<0`$。以
+
+```math
 \frac{\partial}{\partial s}q^{s/2}=\frac12q^{s/2}\log q
-$$
-逐项求导。候选证书把 $s,t$ 两个区间各等分为 8 份。$a(t)$ 在 $I$ 递减，$b(t)$ 在 $I$ 递增，用这两个性质取得各项的底数区间。采用整数外舍入的 64 个盒，最大上界为 $-653727680174185/2^{64}<-3.54\times10^{-5}$。对数可将底数缩放到 $[1/2,1]$，用反双曲正切级数的有理部分和与尾界。指数项可用缩放后的 Taylor 余项和有理外舍入复现。
+```
 
-**G4-10 固定右端见证。** 依赖 G4-1 与 C-2。核证 $D(s_+,445/512)<0$。该点的外部区间试算约为 $-7.9529631\times10^{-8}$，固定参数的精确幂比较也可认证符号。若采用能量的有理界，构型能量向上取界，三角双锥能量向下取界。验收交付经 Lean 内核核验的严格右端见证。[v4 §7.3](https://arxiv.org/html/2301.05090v4#S7.SS3)
+逐项求导。候选证书把 $`s,t`$ 两个区间各等分为 8 份。$`a(t)`$ 在 $`I`$ 递减，$`b(t)`$ 在 $`I`$ 递增，用这两个性质取得各项的底数区间。采用整数外舍入的 64 个盒，最大上界为 $`-653727680174185/2^{64}<-3.54\times10^{-5}`$。对数可将底数缩放到 $`[1/2,1]`$，用反双曲正切级数的有理部分和与尾界。指数项可用缩放后的 Taylor 余项和有理外舍入复现。
 
-**G4-6 临界指数与对角线极小点。** 依赖 G4-3 的 C31、G4-4、G4-5 和 G4-10。用 C31 得 $\partial_{tt}D=\Theta_{xx}+2\Theta_{xy}+\Theta_{yy}>0$，从而得到闭区间 $I$ 上的严格凸性。固定 $s$ 用紧致性取得最小值，严格凸性给出唯一 $t_s$。由紧致矩形上的一致连续性推出 $m$ 连续。对 $s_1<s_2$，以 $t_{s_1}$ 作比较，得到 $m(s_2)\le D(s_2,t_{s_1})<m(s_1)$。Critical II 及已取得的最小值给出 $m(15)>0$，右端见证给出 $m(s_+)<0$。介值定理和严格递减给出唯一 $s_*$。固定 $t_{s_*}$ 得到临界之后逐点严格胜过三角双锥的见证。验收交付上表的完整 Critical III，并向 G0-4 提供 $s=s_*$ 处唯一对角线取等构型与 $s>s_*$ 各参数的唯一对角线极小构型。
+**G4-10 固定右端见证。** 依赖 G4-1 与 C-2。核证 $`D(s_+,445/512)<0`$。该点的外部区间试算约为 $`-7.9529631\times10^{-8}`$，固定参数的精确幂比较也可认证符号。若采用能量的有理界，构型能量向上取界，三角双锥能量向下取界。验收交付经 Lean 内核核验的严格右端见证。[v4 §7.3](https://arxiv.org/html/2301.05090v4#S7.SS3)
+
+**G4-6 临界指数与对角线极小点。** 依赖 G4-3 的 C31、G4-4、G4-5 和 G4-10。用 C31 得 $`\partial_{tt}D=\Theta_{xx}+2\Theta_{xy}+\Theta_{yy}>0`$，从而得到闭区间 $`I`$ 上的严格凸性。固定 $`s`$ 用紧致性取得最小值，严格凸性给出唯一 $`t_s`$。由紧致矩形上的一致连续性推出 $`m`$ 连续。对 $`s_1<s_2`$，以 $`t_{s_1}`$ 作比较，得到 $`m(s_2)\le D(s_2,t_{s_1})<m(s_1)`$。Critical II 及已取得的最小值给出 $`m(15)>0`$，右端见证给出 $`m(s_+)<0`$。介值定理和严格递减给出唯一 $`s_*`$。固定 $`t_{s_*}`$ 得到临界之后逐点严格胜过三角双锥的见证。验收交付上表的完整 Critical III，并向 G0-4 提供 $`s=s_*`$ 处唯一对角线取等构型与 $`s>s_*`$ 各参数的唯一对角线极小构型。
 
 #### 程序入口与试做顺序
 
@@ -525,9 +570,9 @@ G4-1 的公共定义由各任务共享。G4-5 的 64 格证书与 G4-10 的单�
 
 | 编号与归属 | 输入和输出 | 验收与下游 |
 | --- | --- | --- |
-| C-1 · G1，多项式部分和正性 | 输入有限稀疏多项式、仿射代换和非负坐标域。正支配输出闭单位盒严格正。弱正支配的部分和均非负，给出闭单位盒非负。若全系数和为正，再给出 $(0,1]^n$ 内严格正 | 核证系数表与真实多项式相等、非零项与前缀范围齐全、各仿射子盒覆盖目标。分子证书与分母正性在调用点接合。供 G1-7、G3-3、G3-4、G3-6、G4-3 和 G4-7 使用。 |
+| C-1 · G1，多项式部分和正性 | 输入有限稀疏多项式、仿射代换和非负坐标域。正支配输出闭单位盒严格正。弱正支配的部分和均非负，给出闭单位盒非负。若全系数和为正，再给出 $`(0,1]^n`$ 内严格正 | 核证系数表与真实多项式相等、非零项与前缀范围齐全、各仿射子盒覆盖目标。分子证书与分母正性在调用点接合。供 G1-7、G3-3、G3-4、G3-6、G4-3 和 G4-7 使用。 |
 | C-2 · G4，正有理底数实幂与对数区间 | 对正底数、有理端点和精度参数，输出所需的有理上下界及其正确性证明。定点有理指数的比较使用整数幂。指数区间内的实幂、对数使用单调性和有证明的余项 | 优先用同一接口完成 G4-5 的临界矩形和 G4-10 的右端见证，并核对 G1-2 的一维端点比较。算术区间接口以给定的端点为输入。有限盒覆盖在各调用组完成。G6 的七维能量叶只需有理运算及整数幂。 |
-| C-3 · G1，指数和变号上界 | 对 $f(s)=\sum_i c_i b_i^s$，合并相同的正底数并删除零系数。将底数按顺序排列，输出 $f$ 的符号交替次数受系数变号次数控制 | 用有限个严格异号的采样点表示变号。以共底的有理幂近似保留这些采样点上的符号，再调用多项式的 Descartes 符号法则。供 G4-2 使用。 |
+| C-3 · G1，指数和变号上界 | 对 $`f(s)=\sum_i c_i b_i^s`$，合并相同的正底数并删除零系数。将底数按顺序排列，输出 $`f`$ 的符号交替次数受系数变号次数控制 | 用有限个严格异号的采样点表示变号。以共底的有理幂近似保留这些采样点上的符号，再调用多项式的 Descartes 符号法则。供 G4-2 使用。 |
 
 [Tumanov 临界归约](math/Schwartz五点能量相变_Tumanov临界归约推导.md) · [Tumanov 消元证书](math/Schwartz五点能量相变_Tumanov消元证书.md) · [对称化及临界比较推导](math/Schwartz五点能量相变_对称化与临界比较推导.md)
 
@@ -537,7 +582,7 @@ Tau Ceti 的公开 `v4.36.0` 与项目的 Lean 和 Mathlib 版本一致。下列
 
 | 可调用声明 | 对应工作包与使用条件 |
 | --- | --- |
-| `TauCeti.Sturm.card_roots_toFinset_Icc` | G1-7。给定非零多项式和有序闭区间，按单侧 Sturm 序列数不同实根。可以替代 v4 §4.8 中固定参数 $\beta'_6$ 的根数步骤。全文的参数范围仍须证明。现行 G1-7 以 $(e^{-t}\beta'_s)'>0$ 和端点异号直接处理每个 $s$。[Sturm.OneSided](https://github.com/TauCetiProject/TauCeti/blob/v4.36.0/TauCeti/Algebra/Polynomial/Sturm/OneSided.lean#L462-L467) |
+| `TauCeti.Sturm.card_roots_toFinset_Icc` | G1-7。给定非零多项式和有序闭区间，按单侧 Sturm 序列数不同实根。可以替代 v4 §4.8 中固定参数 $`\beta'_6`$ 的根数步骤。全文的参数范围仍须证明。现行 G1-7 以 $`(e^{-t}\beta'_s)'>0`$ 和端点异号直接处理每个 $`s`$。[Sturm.OneSided](https://github.com/TauCetiProject/TauCeti/blob/v4.36.0/TauCeti/Algebra/Polynomial/Sturm/OneSided.lean#L462-L467) |
 | `TauCeti.exists_finset_deriv_eq_zero` | G1-3。有限多个零点的 Rolle 推论，按连续性和可微性给导数零点。现行路线只需对少数区间使用 Rolle 定理。[LocalExtr.Rolle](https://github.com/TauCetiProject/TauCeti/blob/v4.36.0/TauCeti/Analysis/Calculus/LocalExtr/Rolle.lean) |
 | `TauCeti.coe_onePointHyperplaneHomeoUnitSphere_coe`、`TauCeti.coe_onePointHyperplaneHomeoUnitSphere_infty` | G0-1。将局部球极投影延伸为带无穷远点的同胚，仍须导出 v4 的乘二坐标换算和弦长平方。现行有限坐标加单列北极的表示已足够。[Sphere.Stereographic](https://github.com/TauCetiProject/TauCeti/blob/v4.36.0/TauCeti/Analysis/InnerProductSpace/Sphere/Stereographic.lean) |
 | `TauCeti.convexOn_of_hasFDerivAt_gradient` | G2。开凸域上的 Hessian 半正定推出凸性。G2 的实际验收为闭盒上的严格二次下界及显式矩阵扰动，沿用 v4 的定量证明。[Convex.Hessian](https://github.com/TauCetiProject/TauCeti/blob/v4.36.0/TauCeti/Analysis/Convex/Hessian.lean) |
@@ -553,8 +598,8 @@ Tumanov 组从 Mathlib 取得谱定理、正交变基和有限矩阵工具。G0-
 | --- | --- |
 | `Foundation.Model` 的 `E3`、`UnitSphere`、`sphere_norm`、`antipode`、`sphereOrthogonal` | G0-1、Tumanov 任务。沿用 `EuclideanSpace ℝ (Fin 3)` 和 `Metric.sphere 0 1`。能量使用继承的弦长距离。Tumanov 极小点存在性使用允许重合的球面乘积。 |
 | `Foundation.Orthogonal` 的 `exists_orthogonal_map_pair` | G0-2。直接调用双反射引理，使两对等 Gram 数据的向量对齐。由此固定北极像和最远投影点的横轴方向，再接平面反射、偶度及高度排序。 |
-| `Projection.Backend.Chart` 的 `tangentPlaneCoordinate_projection`、`tangentStereographicInverse_formula`，以及 `Projection.Backend.Lengths` 的 `stereographic_dist_sq` | G0-1，供 G2、G3、G4、G5、G6 共用。取切点 $A$ 为南极，平移后的坐标为 $2p$，其中 $p$ 为 Schwartz 坐标。统一导出平面点对的 $4\|p-q\|^2/((1+\|p\|^2)(1+\|q\|^2))$ 与北极点对的 $4/(1+\|p\|^2)$，接到同一能量定义。 |
-| `Projection.Backend.CircleImage` 的 `stereographicCircleEquation_of_pole`、`Sphere.Basic` 的 `circleSection_norm_sub_sq` | G5-1。得到过投影极的球面圆的平面直线方程，以及圆的中心 $hn$ 与半径平方 $1-h^2$。G5-1 负责球面截线的短弧选择、直径 $4/\sqrt{13}$ 的下界和两步弦高估计。 |
+| `Projection.Backend.Chart` 的 `tangentPlaneCoordinate_projection`、`tangentStereographicInverse_formula`，以及 `Projection.Backend.Lengths` 的 `stereographic_dist_sq` | G0-1，供 G2、G3、G4、G5、G6 共用。取切点 $`A`$ 为南极，平移后的坐标为 $`2p`$，其中 $`p`$ 为 Schwartz 坐标。统一导出平面点对的 $`4\lVert p-q\rVert ^2/((1+\lVert p\rVert ^2)(1+\lVert q\rVert ^2))`$ 与北极点对的 $`4/(1+\lVert p\rVert ^2)`$，接到同一能量定义。 |
+| `Projection.Backend.CircleImage` 的 `stereographicCircleEquation_of_pole`、`Sphere.Basic` 的 `circleSection_norm_sub_sq` | G5-1。得到过投影极的球面圆的平面直线方程，以及圆的中心 $`hn`$ 与半径平方 $`1-h^2`$。G5-1 负责球面截线的短弧选择、直径 $`4/\sqrt{13}`$ 的下界和两步弦高估计。 |
 | `Arc.Basic` 的 `ShortArc`、`Arc.Cone` 的 `ShortArc.mem_region_iff_nonnegative_combination`、`Foundation.InnerProduct` 的 `norm_sub_eq_two_mul_sin_half_angle` | G5-1 的辅助证明与 Tumanov 证明的角度交叉核对。应用短大圆弧引理时，先把小圆平移到圆心再按半径缩放。G1-5 碰撞排除使用第 3.0 节的内积估计。 |
 
 G1-5 的切向变分还可采用 `Foundation.InnerProduct.normalizedUnit` 的归一化，或沿 `Foundation.Coordinates` 的 `OrthonormalFrame.hasDerivAt_arc` 推出同一平衡方程。G5-1 与 G5-2 的有限凸包和坐标权重可从 Mathlib 调用 `Set.Finite.isCompact_convexHull` 和 `convexHull_range_eq_exists_affineCombination`。两项调用以实际弦长和有限顶点族为输入。
@@ -567,18 +612,20 @@ G1-5 的切向变分还可采用 `Foundation.InnerProduct.normalizedUnit` 的归
 
 | 编号与归属 | 输入 | 输出与验收 |
 | --- | --- | --- |
-| G0-N · 扩大区域包含 | G0-1、G0-2、四点 $G_3$ 下界 $128/9$ | 对 $E_{G_3}(X)\le E_{G_3}(T)=51$ 输出 $\Omega^*$ 代表。该域仅将 $p_{01}$ 的上界改成 $4$。原文以北极项在 $3/2,4$ 处的下界和四点下界建立范数约束，验收两处等号。 |
-| G2-N · $G_3$ 局部严格极小 | G2-1 至 G2-5 的矩阵、Taylor 和扰动接口 | 按 v4 §3.7 核证 $3G_3$ 的中心驻点、中心谱界、中心导数及余项，得到 $\xi\in\Omega_0\setminus\{\xi_0\}$ 时 $E_{G_3}(\xi)>E_{G_3}(\xi_0)$。 |
-| G6-N · $G_3$ 分治 | G6-4、$\Omega^*$ | 证明 $\Omega^*\setminus\Omega_0$ 上的严格 $G_3$ 比较。两个根盒和覆盖条件见 Paper 2／G6 小节。与 G0-N、G2-N 组装得到 $G_3$ 全局唯一极小性。 |
-| G1-N · 负指数插值 | G1-10 与正指数插值的基础代数 | 按 v4 Theorem 3.14 交付 $(-2,0)$ 的严格比较。原文省略证明，实施用 2016 v3 Lemma 2.1.1(4) 及 §§6.1、6.5 的 Case 4。该路线要求 $G_2,G_3,G_5$ 的严格优势，$G_2$ 的严格性来自 G1-10 的取等判据。逐弦长下逼近保留负指数的反号和正点距。 |
-| G0-N-A · 负指数定理与辅助势汇总 | G0-N、G2-N、G6-N、G1-N、正指数辅助势比较 | 以 $(-2,0)$ 为开区间证明 Theorem 1.2，并公布 Theorem 1.3 中各全局极小辅助势的等距唯一性。 |
-| G0-P · $k\ge7$ 的显式竞争构型 | G0-1 的距离公式、指数函数的基本不等式 | 对每个整数 $k\ge7$ 构造北极加纬度 $z=-1/k$ 的正方形底棱锥，证明其 $G_k$ 能量小于 $E_{G_k}(T)$。证书验证 $k=7,8,9$ 三个有理不等式及 $k\ge10$ 的统一估计。 |
+| G0-N · 扩大区域包含 | G0-1、G0-2、四点 $`G_3`$ 下界 $`128/9`$ | 对 $`E_{G_3}(X)\le E_{G_3}(T)=51`$ 输出 $`\Omega^*`$ 代表。该域仅将 $`p_{01}`$ 的上界改成 $`4`$。原文以北极项在 $`3/2,4`$ 处的下界和四点下界建立范数约束，验收两处等号。 |
+| G2-N · $`G_3`$ 局部严格极小 | G2-1 至 G2-5 的矩阵、Taylor 和扰动接口 | 按 v4 §3.7 核证 $`3G_3`$ 的中心驻点、中心谱界、中心导数及余项，得到 $`\xi\in\Omega_0\setminus\{\xi_0\}`$ 时 $`E_{G_3}(\xi)>E_{G_3}(\xi_0)`$。 |
+| G6-N · $`G_3`$ 分治 | G6-4、$`\Omega^*`$ | 证明 $`\Omega^*\setminus\Omega_0`$ 上的严格 $`G_3`$ 比较。两个根盒和覆盖条件见 Paper 2／G6 小节。与 G0-N、G2-N 组装得到 $`G_3`$ 全局唯一极小性。 |
+| G1-N · 负指数插值 | G1-10 与正指数插值的基础代数 | 按 v4 Theorem 3.14 交付 $`(-2,0)`$ 的严格比较。原文省略证明，实施用 2016 v3 Lemma 2.1.1(4) 及 §§6.1、6.5 的 Case 4。该路线要求 $`G_2,G_3,G_5`$ 的严格优势，$`G_2`$ 的严格性来自 G1-10 的取等判据。逐弦长下逼近保留负指数的反号和正点距。 |
+| G0-N-A · 负指数定理与辅助势汇总 | G0-N、G2-N、G6-N、G1-N、正指数辅助势比较 | 以 $`(-2,0)`$ 为开区间证明 Theorem 1.2，并公布 Theorem 1.3 中各全局极小辅助势的等距唯一性。 |
+| G0-P · $`k\ge7`$ 的显式竞争构型 | G0-1 的距离公式、指数函数的基本不等式 | 对每个整数 $`k\ge7`$ 构造北极加纬度 $`z=-1/k`$ 的正方形底棱锥，证明其 $`G_k`$ 能量小于 $`E_{G_k}(T)`$。证书验证 $`k=7,8,9`$ 三个有理不等式及 $`k\ge10`$ 的统一估计。 |
 
-G0-P 可用如下短证明作为工作包内的数值和解析路线。候选能量除以 $2^k$ 为
-$$
+G0-P 可用如下短证明作为工作包内的数值和解析路线。候选能量除以 $`2^k`$ 为
+
+```math
 4(1-1/k)^k+4(1+1/k^2)^k+2(2/k^2)^k.
-$$
-$k=7,8,9$ 时有理复算均小于 $6$。$k\ge10$ 时，前两种幂分别由 $e^{-1}<3/8$ 与 $e^{1/k}\le(1-1/k)^{-1}\le10/9$ 控制，第三种幂至多 $(1/50)^{10}$。三者带重数的和小于 $6$，而 $E_{G_k}(T)/2^k=6+3/2^k$。验收时也核对该棱锥五点互异，且 $-1/k$ 位于允许纬度内。[v4 Theorems 1.2–1.3 与 §3.7](https://arxiv.org/html/2301.05090v4#S3.SS7) · [2016 v3 长稿](https://arxiv.org/pdf/1610.03303v3)
+```
+
+$`k=7,8,9`$ 时有理复算均小于 $`6`$。$`k\ge10`$ 时，前两种幂分别由 $`e^{-1}<3/8`$ 与 $`e^{1/k}\le(1-1/k)^{-1}\le10/9`$ 控制，第三种幂至多 $`(1/50)^{10}`$。三者带重数的和小于 $`6`$，而 $`E_{G_k}(T)/2^k=6+3/2^k`$。验收时也核对该棱锥五点互异，且 $`-1/k`$ 位于允许纬度内。[v4 Theorems 1.2–1.3 与 §3.7](https://arxiv.org/html/2301.05090v4#S3.SS7) · [2016 v3 长稿](https://arxiv.org/pdf/1610.03303v3)
 
 ## 7. 形式化与协作参考
 

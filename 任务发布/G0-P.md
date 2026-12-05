@@ -18,7 +18,7 @@
 
 - 完整类型　`FivePointEnergy.TaskStatements.G0.G0_P`
 
-数学估计与有限算术。取北极与纬度 $z=-1/k$ 上的四个正方形顶点。验收构型有效性、$k=7,8,9$ 三项有理比较和 $k\ge10$ 的统一指数函数估计。
+数学估计与有限算术。取北极与纬度 $z=-1/k$ 上的四个正方形顶点。验收构型有效性、$`k=7,8,9`$ 三项有理比较和 $k\ge10$ 的统一指数函数估计。
 
 `python scripts/verify_task.py G0-P --show` 查看登记。`python scripts/verify_task.py G0-P` 核验交付与传递公理。
 

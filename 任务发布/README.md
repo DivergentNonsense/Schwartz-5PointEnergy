@@ -62,12 +62,12 @@
 | [G4-1 对称坐标、弦长与能量](G4-1.md) | 已验收并合并 |
 | [G4-2 Critical I 的严格对角比较](G4-2.md) | 已验收并合并 · [#176](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/176) |
 | [G4-3 空间二阶导数的绝对值界与严格正性](G4-3.md) | 已验收并合并 · [#75](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/75) · [#80](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/80) |
-| [G4-4 Critical II 第一段与顶点余项](G4-4.md) | 共用闭盒条件定理与上下两段已合并（2/3 指数段） · [#171](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/171) · [#30](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/30) · [#89](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/89) |
+| [G4-4 Critical II 第一段与顶点余项](G4-4.md) | 已验收并合并。3/3 指数段已接入[整项证明](../FivePointEnergy/Tasks/G4/Task_G4_4.lean)，中段采用[双割线估计](../执行说明/G4.md#g4-4-中段的双割线估计) · [#171](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/171) · [#30](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/30) · [#89](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/89) |
 | [G4-5 闭临界矩形的参数导数严格负性](G4-5.md) | 已验收并合并 · [#24](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/24) |
 | [G4-6 唯一临界指数与对角线极小值](G4-6.md) | 已验收并合并，唯一临界指数与对角线极小值均已闭合 · [#145](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/145) |
 | [G4-7 Critical I 有理符号证书](G4-7.md) | 已验收并合并 · [#124](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/124) |
 | [G4-8 指数二阶导数的有理界](G4-8.md) | 已验收并合并 · [#27](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/27) |
-| [G4-9 Critical II 第二段与两段合成](G4-9.md) | 上下侧证书已合并，整项汇总待接入 G4-4 · [#149](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/149) · [#150](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/150) |
+| [G4-9 Critical II 第二段与两段合成](G4-9.md) | 已验收并合并。两侧证书与 G4-4 已接入[整项证明](../FivePointEnergy/Tasks/G4/Task_G4_9.lean) · [#149](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/149) · [#150](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/150) |
 | [G4-10 右端点的固定竞争见证](G4-10.md) | 已验收并合并 |
 
 ## G5 闭盒几何下界

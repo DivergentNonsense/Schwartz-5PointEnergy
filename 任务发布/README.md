@@ -22,7 +22,7 @@
 | --- | --- |
 | [G1-1 三套配准矩阵与四个 Rolle 根](G1-1.md) | 已验收并合并 |
 | [G1-2 插值系数与 Case 1 端点正性](G1-2.md) | Case 1 的两个正性引理已合并 · [#56](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/56) |
-| [G1-3 Case 1 根数与逐弦下界](G1-3.md) | 根数与通用符号引理已合并，待登记入口组装 · [#53](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/53) · [#56](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/56) |
+| [G1-3 Case 1 根数与逐弦下界](G1-3.md) | 已验收并合并 · [#71](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/71) |
 | [G1-4 三个势对的 Riesz 能量插值](G1-4.md) | 待交付 |
 | [G1-5 Tumanov 极小点与平衡方程](G1-5.md) | 待交付 |
 | [G1-6 Tumanov Case 0 的矩阵排除](G1-6.md) | 已验收并合并 · [#58](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/58) |
@@ -50,10 +50,10 @@
 | --- | --- |
 | [G3-1 旋转、两次位移与闭域](G3-1.md) | 已验收并合并 · [#22](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/22) |
 | [G3-2 三弦能量比较与联合取等](G3-2.md) | 已验收并合并 · [#63](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/63) |
-| [G3-3 水平移动的四套闭盒证书](G3-3.md) | 待交付 |
-| [G3-4 B42 竖直移动正偏移](G3-4.md) | 待交付 |
-| [G3-5 完整对称化与能量取等](G3-5.md) | 整项条件证明已合并，待 G3-3、G3-4、G3-6 · [#61](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/61) |
-| [G3-6 B43 竖直移动负偏移](G3-6.md) | 待交付 |
+| [G3-3 水平移动的交叉弦比较](G3-3.md) | 已验收并合并 · [#70](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/70) |
+| [G3-4 B42 竖直移动正偏移](G3-4.md) | 已验收并合并 · [#68](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/68) |
+| [G3-5 完整对称化与能量取等](G3-5.md) | 已验收并合并 · [#77](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/77) |
+| [G3-6 B43 竖直移动负偏移](G3-6.md) | 已验收并合并 · [#76](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/76) |
 
 ## G4 临界比较
 
@@ -61,7 +61,7 @@
 | --- | --- |
 | [G4-1 对称坐标、弦长与能量](G4-1.md) | 已验收并合并 |
 | [G4-2 Critical I 的严格对角比较](G4-2.md) | 待交付 |
-| [G4-3 空间二阶导数的绝对值界与严格正性](G4-3.md) | 待交付 |
+| [G4-3 空间二阶导数的绝对值界与严格正性](G4-3.md) | C31 的空间二阶导数严格正性已合并，待纯偏导绝对值上界 · [#75](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/75) |
 | [G4-4 Critical II 第一段与顶点余项](G4-4.md) | 共用闭盒条件定理已合并 · [#30](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/30) |
 | [G4-5 闭临界矩形的参数导数严格负性](G4-5.md) | 已验收并合并 · [#24](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/24) |
 | [G4-6 唯一临界指数与对角线极小值](G4-6.md) | 条件证明已合并 · [#38](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/38) |
@@ -85,7 +85,7 @@
 | --- | --- |
 | [G6-1 母根、闭子盒和范数界](G6-1.md) | 已验收并合并 · [#40](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/40) |
 | [G6-2 区域叶的精确判定](G6-2.md) | 已验收并合并 · [#36](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/36) |
-| [G6-3 定点能量叶及正确性](G6-3.md) | 盒守卫、顶点下界及条件误差界已合并 · [Issue #48](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/48) |
+| [G6-3 定点能量叶及正确性](G6-3.md) | 已验收并合并 · [#73](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/73) |
 | [G6-4 前序证书重放与分片覆盖](G6-4.md) | 条件证明已合并 · [#42](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/42) |
 | [G6-5 五势全域比较的汇总接入](G6-5.md) | 条件组装 |
 | [G6-6 四次势的全域严格比较](G6-6.md) | 待交付 |

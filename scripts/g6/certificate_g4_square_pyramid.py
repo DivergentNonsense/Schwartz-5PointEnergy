@@ -351,7 +351,7 @@ def partition(tree, threshold, combine_limit=None):
     return chunks, joins, root_expr
 
 
-def write_delivery(tree, target, threshold, per_module, combine_limit=None):
+def write_delivery(tree, target, threshold, per_module, combine_limit=None, replay_breaks=()):
     chunks, joins, expression = partition(tree, threshold, combine_limit)
     folder = target / MODULE
     folder.mkdir(parents=True, exist_ok=True)
@@ -364,6 +364,8 @@ def write_delivery(tree, target, threshold, per_module, combine_limit=None):
         "def boxAt := QuarticShapeReplay.subBox shardRoot\n",
     ), encoding="utf-8")
     replay_modules = []
+    replay_tips = []
+    segment_start = 0
     first = count = 0
     for end, (size, _) in enumerate(chunks, 1):
         count += size
@@ -372,7 +374,10 @@ def write_delivery(tree, target, threshold, per_module, combine_limit=None):
         name = f"Replay{len(replay_modules):02}"
         imports = [f"public import {NAMESPACE}.Base"]
         # Bound concurrent kernel replays in a full Lake build.
-        if len(replay_modules) >= 2:
+        if len(replay_modules) in replay_breaks:
+            replay_tips.extend(replay_modules[max(segment_start, len(replay_modules)-2):])
+            segment_start = len(replay_modules)
+        if len(replay_modules) - segment_start >= 2:
             imports.append(f"public import {NAMESPACE}.{replay_modules[-2]}")
         replay_modules.append(name)
         (folder / f"{name}.lean").write_text(source(
@@ -382,8 +387,9 @@ def write_delivery(tree, target, threshold, per_module, combine_limit=None):
             + "\n".join(text for _, text in chunks[first:end]),
         ), encoding="utf-8")
         first, count = end, 0
+    replay_tips.extend(replay_modules[max(segment_start, len(replay_modules)-2):])
     (folder / "Data.lean").write_text(source(
-        [f"public import {NAMESPACE}.Base", *(f"import {NAMESPACE}.{name}" for name in replay_modules[-2:])],
+        [f"public import {NAMESPACE}.Base", *(f"import {NAMESPACE}.{name}" for name in replay_tips)],
         "".join("set_option maxRecDepth 12000 in\nset_option maxHeartbeats 5000000 in\n"
                 f"private theorem {name} : StrictOnBlock .g4 (boxAt {path_text(address)}) :=\n"
                 + textwrap.fill(expr, width=112, initial_indent="  ", subsequent_indent="    ",

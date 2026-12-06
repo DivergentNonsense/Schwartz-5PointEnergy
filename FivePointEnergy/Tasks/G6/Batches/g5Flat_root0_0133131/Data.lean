@@ -1,6 +1,10 @@
 module
 
 public import FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131.Base
+import FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131.Replay1222
+import FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131.Replay1223
+import FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131.Replay1378
+import FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131.Replay1379
 import FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131.Replay1534
 import FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131.Replay1535
 

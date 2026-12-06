@@ -64,7 +64,8 @@ def main():
     stats = Counter()
     tree = tree_for(ROOT, quartic_partition(), stats)
     counts = Counter(leaf_rules(tree))
-    chunks, modules = write_delivery(ROOT, tree, args.output, Path(__file__).name, combine_limit=32)
+    chunks, modules = write_delivery(ROOT, tree, args.output, Path(__file__).name,
+                                    combine_limit=32, replay_breaks=(1224, 1380))
     print(dict(stats), dict(counts), f'{sum(counts.values())} leaves, {chunks} chunks, {modules} replay modules')
 
 

@@ -1,5 +1,6 @@
 name: Lean build
-run-name: ${{ inputs.pr && format('Lean replay PR #{0}', inputs.pr) || github.event.pull_request.title || 'Lean build' }}
+run-name: >-
+  ${{ inputs.pr && format('Lean replay PR #{0}', inputs.pr) || github.event.pull_request.title || 'Lean build' }}
 
 on:
   pull_request:

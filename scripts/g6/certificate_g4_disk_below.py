@@ -52,8 +52,9 @@ def main():
                  '    (fun q h => SecondMomentTail.energy_g4_gt_of_x q\n'
                  '      (by simpa only [Rat.cast_div, Rat.cast_ofNat] using h)) checkedComparison\n\n'
                  'theorem comparison :')
+    region = 'A' if args.path.startswith('0') else 'B−'
     replace_once(args.output / f'{core.MODULE}.lean', 'retained A root 0133131',
-                 f'retained B− root {args.path}')
+                 f'retained {region} root {args.path}')
     print(args.path, (tree.size + 1)//2, dict(Counter(grouped.tally(tree))),
           f'{chunks} chunks, {modules} replay modules')
 

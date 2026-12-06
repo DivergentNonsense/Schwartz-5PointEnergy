@@ -2,7 +2,6 @@ module
 
 public import FivePointEnergy.TaskStatements.Numerics.G1
 public import FivePointEnergy.Tasks.G1.Task_G1_N.Identities
-public import FivePointEnergy.Tasks.G1.Task_G1_N.TaylorCert
 public import FivePointEnergy.Tasks.G1.Task_G1_N.CertificateData
 
 /-! Positivity of the four nonconstant coefficients and negativity at the origin. -/
@@ -15,7 +14,7 @@ public abbrev Statement : Prop :=
 /-
 The four coefficients and the value at 4 are rational combinations of
 2 ^ u, 3 ^ u, 4 ^ u, u * 2 ^ u and u * 3 ^ u with u = -s / 2.  `Identities`
-rewrites them as `claim` values and `TaylorCert` certifies positivity on (0, 1).
+rewrites them as `claim` values and the two Bernstein certificates per expression cover (0, 1).
 -/
 
 public theorem proof : Statement := by

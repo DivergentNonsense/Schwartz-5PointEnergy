@@ -2,7 +2,6 @@ module
 
 public import FivePointEnergy.TaskStatements.Numerics.G1
 public import FivePointEnergy.Tasks.G1.Task_G1_N.Identities
-public import FivePointEnergy.Tasks.G1.Task_G1_N.TaylorCert
 public import FivePointEnergy.Tasks.G1.Task_G1_N.CertificateData
 
 /-! Negative-exponent interpolation endpoint derivative. -/
@@ -13,8 +12,7 @@ public abbrev Statement : Prop :=
   FivePointEnergy.TaskStatements.Numerics.G1.DeltaPositive
 
 /-
-Expand ψₛ(0) using the existing Case 4 polynomial. Prove positivity near both
-endpoints and cover the middle interval with exact rational Taylor certificates.
+Expand ψₛ(0) using the existing Case 4 polynomial. The two endpoint Taylor polynomials cover the open interval.
 -/
 
 public theorem proof : Statement := by

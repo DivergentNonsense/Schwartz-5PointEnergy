@@ -21,7 +21,7 @@
 
 主要分析证明。按 2016 v3 Case 4 从五列插值重建 $\Gamma_s(0)$，验证 $H=\Gamma_s/R_s-1$ 的近零行为、$`H'(2)<0`$ 与四个零点。验收负指数的反号、正距离和开区间两端。
 
-两个已合并的证书均覆盖 $-2<s<0$。`DeltaPositive` 用 1,112 个证书区间证明 $\delta(s)>0$。`CoefficientsAndOrigin` 用 468 个证书区间证明 $a_1(s),\ldots,a_4(s)>0$ 与 $-\Gamma_s(0)>0$。 [证书数据](../FivePointEnergy/Tasks/G1/Task_G1_N/CertificateData.lean) · [数值任务分工](../TASKS.md#大型数值任务认领)
+两个已合并的证书均覆盖 $-2<s<0$。`DeltaPositive` 用两个半区间上的 Taylor–Bernstein 检查证明 $\delta(s)>0$。`CoefficientsAndOrigin` 用五组各两个半区间的检查证明 $a_1(s),\ldots,a_4(s)>0$ 与 $-\Gamma_s(0)>0$。 [证书数据](../FivePointEnergy/Tasks/G1/Task_G1_N/CertificateData.lean) · [数值任务分工](../TASKS.md#大型数值任务认领)
 
 `python scripts/verify_task.py G1-N --show` 查看登记。`python scripts/verify_task.py G1-N` 核验交付与传递公理。
 

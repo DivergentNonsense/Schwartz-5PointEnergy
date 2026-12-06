@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 `claim terms u = Σ_j (alpha_j + beta_j * u) * base_j ^ u`
 
 的形式，`base_j ∈ {2, 3, 4}`，`alpha_j, beta_j ∈ ℚ`。本模块登记这些项表，
-证书框架 `TaylorCert.lean` 与恒等式模块 `Identities.lean` 都从这里导入。
+证书检查器 `Bernstein.lean` 与恒等式模块 `Identities.lean` 都从这里导入。
 
 记 `u = -s / 2`，于是 `s ∈ (-2, 0)` 等价于 `u ∈ (0, 1)`。
 -/

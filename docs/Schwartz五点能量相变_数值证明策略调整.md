@@ -68,3 +68,19 @@ C-1 核证稀疏多项式的弱或严格正支配，C-2 将有理实幂、对数
 ### G6 在固定分区上替换能量叶
 
 Schwartz v4 §10 的递归分裂仍提供子盒覆盖。在目标归一化域内，非轴点的模至多等于轴坐标，且至多为 3/2。对每个矩形先取另一坐标平方的下界，利用圆盘不等式缩小当前坐标，再把裁剪盒上的点对能量下界传回原盒。原分裂仅在祖先盒的严格比较尚未成立时使用。四个已验收的三次势根盒分别复用四次势或平五次势的分区，由三次势自己的下界闭合。已登记的困难四次势子盒还可对五个单位向量的有理加权和使用模平方非负性。 [Schwartz v4 §10](https://arxiv.org/html/2301.05090v4#S10) · [逐根结果、实测与 Lean 命令](../Schwartz五点能量相变_Lean数值验证实现指南.md#g6-固定分区上的圆盘裁剪矩估计与加权-gram-判定)
+
+### G6 分区与能量下界的后续调整
+
+| 原论文环节 | 已采用的 Lean 策略与交付证据 |
+| --- | --- |
+| v4 §10 递归分割闭盒 | 闭覆盖从按投影分量二分或四分扩展到沿七个坐标逐一二分。二分交界由 `BinaryMomentReplay.strictOnBlock_of_split` 覆盖，区域排除对矩形使用 `RectangularExclusion.sound`。#231 在同一组三次势根盒的生成记录中采用 739 叶的坐标二分，相应两种四分试算为 1113 和 1115 叶。 [#231](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/231) |
+| v4 §10 对每个势单独选择分区 | 保留同路径源树的分裂方向，在目标势自己的闭域和轴截断上重判。祖先通过即剪去后代。旧叶有少量缺口时用 `certificate_frame_moment_below.py --patch-local` 有界补算。64 份实查中直接闭合 0 份，局部补算后验收 9 份，其中 6 份直接合入，余 3 份由原认领者在 #250 交付。#251 还采用了逐坐标源树的局部延伸。 [逐根筛查](G6跨势证书逐根筛查.md) · [#250](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/250) · [#251](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/251) |
+| v4 §8 能量下界与 §10 终端盒判定 | 按势使用一次矩、紧框架二阶矩和北极点对下界。四棱锥分组把四条相邻边及两组北极边分别取切线，保留两个对顶点组高度和的乘积，在区间四角求下界。#230 在四次势样本中使用分组界，#249、#253 和 #255 使用 `GroupedOppositeBound.sound` 与 `GroupedMomentReplay.sound` 将分组切线核验用于六次势与锐十次势。 [#230](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/230) · [#249](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/249) · [#255](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/255) |
+| v4 §§5、10 三角双锥附近的局部判定 | 四次势的部分终端盒调用局部形状正规形及投影行列式给出的框架下界，结合共用分组与矩估计。#234 的 3848 叶中有 121 叶使用形状判据。#244 的 5068 叶中有 193 叶使用行列式形状界、90 叶使用参考形状界。 [#234](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/234) · [#244](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/244) |
+| v4 §10 平五次势的带符号混合能量 | 保留负线性项，在候选盒对平五次势本身认证一次矩或平方切线界。#248 使用分组下界，#237 在 A 区沿六次势原分区补足缺口，2157 个目标叶中有 1770 个紧一次矩叶，另有 387 个区域叶。 [#248](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/248) · [#237](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/237) |
+
+### 六次势与锐十次势的联合分区试验
+
+母树路径 `1023020` 先截到首坐标上界 `39/32`，再沿 `BinaryMomentReplay` 的七轴编号取 `[(1,false),(2,true),(3,true),(4,true)]`。在这一个固定闭子盒上，分别生成两棵树使用 482 次几何界计算，两棵树合计 47 个终端。联合生成共用点对区间及矩数据，使用 303 次几何界计算，合成树有 29 个终端。将联合树按两势提前闭合的位置投影到现有重放器，六次势核验 29 叶，锐十次势核验 20 叶。两条闭比较和各自的传递公理均已由 Lean 验收。
+
+结构共用节省了 37.1% 的几何界计算，现有 Lean 接口分别重放两势的叶，联合分区派生的重放合计 49 叶，独立分区为 47 叶。依赖加载后的单线程整次运行，联合为 35.69 秒，独立两次为 34.52 和 37.67 秒。本样本实证的收益在于生成阶段的几何界复用。两条候选整段路径在预设搜索预算内均留有子盒，因此试验登记只覆盖上述子盒，整根比较继续按各势认领。 [已验收的双势共用树实例 #207](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/207) · [本次 Lean 样本](../scripts/g6/CheckJointMomentSample.lean)

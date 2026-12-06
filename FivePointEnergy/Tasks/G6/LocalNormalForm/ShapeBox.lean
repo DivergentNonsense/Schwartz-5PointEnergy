@@ -91,13 +91,13 @@ private theorem coeff_cast (b : Block) (φ η : ℚ) :
     · ring_nf; simp
     · congr 2 <;> ring_nf
 
-private theorem no_zero_shape {b : Block} {x : Configuration} (hx : Contains b x)
-    (hd : parametersOf x ∈ PotentialId.g4.domain)
+private theorem no_zero_shape {p : PotentialId} {b : Block} {x : Configuration} (hx : Contains b x)
+    (hd : parametersOf x ∈ p.domain)
     (hs₀ : 0 < (b 0).xlo) (hs₁ : (b 1).yhi < 0) (hs₃ : 0 < (b 3).ylo)
     {s : PoleAxis (point x 0) (point x 2)} {w : E3} {d : ℝ}
     (hc : point x 1 + point x 3 + point x 4 = w + d • s.direction) :
     ‖s.midpoint‖ ≠ 0 ∨ ‖w‖ ≠ 0 ∨ dotSquareSum (point x 1) (point x 3) (point x 4) s.direction ≠ 0 := by
-  have hdΩ := Task_G6_4.domain_subset_omegaStar .g4 hd
+  have hdΩ := Task_G6_4.domain_subset_omegaStar p hd
   obtain ⟨_, _, _, _, _, _, _, hz⟩ := hdΩ
   have hpar := from_cubeCoordinates (show (x 0).2 = 0 from hz)
   have hsigns : 0 < cubeCoordinates x 0 ∧ cubeCoordinates x 2 < 0 ∧ 0 < cubeCoordinates x 6 :=
@@ -108,11 +108,19 @@ private theorem no_zero_shape {b : Block} {x : Configuration} (hx : Contains b x
   rw [hpar] at hc₀
   by_contra! he
   have hp := hc₀ hc he.1 he.2.1 he.2.2
-  exact outside_local_of_domain .g4 hd ⟨tbpCenter, fun _ => by simp, by simpa only [hp] using hpar⟩
+  exact outside_local_of_domain p hd ⟨tbpCenter, fun _ => by simp, by simpa only [hp] using hpar⟩
 
-theorem checkShapeBox_sound {b : Block} {φ η : ℚ} (h : checkShapeBox b φ η = true) :
-    StrictOnBlock .g4 b := by
-  obtain ⟨h₀,h₁,h₃,hR,hgap,hφ,hφ₁,hη,hη₁,hr,hc,hA,hD,hAC⟩ := of_decide_eq_true h
+/-- Apply the common geometric part of the shape test to any of the six potentials. -/
+theorem strict_of_shape_coefficients {p : PotentialId} {b : Block} {φ η : ℚ}
+    (h₀ : 0 < (b 0).xlo) (h₁ : (b 1).yhi < 0) (h₃ : 0 < (b 3).ylo)
+    (hR : 0 < (halfLengthSqBounds b).1) (hgap : 0 < referenceAxisGap b)
+    (hφ : 0 < φ) (hφ₁ : φ ≤ 1) (hη : 0 < η) (hη₁ : η ≤ 1)
+    (hr : 0 ≤ ringLower b) (hc : 0 ≤ crossLower b)
+    (hlA : 0 < shapeA p (crossLower b) (boxFrame b φ))
+    (hlD : 0 < shapeD p (ringLower b) (crossLower b) (halfLengthSqBounds b).1
+      (axialUpper b) (ringCentroidUpper b) η)
+    (hlAC : (2*PairTangent.slope p 2)^2 < shapeA p (crossLower b) (boxFrame b φ) *
+      shapeC p (ringLower b) (boxFrame b φ) (ringCentroidUpper b) η) : StrictOnBlock p b := by
   intro x hx hd
   have ha := point_unit x 0
   have hb := point_unit x 2
@@ -154,6 +162,14 @@ theorem checkShapeBox_sound {b : Block} {φ η : ℚ} (h : checkShapeBox b φ η
       (halfLengthSq_mem hx s).1, axial_le hx s hR, ringCentroid_le hx,
       Rat.cast_nonneg.mpr hr, ringLower_sound hx, Rat.cast_nonneg.mpr hc,
       crossLower_sound hx, Rat.cast_pos.mpr hη, by exact_mod_cast hη₁⟩
+  have hlt := groupedEnergy_gt p hsh hlA hlD hlAC (no_zero_shape hx hd h₀ h₁ h₃ hcen.1)
+  change energy p.potential tbp < energy p.potential (avatar (parametersOf x))
+  rw [energy_eq_groupedEnergy p (avatar (parametersOf x))]
+  exact hlt
+
+theorem checkShapeBox_sound {b : Block} {φ η : ℚ} (h : checkShapeBox b φ η = true) :
+    StrictOnBlock .g4 b := by
+  obtain ⟨h₀,h₁,h₃,hR,hgap,hφ,hφ₁,hη,hη₁,hr,hc,hA,hD,hAC⟩ := of_decide_eq_true h
   obtain ⟨hA', hC', hD'⟩ := coeff_cast b φ η
   have hlA : 0 < shapeA .g4 (crossLower b) (boxFrame b φ) :=
     hA' ▸ Rat.cast_pos.mpr hA
@@ -165,9 +181,6 @@ theorem checkShapeBox_sound {b : Block} {φ η : ℚ} (h : checkShapeBox b φ η
     rw [← hA', ← hC']
     norm_num [PairTangent.slope]
     exact_mod_cast hAC
-  have hlt := groupedEnergy_gt .g4 hsh hlA hlD hlAC (no_zero_shape hx hd h₀ h₁ h₃ hcen.1)
-  change energy PotentialId.g4.potential tbp < energy PotentialId.g4.potential (avatar (parametersOf x))
-  rw [energy_eq_groupedEnergy .g4 (avatar (parametersOf x))]
-  exact hlt
+  exact strict_of_shape_coefficients h₀ h₁ h₃ hR hgap hφ hφ₁ hη hη₁ hr hc hlA hlD hlAC
 
 end FivePointEnergy.Tasks.G6.LocalNormalForm

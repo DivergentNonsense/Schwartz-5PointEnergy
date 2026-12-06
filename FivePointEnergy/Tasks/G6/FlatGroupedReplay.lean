@@ -1,6 +1,8 @@
 module
 
 public import FivePointEnergy.Tasks.G6.GroupedOppositeBound
+public import FivePointEnergy.Tasks.G6.FlatBipyramidBound
+public import FivePointEnergy.Tasks.G6.LocalNormalForm.FlatShapeBox
 public import FivePointEnergy.Tasks.G6.TightFlatFrame
 import all FivePointEnergy.Tasks.G6.TightFrameReplay
 public import FivePointEnergy.Tasks.G6.DiskClip
@@ -17,6 +19,8 @@ open FivePointEnergy.G6 FivePointEnergy.TaskStatements.G6 PairBatches
 
 inductive Bound
   | exclude (code : ℕ)
+  | shape (φ η : ℚ)
+  | bipyramid
   | empty
   | firstMoment (contact : ℚ)
   | secondMoment (contact : ℚ)
@@ -24,6 +28,8 @@ inductive Bound
 
 def Bound.check (b : Block) : Bound → Bool
   | .exclude k => RectangularExclusion.check k b
+  | .shape φ η => LocalNormalForm.FlatShape.checkShapeBox b φ η
+  | .bipyramid => decide (Batches.g4_root0_0022020.PairInterval.tbpQ .g5Flat < FlatBipyramidBound.lower b)
   | .empty => TightFrameReplay.empty b
   | .firstMoment t => TightPairMoments.checkAt .first .g5Flat b t
   | .secondMoment t => TightFlatFrame.check b t
@@ -32,6 +38,8 @@ def Bound.check (b : Block) : Bound → Bool
 private theorem bound_sound (b : Block) (c : Bound) (h : c.check b = true) : StrictOnBlock .g5Flat b := by
   cases c with
   | exclude => exact RectangularExclusion.sound h
+  | shape => exact LocalNormalForm.FlatShape.checkShapeBox_sound h
+  | bipyramid => exact FlatBipyramidBound.sound h
   | empty => exact TightFrameReplay.empty_sound h
   | firstMoment => exact TightPairMoments.soundAt .first .g5Flat h
   | secondMoment => exact TightFlatFrame.sound h

@@ -176,7 +176,7 @@ def square_margin(xyz, ds):
     return 2 * (min(D*(constant+sp*x+sq*y)+sa*(x*y+hdot) for x in p for y in q) // D)
 
 
-def shape_weights(box, xyz, ds):
+def shape_weights(box, xyz, ds, *, signed_quintic=False):
     if box[0][0] <= 0 or box[1][3] >= 0 or box[3][2] <= 0:
         return None
     ring = tuple(ds[PAIR_INDEX[i, j]] for i, j in combinations(RING, 2))
@@ -221,17 +221,24 @@ def shape_weights(box, xyz, ds):
             sum(xyz[i][k][1] for i in (1,3))+(D if k==2 else 0))[1],D)
             for k in range(3)),
     )
-    k1 = lo_ring**2 + 2*lo_ring*D + 3*D2
-    k2 = lo_cross**2 + 4*lo_cross*D + 12*D2
-    denominator = 8*k2*lower_r + 12*D**3 + 3*k1*(4*axial-ring_centroid)
+    if signed_quintic:
+        # Exact tangent cofactors at 1 and 2 for u^5-25u.
+        k1 = lo_ring**3 + 2*D*lo_ring**2 + 3*D2*lo_ring + 4*D**3
+        k2 = lo_cross**3 + 4*D*lo_cross**2 + 12*D2*lo_cross + 32*D**3
+        unit, s0, s1, s2 = D**4, -25, -20, 55
+    else:
+        k1 = lo_ring**2 + 2*lo_ring*D + 3*D2
+        k2 = lo_cross**2 + 4*lo_cross*D + 12*D2
+        unit, s0, s1, s2 = D**3, 0, 4, 32
+    denominator = 8*k2*lower_r + 3*s1*unit + 3*k1*(4*axial-ring_centroid)
     if denominator <= 0:
         return None
     eta_index = grid*12*k1*axial//denominator + 1
     if eta_index > grid:
         return None
-    a = 8*k2*frame
-    c = 4*D**3*grid + k1*(4*(grid-eta_index)*frame - grid*ring_centroid)
-    if a*c > 4096*grid*D**6:
+    a = 4*s0*unit + 8*k2*frame
+    c = s1*unit*grid + k1*(4*(grid-eta_index)*frame - grid*ring_centroid)
+    if a > 0 and a*c > (2*s2*unit)**2 * grid:
         return Fraction(phi_index,grid), Fraction(eta_index,grid)
     return None
 
@@ -318,8 +325,9 @@ def certificate_text(node):
     return f".split {node.axis} ({certificate_text(node.lower)}) ({certificate_text(node.upper)})"
 
 
-def partition(tree, threshold):
+def partition(tree, threshold, combine_limit=None):
     chunks = []
+    joins = []
 
     def visit(node, path):
         if node.size <= threshold:
@@ -328,16 +336,23 @@ def partition(tree, threshold):
             body = f"sound _ ({certificate_text(node)})"
             text += textwrap.fill(body, width=110, initial_indent="  ", subsequent_indent="    ")
             chunks.append((node.size, text + "\n    (by decide +kernel)\n"))
-            return name
-        l = visit(node.lower, path + ((node.axis, False),))
-        r = visit(node.upper, path + ((node.axis, True),))
-        return f"(QuarticShapeReplay.strictOnBlock_of_split (b := boxAt {path_text(path)}) {node.axis} {l} {r})"
+            return name, 1
+        l, left_size = visit(node.lower, path + ((node.axis, False),))
+        r, right_size = visit(node.upper, path + ((node.axis, True),))
+        expr = f"(QuarticShapeReplay.strictOnBlock_of_split (b := boxAt {path_text(path)}) {node.axis} {l} {r})"
+        size = left_size + right_size
+        if combine_limit and size >= combine_limit:
+            name = f"combined{len(joins)}"
+            joins.append((name, path, expr))
+            return name, 1
+        return expr, size
 
-    return chunks, visit(tree, ())
+    root_expr, _ = visit(tree, ())
+    return chunks, joins, root_expr
 
 
-def write_delivery(tree, target, threshold, per_module):
-    chunks, expression = partition(tree, threshold)
+def write_delivery(tree, target, threshold, per_module, combine_limit=None):
+    chunks, joins, expression = partition(tree, threshold, combine_limit)
     folder = target / MODULE
     folder.mkdir(parents=True, exist_ok=True)
     path = list(map(int, ROOT))
@@ -369,7 +384,12 @@ def write_delivery(tree, target, threshold, per_module):
         first, count = end, 0
     (folder / "Data.lean").write_text(source(
         [f"public import {NAMESPACE}.Base", *(f"import {NAMESPACE}.{name}" for name in replay_modules[-2:])],
-        "set_option maxRecDepth 12000 in\nset_option maxHeartbeats 5000000 in\n"
+        "".join("set_option maxRecDepth 12000 in\nset_option maxHeartbeats 5000000 in\n"
+                f"private theorem {name} : StrictOnBlock .g4 (boxAt {path_text(address)}) :=\n"
+                + textwrap.fill(expr, width=112, initial_indent="  ", subsequent_indent="    ",
+                                break_long_words=False, break_on_hyphens=False) + "\n\n"
+                for name, address, expr in joins)
+        + "set_option maxRecDepth 12000 in\nset_option maxHeartbeats 5000000 in\n"
         "private theorem rootComparison : StrictOnBlock .g4 shardRoot :=\n"
         + textwrap.fill(expression, width=112, initial_indent="  ", subsequent_indent="    ",
                         break_long_words=False, break_on_hyphens=False)

@@ -126,37 +126,37 @@ G4-4 的三个指数段和 G4-9 的两侧均已验收并合并。中段的双割
 
 记 $x_0=p_{00}$、$y_j=p_{j1}$。对普通目标域及三次势的扩展域，使用 `omega`、`omegaStar` 已有的约束 $y_1\le y_2\le y_3$、$0\le y_2$ 和 $\|p_j\|\le x_0$（$j=1,2,3$）。当 $x_0\le1$，后三个点可用坐标在 $[-1,1]$ 的闭单位方形覆盖。其余分支只保留纵区间下端非递减的路径。具体取 $y_1\le0$ 时的闭高度带 $[-2,-1],[-1,0]$，及非负高度的闭带 $[0,1],[1,2]$。在整数分界处按同一单调规则选闭带，$y_1=0$ 的下侧分支取 $[-1,0]$、上侧分支取 $[0,1]$，故共享面仍被覆盖。各点的横坐标均按固定母树闭区间选择。 [普通与扩展域](FivePointEnergy/Geometry/ExtendedRegion.lean) · [固定母树](FivePointEnergy/G6/Partition.lean)
 
-按 Lean 导出的保留清单统计，固定母树共含 **4564 个保留根盒**。三次势的扩展母根解析覆盖 1280 盒。普通母根上，G6-6 至 G6-9、G6-N 各有 593/656 盒由解析定理直接覆盖，包含此前采用的全部 104 个普通根盒证书。整盒解析归约留下的几何路径及有理端点在五势间完全相同，A 区 7 盒、B− 区 56 盒。B+ 整块及其公共面直接引用 `Regional.ordinaryUpper`。按四次、平五次、六次、锐十次、三次势的顺序，A 区分别待交 0、4、0、2、0 盒，B− 区分别待交 0、8、0、4、3 盒，合计 **21 份根盒比较**。G6-10 的四个竞争区根盒已全部覆盖。 [本轮采用的根盒比较](https://github.com/Phat-137/Schwartz-5PointEnergy/compare/fc550965f8d8...00c0eb1bf7a1)
+按 Lean 导出的保留清单统计，固定母树共含 **4564 个保留根盒**。三次势的扩展母根解析覆盖 1280 盒。普通母根上，G6-6 至 G6-9、G6-N 各有 593/656 盒由解析定理直接覆盖，包含此前采用的全部 104 个普通根盒证书。整盒解析归约留下的几何路径及有理端点在五势间完全相同，A 区 7 盒、B− 区 56 盒。B+ 整块及其公共面直接引用 `Regional.ordinaryUpper`。按四次、平五次、六次、锐十次、三次势的顺序，A 区分别待交 0、4、0、2、0 盒，B− 区分别待交 0、8、0、4、3 盒，合计 **21 份根盒比较**。G6-10 的四个竞争区根盒已全部覆盖。 [本轮采用的根盒比较](https://github.com/Phat-137/Schwartz-5PointEnergy/compare/fc550965f8d8...e7d1a4b83e02)
 
 在原任务 Issue 将新清单与已登记路径取交集，交集由原认领人继续交付。新认领者只登记余下的空闲路径。
 
 ### G6 根盒认领快照
 
-截至 2026-12-06 19:21（北京时间），剩余 **21 份**，已认领 **21 份**（其中 **7 份**已有开放 PR），空闲 **0 份**。
+截至 2026-12-06 19:23（北京时间），剩余 **21 份**，已认领 **21 份**（其中 **7 份**已有开放 PR），空闲 **0 份**。
 
 | 任务 | 根盒路径 | 认领登记 | 交付 |
 | --- | --- | --- | --- |
-| G6-7 | `0023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
-| G6-7 | `0023131` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | [#319](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/319) |
-| G6-7 | `0133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
-| G6-7 | `0133131` | [DivergentNonsense](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7450764081) | 已认领 |
-| G6-7 | `1023020` | [Huasushis](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7454210654) | 已认领 |
-| G6-7 | `1023031` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
-| G6-7 | `1023120` | [Huasushis](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7454210654) | 已认领 |
-| G6-7 | `1023131` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
-| G6-7 | `1133020` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
-| G6-7 | `1133031` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
-| G6-7 | `1133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
-| G6-7 | `1133131` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | [#318](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/318) |
-| G6-9 | `0023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7454546501) | 已认领 |
-| G6-9 | `0133120` | [qq290637843](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453771048) | 已认领 |
-| G6-9 | `1023020` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | [#315](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/315) |
-| G6-9 | `1023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | 已认领 |
-| G6-9 | `1133020` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | [#311](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/311) |
-| G6-9 | `1133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | [#313](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/313) |
-| G6-N | `1023031` | [shiningdracon](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116#issuecomment-7452357783) | 已认领 |
-| G6-N | `1023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116#issuecomment-7453085650) | [#303](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/303) |
-| G6-N | `1133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116#issuecomment-7453085650) | [#301](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/301) |
+| **G6-7** | `0023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
+| **G6-7** | `0023131` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | [#319](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/319) |
+| **G6-7** | `0133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
+| **G6-7** | `0133131` | [DivergentNonsense](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7450764081) | 已认领 |
+| **G6-7** | `1023020` | [Huasushis](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7454210654) | 已认领 |
+| **G6-7** | `1023031` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
+| **G6-7** | `1023120` | [Huasushis](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7454210654) | 已认领 |
+| **G6-7** | `1023131` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
+| **G6-7** | `1133020` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
+| **G6-7** | `1133031` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
+| **G6-7** | `1133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | 已认领 |
+| **G6-7** | `1133131` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/113#issuecomment-7455176087) | [#318](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/318) |
+| **G6-9** | `0023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7454546501) | 已认领 |
+| **G6-9** | `0133120` | [qq290637843](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453771048) | 已认领 |
+| **G6-9** | `1023020` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | [#315](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/315) |
+| **G6-9** | `1023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | 已认领 |
+| **G6-9** | `1133020` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | [#311](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/311) |
+| **G6-9** | `1133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/115#issuecomment-7453916434) | [#313](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/313) |
+| **G6-N** | `1023031` | [shiningdracon](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116#issuecomment-7452357783) | 已认领 |
+| **G6-N** | `1023120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116#issuecomment-7453085650) | [#303](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/303) |
+| **G6-N** | `1133120` | [txia36079-bot](https://github.com/Phat-137/Schwartz-5PointEnergy/issues/116#issuecomment-7453085650) | [#301](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/301) |
 
 在 A 和 B− 分别调用 `Regional.retained_of_remaining` 与 `strictOnBlock_of_retained`，将两块的结论传给 `Regional.fullDomain_of_two_blocks`，即可得到该势的 `FullDomainComparison`。剩余子树继续采用[整盒判据](执行说明/G6.md#普通母根的整盒解析证明)和[首坐标截断](执行说明/G6.md#五个势的首坐标截断)。双锐势直接调用[竞争区全域定理](FivePointEnergy/Tasks/G6/Task_G6_10.lean)。剩余节点使用适用的 C1、C2、C3 与数值能量叶。已验收的 `ReducedCoverage.Region.covers` 将每个实际目标点映入保留闭盒。`retained_on_both_roots` 核对三次势在 $x_0=2$ 的共有面。`strictOnBlock_of_retained` 汇合每块的 `RetainedComparisons`，`fullDomain_of_blocks` 或 `fullDomain_of_retained` 汇成整势比较，G6-5 用 `calculation_of_retained` 接入五势总结果。 [已证覆盖与汇总](FivePointEnergy/Tasks/G6/ReducedCoverage.lean)
 

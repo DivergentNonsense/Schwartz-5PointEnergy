@@ -2,13 +2,7 @@ module
 
 public import FivePointEnergy.TaskStatements.Numerics.G4
 import FivePointEnergy.Tasks.G4.Task_G4_1
-import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.UpperLeft
-import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.RightLower
-import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.RightMiddle
-import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.RightUpper
-import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.DiagonalLow
-import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.OffDiagonal
-import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.DiagonalHigh
+import FivePointEnergy.Tasks.G4.Task_G4_9.LowerSide.Data
 
 /-! Certify the lower exterior of the critical square throughout the closed exponent interval. -/
 
@@ -29,21 +23,21 @@ private theorem upperStrip (boxes : BoxResults) {s x y : ℝ}
   have ⟨hxlo, hxhi⟩ := hx
   have ⟨hylo, hyhi⟩ := hy
   by_cases h52 : x ≤ 52 / 64
-  · apply Certificate.UpperLeft.verified boxes
+  · apply Certificate.SecantData.checkedUpperLeft boxes
     simp only [Certificate.boxUpperLeft, Box.real, ClosedBox.Contains, mem_Icc,
       Rat.cast_div, Rat.cast_ofNat]
     exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
   by_cases h58 : y ≤ 58 / 64
-  · apply Certificate.RightLower.verified boxes
+  · apply Certificate.SecantData.checkedRightLower boxes
     simp only [Certificate.boxRightLower, Box.real, ClosedBox.Contains, mem_Icc,
       Rat.cast_div, Rat.cast_ofNat]
     exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
   by_cases h61 : y ≤ 61 / 64
-  · apply Certificate.RightMiddle.verified boxes
+  · apply Certificate.SecantData.checkedRightMiddle boxes
     simp only [Certificate.boxRightMiddle, Box.real, ClosedBox.Contains, mem_Icc,
       Rat.cast_div, Rat.cast_ofNat]
     exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-  · apply Certificate.RightUpper.verified boxes
+  · apply Certificate.SecantData.checkedRightUpper boxes
     simp only [Certificate.boxRightUpper, Box.real, ClosedBox.Contains, mem_Icc,
       Rat.cast_div, Rat.cast_ofNat]
     exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
@@ -57,7 +51,7 @@ private theorem lowerSquare (boxes : BoxResults) {s x y : ℝ}
   have ⟨hylo, hyhi⟩ := hy
   by_cases hX : x ≤ 49 / 64
   · by_cases hY : y ≤ 49 / 64
-    · apply Certificate.DiagonalLow.verified boxes
+    · apply Certificate.SecantData.checkedDiagonalLow boxes
       simp only [Certificate.boxDiagonalLow, Box.real, ClosedBox.Contains, mem_Icc,
         Rat.cast_div, Rat.cast_ofNat]
       exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
@@ -65,16 +59,16 @@ private theorem lowerSquare (boxes : BoxResults) {s x y : ℝ}
       have hxpos : 0 < x := (by norm_num : (0 : ℝ) < 43 / 64).trans_le hxlo
       have hypos : 0 < y := (by norm_num : (0 : ℝ) < 43 / 64).trans_le hylo
       rw [theta, Task_G4_1.axisEnergy_symm s x y hspos hxpos hypos, ← theta]
-      apply Certificate.OffDiagonal.verified boxes
+      apply Certificate.SecantData.checkedOffDiagonal boxes
       simp only [Certificate.boxOffDiagonal, Box.real, ClosedBox.Contains, mem_Icc,
         Rat.cast_div, Rat.cast_ofNat]
       exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
   · by_cases hY : y ≤ 49 / 64
-    · apply Certificate.OffDiagonal.verified boxes
+    · apply Certificate.SecantData.checkedOffDiagonal boxes
       simp only [Certificate.boxOffDiagonal, Box.real, ClosedBox.Contains, mem_Icc,
         Rat.cast_div, Rat.cast_ofNat]
       exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-    · apply Certificate.DiagonalHigh.verified boxes
+    · apply Certificate.SecantData.checkedDiagonalHigh boxes
       simp only [Certificate.boxDiagonalHigh, Box.real, ClosedBox.Contains, mem_Icc,
         Rat.cast_div, Rat.cast_ofNat]
       exact ⟨hs', ⟨by linarith, by linarith⟩, by linarith, by linarith⟩

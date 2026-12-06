@@ -152,17 +152,29 @@ def hybrid():
 
 
 def regional():
-    """Count actual upper-slice leaves by reading their checked vertex tables once."""
+    """Reproduce the regional comparison on the 2,376-leaf upper certificate."""
     from pathlib import Path
     import re
+    import subprocess
 
-    source = Path(__file__).resolve().parents[2] / "FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent"
+    repo = Path(__file__).resolve().parents[2]
+    source = Path("FivePointEnergy/Tasks/G4/Task_G4_4/UpperExponent")
+    baseline = "7161c77f6ae378bcd45a1de6a940758c4505f920"
     cells = [(54, 56), (55, 56), (54, 57), (53, 57), (55, 55)]
     counts = Counter()
     simple_lower = 0
     total = 0
-    for path in sorted(source.glob("*.lean")):
-        text = path.read_text(encoding="utf-8")
+    for name in ("LowerLeft", "LowerRight", "UpperRight"):
+        path = source / f"{name}.lean"
+        if (repo / path).is_file():
+            text = (repo / path).read_text(encoding="utf-8")
+        else:
+            # The secant covers replace these three historical direct trees.
+            result = subprocess.run(["git", "-C", str(repo), "show", f"{baseline}:{path.as_posix()}"],
+                                    capture_output=True, text=True, encoding="utf-8")
+            if result.returncode:
+                raise SystemExit(f"The regional comparison needs the G4 baseline. Run git fetch origin {baseline}.")
+            text = result.stdout
         # Only the direct trees have a local vertex array. Symmetry transfers have no leaf rows.
         for batch in re.finditer(r"private def batch(\d+)Vertices : Array VertexRow := #\[(.*?)\n\]"
                                  r"(.*?)private theorem batch\1\b", text, re.S):

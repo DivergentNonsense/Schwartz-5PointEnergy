@@ -13,6 +13,12 @@ from shard_manifest import PROJECT, require_numerical_paths
 ROOT = '0133131'
 BATCHES = PROJECT / 'FivePointEnergy/Tasks/G6/Batches'
 SOURCE = BATCHES / f'g4_root0_{ROOT}'
+# Unlisted modules follow their parity predecessor. The fourth pair works through
+# the tails of all three ranges, balancing the remaining work on a warm build.
+REPLAY_PARENTS = {
+    1216: None, 1217: None, 1224: None, 1225: None, 1380: None, 1381: None,
+    1340: 1222, 1341: 1223, 1496: 1378, 1497: 1379,
+}
 
 
 def quartic_partition():
@@ -65,7 +71,7 @@ def main():
     tree = tree_for(ROOT, quartic_partition(), stats)
     counts = Counter(leaf_rules(tree))
     chunks, modules = write_delivery(ROOT, tree, args.output, Path(__file__).name,
-                                    combine_limit=32, replay_breaks=(1224, 1380))
+                                    combine_limit=32, replay_parents=REPLAY_PARENTS)
     print(dict(stats), dict(counts), f'{sum(counts.values())} leaves, {chunks} chunks, {modules} replay modules')
 
 

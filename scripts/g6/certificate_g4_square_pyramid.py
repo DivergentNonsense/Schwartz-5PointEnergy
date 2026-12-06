@@ -351,7 +351,7 @@ def partition(tree, threshold, combine_limit=None):
     return chunks, joins, root_expr
 
 
-def write_delivery(tree, target, threshold, per_module, combine_limit=None, replay_breaks=()):
+def write_delivery(tree, target, threshold, per_module, combine_limit=None, replay_parents=None):
     chunks, joins, expression = partition(tree, threshold, combine_limit)
     folder = target / MODULE
     folder.mkdir(parents=True, exist_ok=True)
@@ -364,8 +364,8 @@ def write_delivery(tree, target, threshold, per_module, combine_limit=None, repl
         "def boxAt := QuarticShapeReplay.subBox shardRoot\n",
     ), encoding="utf-8")
     replay_modules = []
-    replay_tips = []
-    segment_start = 0
+    replay_tips = set()
+    replay_parents = replay_parents or {}
     first = count = 0
     for end, (size, _) in enumerate(chunks, 1):
         count += size
@@ -374,11 +374,14 @@ def write_delivery(tree, target, threshold, per_module, combine_limit=None, repl
         name = f"Replay{len(replay_modules):02}"
         imports = [f"public import {NAMESPACE}.Base"]
         # Bound concurrent kernel replays in a full Lake build.
-        if len(replay_modules) in replay_breaks:
-            replay_tips.extend(replay_modules[max(segment_start, len(replay_modules)-2):])
-            segment_start = len(replay_modules)
-        if len(replay_modules) - segment_start >= 2:
-            imports.append(f"public import {NAMESPACE}.{replay_modules[-2]}")
+        index = len(replay_modules)
+        parent = replay_parents.get(index, index - 2 if index >= 2 else None)
+        if parent is not None:
+            if not 0 <= parent < index:
+                raise ValueError(f"Invalid replay dependency {index} -> {parent}")
+            imports.append(f"public import {NAMESPACE}.{replay_modules[parent]}")
+            replay_tips.discard(parent)
+        replay_tips.add(index)
         replay_modules.append(name)
         (folder / f"{name}.lean").write_text(source(
             imports,
@@ -387,9 +390,8 @@ def write_delivery(tree, target, threshold, per_module, combine_limit=None, repl
             + "\n".join(text for _, text in chunks[first:end]),
         ), encoding="utf-8")
         first, count = end, 0
-    replay_tips.extend(replay_modules[max(segment_start, len(replay_modules)-2):])
     (folder / "Data.lean").write_text(source(
-        [f"public import {NAMESPACE}.Base", *(f"import {NAMESPACE}.{name}" for name in replay_tips)],
+        [f"public import {NAMESPACE}.Base", *(f"import {NAMESPACE}.{replay_modules[i]}" for i in sorted(replay_tips))],
         "".join("set_option maxRecDepth 12000 in\nset_option maxHeartbeats 5000000 in\n"
                 f"private theorem {name} : StrictOnBlock .g4 (boxAt {path_text(address)}) :=\n"
                 + textwrap.fill(expr, width=112, initial_indent="  ", subsequent_indent="    ",

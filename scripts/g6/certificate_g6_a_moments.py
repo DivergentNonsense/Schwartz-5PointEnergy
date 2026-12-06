@@ -4,7 +4,7 @@
 import argparse
 from dataclasses import dataclass
 from fractions import Fraction
-from functools import cache
+from functools import cache, partial
 from itertools import combinations
 import json
 from pathlib import Path
@@ -276,7 +276,8 @@ def witness_text(witness):
     return f"({MOMENTS[mode]}, {q.numerator} / {q.denominator})"
 
 
-def partition(root, potential):
+def partition(root, potential, replay_call=None):
+    replay_call = replay_call or f"replay_sound .{potential}"
     chunks = []
 
     def visit(node, path):
@@ -290,7 +291,7 @@ def partition(root, potential):
                         for code, group in flat)
             formatted = tuple(map(witness_text, hints)) + ("(.first, 0)",) * (2 - len(hints))
             chunk = f"theorem {name} : StrictOnBlock .{potential} (boxAt {path_text(path)}) :=\n"
-            chunk += (f"  replay_sound .{potential} {formatted[0]} {formatted[1]} _ {len(ops)} "
+            chunk += (f"  {replay_call} {formatted[0]} {formatted[1]} _ {len(ops)} "
                       f"[{', '.join(words(ops))}] (by decide +kernel)\n")
             chunks.append((len(groups), leaves, chunk))
             return name
@@ -303,19 +304,21 @@ def partition(root, potential):
     return chunks, visit(root, ())
 
 
-def source(namespace, imports, body, public=True, expose=False):
+def source(namespace, imports, body, public=True, expose=False, generated=GENERATED):
     attrs = "@[expose] public section\n\n" if expose else ("public section\n\n" if public else "")
-    return ("module\n\n" + "\n".join(imports) + f"\n\n{GENERATED}\n\n{attrs}"
+    return ("module\n\n" + "\n".join(imports) + f"\n\n{generated}\n\n{attrs}"
             f"namespace {namespace}\n\nopen FivePointEnergy.G6 FivePointEnergy.TaskStatements.G6\n\n"
             + body + f"\nend {namespace}\n")
 
 
-def write_delivery(tree, target, potential):
+def write_delivery(tree, target, potential, *, replay="FivePointEnergy.Tasks.G6.TightMomentReplay",
+                   replay_call=None, generated=GENERATED, description=None):
+    render = partial(source, generated=generated)
     module = f"{potential}_root0_{ROOT}"
     namespace = f"FivePointEnergy.Tasks.G6.Batches.{module}"
     folder = target / module
     folder.mkdir(parents=True, exist_ok=True)
-    chunks, expression = partition(tree, potential)
+    chunks, expression = partition(tree, potential, replay_call)
     nleaves = sum(leaves for _, leaves, _ in chunks)
     total = sum(energy for energy, _, _ in chunks)
     first = split = 0
@@ -324,9 +327,9 @@ def write_delivery(tree, target, potential):
         split += 1
 
     root = "[" + ", ".join(ROOT) + "]"
-    base = source(
+    base = render(
         namespace,
-        ["public import FivePointEnergy.Tasks.G6.TightMomentReplay"],
+        [f"public import {replay}"],
         f"def rootPath : List (Fin 4) := {root}\n"
         "def shardRoot : Block := (preliminaryPartition.leafBlock initial rootPath).getD initial\n"
         "theorem leaf_decoded : preliminaryPartition.leafBlock initial rootPath = some shardRoot := rfl\n"
@@ -335,15 +338,15 @@ def write_delivery(tree, target, potential):
     )
     (folder / "Base.lean").write_text(base, encoding="utf-8")
     for name, parts in (("ReplayA", chunks[:split]), ("ReplayB", chunks[split:])):
-        content = source(
+        content = render(
             namespace,
             [f"public import {namespace}.Base"],
-            "open FivePointEnergy.Tasks.G6.TightMomentReplay\n\n"
+            f"open {replay}\n\n"
             "set_option Elab.async false\nset_option maxRecDepth 12000\n"
             "set_option maxHeartbeats 0\n\n" + "\n".join(chunk for _, _, chunk in parts),
         )
         (folder / f"{name}.lean").write_text(content, encoding="utf-8")
-    data = source(
+    data = render(
         namespace,
         [f"public import {namespace}.Base", f"import {namespace}.ReplayA", f"import {namespace}.ReplayB"],
         "open FivePointEnergy.Tasks.G6\n\n"
@@ -357,9 +360,9 @@ def write_delivery(tree, target, potential):
         "  exact ⟨shardRoot, leaf_decoded, rootComparison⟩\n",
     )
     (folder / "Data.lean").write_text(data, encoding="utf-8")
-    description = ("Strict sextic comparison" if potential == "g6" else
+    description = description or ("Strict sextic comparison" if potential == "g6" else
                    "Strict comparison for the sharp tenth-degree potential")
-    entry = source(
+    entry = render(
         namespace,
         ["public import FivePointEnergy.Tasks.G6.Batch", f"import {namespace}.Data"],
         f"/-- {description} on the complete retained A root. -/\n"

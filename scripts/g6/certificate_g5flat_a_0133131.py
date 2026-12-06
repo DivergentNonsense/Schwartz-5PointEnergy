@@ -13,12 +13,9 @@ from shard_manifest import PROJECT, require_numerical_paths
 ROOT = '0133131'
 BATCHES = PROJECT / 'FivePointEnergy/Tasks/G6/Batches'
 SOURCE = BATCHES / f'g4_root0_{ROOT}'
-# Unlisted modules follow their parity predecessor. The fourth pair works through
-# the tails of all three ranges, balancing the remaining work on a warm build.
-REPLAY_PARENTS = {
-    1216: None, 1217: None, 1224: None, 1225: None, 1380: None, 1381: None,
-    1340: 1222, 1341: 1223, 1496: 1378, 1497: 1379,
-}
+# Each cut starts two parity chains. Cumulative measured replay times place
+# roughly one quarter of the cold build work in each of the four ranges.
+REPLAY_PARENTS = {i: None for start in (362, 776, 1178) for i in (start, start + 1)}
 
 
 def quartic_partition():

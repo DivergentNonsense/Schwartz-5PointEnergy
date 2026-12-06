@@ -8,7 +8,7 @@ $G_3$ 在 $\Omega^*\setminus\Omega_0$ 上的严格比较，基准为 $51$。两�
 
 **直接依赖**　现有的 $\Omega^*$ 定义（G0-N 共用）、G6-4 的参数化检查。
 
-**当前状态**　普通母根覆盖 653/656，A 区待交 0 盒、B− 区待交 3 盒。扩展母根 1280 盒已由整根解析定理覆盖。 [#182](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/182) · [#183](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/183) · [#191](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/191) · [#205](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/205) · [认领清单](../TASKS.md#g6-的闭域计算)
+**当前状态**　普通母根覆盖 655/656，A 区待交 0 盒、B− 区待交 1 盒。扩展母根 1280 盒已由整根解析定理覆盖。 [#182](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/182) · [#183](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/183) · [#191](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/191) · [#205](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/205) · [#301](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/301) · [#303](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/303) · [认领清单](../TASKS.md#g6-的闭域计算)
 
 **实现策略**　先用 `shard_manifest.py retained` 选择尚需数值证明的路径。A 区待交 0 盒，B− 区待交 3 盒。B+ 整块调用 `Regional.ordinaryUpper`，含两区共有的零高度面。原 Issue 既有登记与新清单的交集由原认领人继续交付。根盒的子树沿用相同的解析判据。 [整盒解析证明](../执行说明/G6.md#普通母根的整盒解析证明) 将 A、B− 的根盒比较与 B+ 的整块定理汇总。扩展母根直接调用 CubicTail 的整根定理。 [数学归约和实现步骤](../执行说明/G6.md#各势的执行策略)
 

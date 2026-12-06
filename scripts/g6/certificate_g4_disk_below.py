@@ -16,10 +16,36 @@ def replace_once(path, old, new):
     path.write_text(text.replace(old, new, 1), encoding='utf-8')
 
 
+def extend_replay_chains(folder, namespace, keep, lanes):
+    """Preserve the first replay modules and balance the remaining import chains."""
+    paths = sorted(folder.glob('Replay*.lean'))
+    if not 0 <= keep <= len(paths) or lanes < 1:
+        raise ValueError('The replay prefix and number of chains must fit the delivery')
+    prefix, remaining = paths[:keep], paths[keep:]
+    base_import = f'public import {namespace}.Base\n'
+    for i, path in enumerate(remaining):
+        original = path.read_text(encoding='utf-8')
+        body = ''.join(line for line in original.splitlines(keepends=True)
+                       if not line.startswith(f'public import {namespace}.Replay'))
+        if i >= lanes:
+            body = body.replace(base_import,
+                                f'{base_import}public import {namespace}.{remaining[i - lanes].stem}\n', 1)
+        if body != original:
+            path.write_text(body, encoding='utf-8')
+    data = folder / 'Data.lean'
+    body = ''.join(line for line in data.read_text(encoding='utf-8').splitlines(keepends=True)
+                   if not line.startswith(f'import {namespace}.Replay'))
+    ends = (*prefix[-3:], *remaining[-lanes:])
+    imports = ''.join(f'import {namespace}.{path.stem}\n' for path in ends)
+    data.write_text(body.replace(base_import, base_import + imports, 1), encoding='utf-8')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('path')
     parser.add_argument('--output', type=Path, default=PROJECT / 'FivePointEnergy/Tasks/G6/Batches')
+    parser.add_argument('--keep-replay-prefix', type=int, default=0)
+    parser.add_argument('--replay-chains', type=int, default=3)
     args = parser.parse_args()
     require_numerical_paths('g4', 'root0', [args.path])
 
@@ -37,6 +63,8 @@ def main():
     chunks, modules = core.write_delivery(tree, args.output, 41, 350)
     folder = args.output / core.MODULE
     grouped.set_replay_imports(folder)
+    if args.keep_replay_prefix or args.replay_chains != 3:
+        extend_replay_chains(folder, core.NAMESPACE, args.keep_replay_prefix, args.replay_chains)
     replace_once(folder / 'Base.lean', f'public import {core.REPLAY}\n',
                  f'public import {core.REPLAY}\n'
                  'public import FivePointEnergy.Tasks.G6.PairBatches.SecondMomentReplay\n')

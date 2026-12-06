@@ -164,6 +164,10 @@ def main():
                 replayer='SexticReuseReplay', cutoff=SOURCE_CUTOFF,
                 generator='certificate_g6_reuse.py'), flush=True)
             module = f'g6_root0_{root}'
+            data = args.output / module / 'Data.lean'
+            source = data.read_text(encoding='utf-8')
+            data.write_text(source.replace('set_option maxHeartbeats 5000000 in',
+                                           'set_option maxHeartbeats 0 in', 1), encoding='utf-8')
             for file in (args.output / module).glob('Replay*.lean'):
                 revised, counts = transform(file.read_text(encoding='utf-8'), root)
                 if counts:

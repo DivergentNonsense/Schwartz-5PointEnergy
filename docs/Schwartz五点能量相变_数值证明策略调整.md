@@ -92,3 +92,29 @@ Schwartz v4 §10 的递归分裂仍提供子盒覆盖。在目标归一化域内
 对应 v4 §8 的能量下界和 §10 的终端盒判定，本轮先用矩估计、圆盘裁剪和区域排除判定子盒，再在必要时使用四棱锥分组切线。平五次势调用 `FlatGroupedReplay`，保留带符号线性项。三次势和六次势调用 `GroupedMomentReplay`，由各势自己的实数严格不等式闭合。两种重放器的结果均经 `BatchComparison` 提升到固定母树的保留根盒。路径 `1133123`、`1133132` 的平五次势分别使用 1144 和 1112 个终端盒，三次势分别使用 204 和 484 个终端盒。这四份认证让两条路径的五势覆盖齐备。 [Schwartz v4 §8](https://arxiv.org/html/2301.05090v4#S8) · [§10](https://arxiv.org/html/2301.05090v4#S10)
 
 平五次势 `1022032` 和 `1022030` 的生成记录中，采用的分组证书分别有 1593 和 2448 个终端盒，各自的二分试算为 3199 和 4517 个。Lean 验收了两份采用的证书和全根盒的严格比较。这个对照衡量终端盒数量。 [#258](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/258) · [#259](https://github.com/Phat-137/Schwartz-5PointEnergy/pull/259)
+
+### 六次势沿四次势分区补算
+
+Schwartz v4 §§8–10 的闭盒严格比较在六次势上沿用相同几何路径的四次势分裂坐标。四次势分区保留轴上界 3/2，六次势的解析尾界从 43/32 起有效，因此完全落在尾区的祖先盒可直接闭合。其余祖先盒依次检查北极弦长下界、三角双锥邻域、矩估计、四棱锥分组切线和局部行列式下界。旧叶经六次势比较仍有缺口时，在该叶内按单个坐标继续二分。
+
+五个源分区来自主分支已验收的四次势证书。路径 `1023031` 读取 #281 的固定提交中的分裂坐标，该 PR 的 Lean 检查曾被取消。六个六次势根盒均由 `SexticReuseReplay.sound` 与闭盒覆盖定理独立重放，交付各自的 `BatchComparison`。 [Schwartz v4 §§8–10](https://arxiv.org/html/2301.05090v4#S8) · [#281 的源分区](https://github.com/Phat-137/Schwartz-5PointEnergy/tree/8df05a0df9c86cef8eb18075865e7482f096b075/FivePointEnergy/Tasks/G6/Batches/g4_root0_1023031)
+
+| 路径 | 四次势源叶 | 六次势需要再分割的源叶 | 六次势终端盒 |
+| --- | ---: | ---: | ---: |
+| `0023120` | 17416 | 2029 | 48163 |
+| `1023020` | 29214 | 1762 | 63088 |
+| `1023031` | 15192 | 811 | 17483 |
+| `1023120` | 54257 | 3687 | 102117 |
+| `1133020` | 19515 | 904 | 26763 |
+| `1133120` | 28211 | 1518 | 36215 |
+| 合计 | 163805 | 10711 | 293829 |
+
+祖先盒提前闭合压去 99816 个旧叶。再分割集中在 10711 个源叶，占四次势源叶的 6.5%。六次势的局部分割产生 240551 个终端盒，整批仍须独立核验 293829 个终端盒。
+
+对分组切线界，若点对底数 $u$ 取非负值，则六次势在支撑点 $t$ 的切线给出 $u^6 - 6t^5u \ge -5t^6$。证书标出仍使用具体点对区间的边，其余边直接使用这个下界。生成脚本只在有向舍入后的整盒比较仍成立时采用该写法，Lean 独立检查选定的证书。两段固定分片的单次本地重放分别从约 146 秒降为 133 秒、从约 154 秒降为 128 秒。 [切线余项](../FivePointEnergy/Tasks/G6/SexticGroupedBound.lean) · [分片选择脚本](../scripts/g6/sextic_residual_mask.py)
+
+用 `python -B scripts/g6/certificate_g6_reuse.py <路径>` 生成证书，`--source` 指定四次势源批次目录，`--replay-chains` 只调整重放模块的导入顺序。用 `python -B scripts/verify_task.py G6-8 --slice batch-g6-root0-<路径>` 重放并验收闭盒严格比较、路径解码和传递公理。 [生成脚本](../scripts/g6/certificate_g6_reuse.py) · [六次势重放器](../FivePointEnergy/Tasks/G6/SexticReuseReplay.lean)
+
+`1023031`、`1133020`、`1133120` 在本地完成单片验收。其余三根使用同一份提交中的证书，由 GitHub 托管 runner 并行重放分片，再在汇总作业核对整根交付类型、路径和传递公理。 [分片重放](https://github.com/Phat-137/Schwartz-5PointEnergy/actions/runs/47625330742) · [两根 B− 区汇总](https://github.com/Phat-137/Schwartz-5PointEnergy/actions/runs/47631430558) · [A 区汇总](https://github.com/Phat-137/Schwartz-5PointEnergy/actions/runs/47631649279)
+
+大根盒覆盖定理的汇总声明以显式的 Lean 项连接已验收的分片比较。三根的汇总声明使用 `set_option maxHeartbeats 0 in`，GitHub 作业的壁钟上限继续约束实际运行。

@@ -1,0 +1,62 @@
+name: G6-7 grouped replay for PR 330
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/g6-7-330-groups.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'Phat-137/Schwartz-5PointEnergy' && github.head_ref == 'codex/g6-7-0133131-replay-pair'
+    name: Replay ${{ matrix.first }} through ${{ matrix.last }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {first: 0, last: 361}
+          - {first: 1178, last: 1535}
+    env:
+      FIRST: ${{ matrix.first }}
+      LAST: ${{ matrix.last }}
+      PROOF_HEAD: 6b6ab57fc492ddc782809f1af4ff1336ee0a51b6
+      MODULE: FivePointEnergy.Tasks.G6.Batches.g5Flat_root0_0133131
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: DivergentNonsense/Schwartz-5PointEnergy
+          ref: ${{ env.PROOF_HEAD }}
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$PROOF_HEAD"
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Build the even and odd chain tips
+        run: lake build "+$MODULE.Replay$((LAST-1))" "+$MODULE.Replay$LAST"
+      - name: Collect the checked modules for the root replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          folder=".lake/build/lib/lean/${MODULE//./\/}"
+          files=()
+          for ((i=FIRST; i<=LAST; i++)); do
+            printf -v stem '%s/Replay%02d' "$folder" "$i"
+            test -s "$stem.olean" && test -s "$stem.olean.private" || exit 1
+            files+=("$stem".*)
+          done
+          tar -czf replay.tgz "${files[@]}"
+          { echo "$PROOF_HEAD $FIRST $LAST"; lake env lean --version; sha256sum replay.tgz; } > manifest.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: replay-${{ env.PROOF_HEAD }}-${{ matrix.first }}-${{ matrix.last }}
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            replay.tgz
+            manifest.txt
